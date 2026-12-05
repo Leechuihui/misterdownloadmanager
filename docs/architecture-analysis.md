@@ -62,6 +62,7 @@ Download
 - **分段只由规划器决定**：`planner.rs` 实现 IDM 文档化的规则，工作线程写盘前必须 `claim` 字节、写后 `commit`，切分点从已认领位置起算，因此永不切进正在写入的区间；切分点尽量对齐 4 KiB。
 - **顺序预览单独成模**：Preview 模式下每连接至少取 4 MiB 或自身 4 秒的吞吐（上限 64 MiB）后交给下一个空闲连接，保持连接贴近文件开头。
 - **无 Range 的服务器降级**：返回无长度、无范围时走单连接顺序写（`single_stream`），并标记为可能永不结束（网络电台、摄像头）；`Download::keep` 能在当前位置收尾（#1780）。
+- **归档先测后信**：`check.rs` 把每个条目读回并对 CRC（7-Zip 在装有时测 7z/RAR，ZIP 进程内自测），结果落成 `Verdict`；重叠条目的 ZIP 不读即判损坏。
 - **损坏归档可自愈**：归档测试发现可定位的损坏后，把文件重新变回 part 文件（`repair.rs`），只保留受损区间重取，每段提前几个字节做重叠校验；服务器端文件变了则以 `FileChanged` 失败。
 - **链接到地址的站点模块**：`sites/` 下各站点模块（Google Drive、MediaFire、Rapidgator、LuluStream 等）把链接变成文件地址、读取确认表单与错误页，并在地址过期时取新地址；各站点知识留在自己的模块里，引擎保持通用，解析函数不碰网络。Gofile 只认浏览器给出的直链，Internet Archive 则把 302 重定向与 `archive.org` 域内 Cookie 一并带过去，让受限条目也能取到。
 - **FTP/FTPS 复用同一骨架**：分段 = `REST` + `RETR`（控制会话），`SIZE`/`MDTM` 代替响应头，会话按下载池化复用。
@@ -75,6 +76,8 @@ Download
 - **图标体系**：`themeicons.rs` 按用途命名绘制主题图标（16/24/32/48 px），缺失需求回退经典图标；文件名前的图标来自系统的 shell/Finder/图标主题。
 - **绘制后端**：OpenGL（eframe glow）或经 wgpu 的系统图形 API，二者只取其一；首选后端无法启动时回退，卡死或连续两次丢卡会被记忆并在菜单中给出原因（#1974、#2128）。
 - **数据与密钥**：列表与设置原子写入数据目录（`downloads.json`）；登录密钥存系统钥匙串（Windows 凭据管理器、Secret Service、macOS keychain），设置里只留 `keychain:` 引用。
+- **被拒证书的提示**（#1964）：引擎交出 `CertInfo`，应用侧把证书暂存为 `once_certs`（“仍要继续”只对本次下载生效），并按 `cert_asks` 队列逐个弹出；只有交互启动的下载（`interactive_starts`，非队列或计划任务）才会提示。
+- **自带工具自更新**（#1544、#1570）：yt-dlp、gallery-dl、ffmpeg 与 Node.js 的副本由程序自行下载。校验发布方签名（yt-dlp、gallery-dl、Node.js）或程序自己签名的构建清单（ffmpeg），只换更新版本、不降级，新版本先落到各自的版本目录，且要等没有下载、查询或其他运行中的任务时才切换。检查时机存 `<tools>/updates.json`，失败只记日志、不弹错。
 - **无头模式**：`--headless` 用同一个 `App` 跑 `tick`，不建窗口，供 Docker 部署（`Dockerfile`、`docker/`）。
 
 ## 5. 浏览器集成
