@@ -47,6 +47,11 @@ These pages explain each part of the program. The tutorials walk through the thi
 - **[Use MDM as an aria2 RPC server](aria2-rpc.md)** — AriaNg, browser add-ons made for aria2, NAS tools and scripts send their downloads to MDM over aria2's JSON-RPC.
 - **[AI assistants (MCP)](ai-assistants.md)** — let Claude, Cursor, VS Code or another MCP assistant list, add, pause and remove your downloads.
 
+## Under the hood
+
+- **[Architecture](ARCHITECTURE.md)** — how LDM's crates fit together, module by module.
+- **[Architecture analysis](architecture-analysis.md)** — layering, the engine's data flow and the design trade-offs behind it.
+
 ## Tutorials
 
 - **[Download a file](guide-first-download.md)** — copy a link, add it, open the file.
