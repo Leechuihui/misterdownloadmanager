@@ -219,7 +219,7 @@ pub struct Settings {
     pub global_limit_on: bool,
     pub global_limit_kb: u64,
     pub global_only_active: bool,
-    /// Options → Connection → "Default max. conn. number" (IDM default 8).
+    /// Options → Connection → "Default max. conn. number" (IDM's 8; 16 here).
     pub max_connections: u32,
     /// Beyond IDM (issue #12): "Allow more than 32 connections" raises the ceiling of that
     /// number and of the exceptions from `MAX_CONNECTIONS` to `MAX_CONNECTIONS_UNLOCKED`.
@@ -716,7 +716,10 @@ impl Default for Settings {
             global_limit_on: false,
             global_limit_kb: 500,
             global_only_active: false,
-            max_connections: 8,
+            // 16, not IDM's 8: a server that caps each connection at a few MB/s gave 27.9 MiB/s
+            // on 8 and 48.1 MiB/s on 16 over a 150 ms link (2026-12-05, tools/bench); a small
+            // file still opens only as many as its pieces call for (`INITIAL_PIECE`).
+            max_connections: 16,
             many_connections: false,
             show_complete: true,
             complete_snoozed_until: None,
@@ -2642,7 +2645,7 @@ mod tests {
             ..Settings::default()
         };
         assert_eq!(s.connections_for(&url("https://dl.example.test/f")), 4);
-        assert_eq!(s.connections_for(&url("https://example.test/f")), 8);
+        assert_eq!(s.connections_for(&url("https://example.test/f")), 16);
         let got = s.site_settings(&url("https://dl.example.test/f"));
         assert_eq!(got.user_agent.as_deref(), Some("Rule/1"));
         assert!(got.browser_like);
@@ -2749,7 +2752,7 @@ mod tests {
         };
         let url = |u: &str| url::Url::parse(u).unwrap();
         assert_eq!(s.connections_for(&url("ftp://ftp.slow.org/a")), 1);
-        assert_eq!(s.connections_for(&url("https://fast.org/a")), 8);
+        assert_eq!(s.connections_for(&url("https://fast.org/a")), 16);
         // Beyond 32 only once allowed (issue #12), and never beyond 128.
         s.max_connections = 100;
         s.conn_exceptions.push(("big.org".into(), 500));

@@ -326,7 +326,10 @@ impl Default for Options {
     fn default() -> Self {
         Options {
             mirrors: Vec::new(),
-            max_connections: 8,
+            // 16, not IDM's 8: a server that caps each connection at a few MB/s gave 27.9 MiB/s
+            // on 8 and 48.1 MiB/s on 16 over a 150 ms link (2026-12-05, tools/bench); a small
+            // file still opens only as many as its pieces call for (`INITIAL_PIECE`).
+            max_connections: 16,
             min_split: 12 * 1024,
             connect_timeout: Duration::from_secs(30),
             read_timeout: Duration::from_secs(30),
