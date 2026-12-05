@@ -10,7 +10,7 @@ from pathlib import Path
 
 # The site's star ratings service (website/ratings/), and its OpenAPI description, published at
 # RATINGS_OPENAPI on the site.
-RATINGS_API = "https://ratings.misterdownloadmanager.com/api/ratings"
+RATINGS_API = "https://ratings.libredownloadmanager.com/api/ratings"
 RATINGS_OPENAPI = "/ratings-openapi.json"
 
 # Content Signals (contentsignals.org): the owner's choice, everything allowed.
@@ -24,7 +24,7 @@ def robots(site: str) -> str:
 
 def api_catalog(site: str, ratings: bool) -> dict:
     """/.well-known/api-catalog: a linkset (RFC 9264) of the APIs, each with its description
-    (service-desc) and documentation (service-doc). MDM's automation API runs in the app on the
+    (service-desc) and documentation (service-doc). LDM's automation API runs in the app on the
     user's computer, never on the site: its documentation and schema are listed, its anchor is
     that documentation."""
     sets = []
@@ -56,31 +56,31 @@ def mcp_tools(root: Path) -> list[dict]:
 
 
 def mcp_card(site: str, repo: str, version: str, root: Path) -> dict:
-    """/.well-known/mcp/server-card.json: MDM's MCP server, as it is: a local server the
-    assistant starts on the user's computer (stdio), next to the app, that talks only to the MDM
+    """/.well-known/mcp/server-card.json: LDM's MCP server, as it is: a local server the
+    assistant starts on the user's computer (stdio), next to the app, that talks only to the LDM
     there. No server runs on the website, so the card names no remote endpoint."""
     return {
-        "name": "misterdownloadmanager",
-        "title": "Mister Download Manager",
-        "description": ("Lists, adds, pauses, resumes and removes downloads in the Mister Download Manager app "
+        "name": "libredownloadmanager",
+        "title": "自由高速下载器",
+        "description": ("Lists, adds, pauses, resumes and removes downloads in the 自由高速下载器 app "
                         "running on the user's own computer, and starts or stops its queues. A local server: "
-                        "the assistant starts misterdownloadmanager-mcp (installed with the app) over stdio; it "
-                        "talks only to the MDM on that computer, through its automation API, which the user "
+                        "the assistant starts libredownloadmanager-mcp (installed with the app) over stdio; it "
+                        "talks only to the LDM on that computer, through its automation API, which the user "
                         "turns on first. There is no MCP server on this website."),
         "version": version,
-        "serverInfo": {"name": "misterdownloadmanager", "title": "Mister Download Manager", "version": version},
+        "serverInfo": {"name": "libredownloadmanager", "title": "自由高速下载器", "version": version},
         "websiteUrl": site + "/",
         "documentationUrl": site + "/help/ai-assistants.html",
         "repository": {"url": repo, "source": "github", "subfolder": "crates/mcp"},
         "license": "GPL-3.0-or-later",
         "icons": [{"src": site + "/assets/logo-640.png", "sizes": ["640x640"], "mimeType": "image/png"}],
-        "transport": {"type": "stdio", "command": "misterdownloadmanager-mcp", "args": []},
+        "transport": {"type": "stdio", "command": "libredownloadmanager-mcp", "args": []},
         "remotes": [],
         "local": {
-            "command": "misterdownloadmanager-mcp",
+            "command": "libredownloadmanager-mcp",
             "installedWith": site + "/download.html",
-            "requires": "Mister Download Manager running on the same computer, with its automation API on "
-                        "(misterdownloadmanager-cli api on)",
+            "requires": "自由高速下载器 running on the same computer, with its automation API on "
+                        "(libredownloadmanager-cli api on)",
         },
         "capabilities": {"tools": {"listChanged": False}},
         "tools": mcp_tools(root),
@@ -97,3 +97,4 @@ def write(out: Path, site: str, repo: str, version: str, root: Path, ratings: bo
     spec = root / "website" / "ratings" / "openapi.json"
     if ratings and spec.is_file():
         (out / RATINGS_OPENAPI.lstrip("/")).write_text(spec.read_text("utf-8"), "utf-8", newline="\n")
+

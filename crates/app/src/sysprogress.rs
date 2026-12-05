@@ -1,5 +1,5 @@
-//! The progress the system shows on MDM's own button or icon: the taskbar button on Windows
-//! (win32.rs, ITaskbarList3), the launcher on Linux docks and MDM's icon in the macOS Dock
+//! The progress the system shows on LDM's own button or icon: the taskbar button on Windows
+//! (win32.rs, ITaskbarList3), the launcher on Linux docks and LDM's icon in the macOS Dock
 //! (unix.rs `dock_progress`, #1777). One cache for all of them: the value is sent in thousandths,
 //! only when it changes, and a send that failed is sent again on the next tick.
 
@@ -98,3 +98,4 @@ mod tests {
         assert_eq!(steps(1.7), STEPS);
     }
 }
+

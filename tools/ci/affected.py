@@ -81,51 +81,51 @@ RULES = [
     # The browser's native host: Windows' registry side, and the macOS leg runs Safari's relay.
     Rule("crates/nmhost/**", flags=("windows", "macos"), why="the native host (Windows, Safari)"),
     # crates/crash/tests/in_frame.rs reads the app's unix.rs; remote serves the app's icon.
-    Rule("crates/app/src/unix.rs", crates=("mdm-crash",), why="read by mdm-crash's tests"),
-    Rule("crates/app/assets/icons/app/mdm-256.png", crates=("mdm-remote",), why="mdm-remote serves it"),
+    Rule("crates/app/src/unix.rs", crates=("LDM-crash",), why="read by LDM-crash's tests"),
+    Rule("crates/app/assets/icons/app/LDM-256.png", crates=("LDM-remote",), why="LDM-remote serves it"),
     # The app's catalogs (build.rs packs them; theme.rs' tests read them; the extension's
     # locale files are made from them; the translations guard reads them).
-    Rule("i18n/*.tsv", crates=("mdm-app",), flags=("extension", "translations"),
+    Rule("i18n/*.tsv", crates=("LDM-app",), flags=("extension", "translations"),
          why="the app's catalogs"),
     Rule("i18n/style/**", flags=("translations",), why="the translators' style guides"),
     Rule("i18n/terms/**", flags=("translations",), why="the translators' terms"),
     Rule("tools/i18n/**", flags=("translations",), why="the catalog tools"),
     # include_str! of the issue templates (crash report, bug report).
-    Rule(".github/ISSUE_TEMPLATE/bug.yml", crates=("mdm-app",), why="include_str! in help.rs"),
-    Rule(".github/ISSUE_TEMPLATE/crash.yml", crates=("mdm-app",), why="include_str! in crashui.rs"),
+    Rule(".github/ISSUE_TEMPLATE/bug.yml", crates=("LDM-app",), why="include_str! in help.rs"),
+    Rule(".github/ISSUE_TEMPLATE/crash.yml", crates=("LDM-app",), why="include_str! in crashui.rs"),
     # The user's guide: help.rs' tests check every page and section the app links to.
-    Rule("docs/**", crates=("mdm-app",), why="the app's help links are checked against docs/"),
-    Rule("tools/website/sitei18n.py", crates=("mdm-app",), why="help.rs checks the site's languages"),
-    Rule("docs/automation-api.schema.json", crates=("mdm-ipc",), why="mdm-ipc's tests read the schema"),
+    Rule("docs/**", crates=("LDM-app",), why="the app's help links are checked against docs/"),
+    Rule("tools/website/sitei18n.py", crates=("LDM-app",), why="help.rs checks the site's languages"),
+    Rule("docs/automation-api.schema.json", crates=("LDM-ipc",), why="LDM-ipc's tests read the schema"),
     # The engine's tests read the fuzz seeds of the zip reader.
-    Rule("fuzz/seeds/zip_directory/**", crates=("mdm-engine",), why="mdm-engine's tests read them"),
+    Rule("fuzz/seeds/zip_directory/**", crates=("LDM-engine",), why="LDM-engine's tests read them"),
     Rule("fuzz/**", flags=("fuzz",), why="the fuzz targets"),
     Rule(".clusterfuzzlite/**", flags=("fuzz",), why="the fuzzing build"),
     # The built-in User-Agent list a video look-up tries (#2559).
-    Rule("data/user-agents.json", crates=("mdm-tools",), why="include_str! in agents.rs"),
-    # mdm-tools' tests read the FFmpeg build list.
-    Rule("tools/release/ffmpeg-builds.txt", crates=("mdm-tools",), why="include_str! in ffmpeg.rs and mesa.rs"),
-    # The version's truth table: mdm-version's tests and the extension's (displayVersion) read it.
-    Rule("tools/release/version-cases.json", crates=("mdm-version",), flags=("extension",),
-         why="include_str! in mdm-version's tests; tools/extension/test.mjs"),
-    # Installers: their scripts name the files the updater looks for (mdm-tools' update.rs
+    Rule("data/user-agents.json", crates=("LDM-tools",), why="include_str! in agents.rs"),
+    # LDM-tools' tests read the FFmpeg build list.
+    Rule("tools/release/ffmpeg-builds.txt", crates=("LDM-tools",), why="include_str! in ffmpeg.rs and mesa.rs"),
+    # The version's truth table: LDM-version's tests and the extension's (displayVersion) read it.
+    Rule("tools/release/version-cases.json", crates=("LDM-version",), flags=("extension",),
+         why="include_str! in LDM-version's tests; tools/extension/test.mjs"),
+    # Installers: their scripts name the files the updater looks for (LDM-tools' update.rs
     # reads them; the app's lib.rs reads Linux's); the rest is Windows' and macOS'.
-    Rule("tools/installer/build-linux.sh", crates=("mdm-app", "mdm-tools"),
-         why="include_str! in the app's lib.rs and mdm-tools' update.rs"),
-    Rule("tools/installer/build.ps1", crates=("mdm-tools",), why="include_str! in update.rs"),
-    Rule("tools/installer/mdm.iss", crates=("mdm-tools",), why="include_str! in update.rs"),
-    Rule("tools/installer/build-macos.sh", crates=("mdm-app",), flags=("macos",), why="the macOS build"),
-    Rule("tools/installer/**", crates=("mdm-app",), flags=("windows",), why="the Windows installer",
+    Rule("tools/installer/build-linux.sh", crates=("LDM-app", "LDM-tools"),
+         why="include_str! in the app's lib.rs and LDM-tools' update.rs"),
+    Rule("tools/installer/build.ps1", crates=("LDM-tools",), why="include_str! in update.rs"),
+    Rule("tools/installer/LDM.iss", crates=("LDM-tools",), why="include_str! in update.rs"),
+    Rule("tools/installer/build-macos.sh", crates=("LDM-app",), flags=("macos",), why="the macOS build"),
+    Rule("tools/installer/**", crates=("LDM-app",), flags=("windows",), why="the Windows installer",
          unless=("tools/installer/build-linux.sh", "tools/installer/build-macos.sh")),
-    Rule("tools/safari/**", crates=("mdm-nmhost",), flags=("macos",), why="Safari's relay, tested on macOS"),
+    Rule("tools/safari/**", crates=("LDM-nmhost",), flags=("macos",), why="Safari's relay, tested on macOS"),
     # Android: the Gradle project and its tools.
     # phonebrowser.rs' tests check every text the browser's Kotlin side shows is translated.
-    Rule("android/app/src/main/java/com/misterdownloadmanager/android/*.kt", crates=("mdm-app",),
+    Rule("android/app/src/main/java/com/libredownloadmanager/android/*.kt", crates=("LDM-app",),
          flags=("android",), why="phonebrowser.rs' tests read the browser's texts"),
     Rule("android/**", flags=("android",), why="the Android project", unless=("**/*.md",)),
     Rule("tools/android/**", flags=("android",), why="the Android build tools"),
     Rule("tools/shots/android.sh", flags=("android",), why="the phone's screenshots"),
-    # MDM's own ffmpeg: its recipe builds the APK's (android/app/build.gradle.kts, slimFfmpeg);
+    # LDM's own ffmpeg: its recipe builds the APK's (android/app/build.gradle.kts, slimFfmpeg);
     # Windows' is built and tested by its own workflow (ffmpeg.yml).
     Rule("tools/ffmpeg/**", flags=("android",), why="the APK's ffmpeg is built from it"),
     # The browser extension and its tools.
@@ -177,7 +177,7 @@ INERT = [
 
 # Lines of a diff that change a help link: help.rs' test reads every crate's and the extension's
 # sources for links to the guide, so such a line anywhere is the app's.
-HELP_LINK = re.compile(r"misterdownloadmanager\.com/help/|open_page\(|HelpPage\(")
+HELP_LINK = re.compile(r"libredownloadmanager\.com/help/|open_page\(|HelpPage\(")
 # A platform gate: #[cfg(...)], cfg!(...), #[cfg_attr(...)], [target.'cfg(...)'.dependencies].
 CFG = re.compile(r"cfg(?:_attr)?!?\s*\(([^\n]*)")
 GATED_MOD = re.compile(
@@ -564,7 +564,7 @@ def analyze(files: list[str], graph: Graph, event: str = "pull_request",
         changed = [ln[1:] for ln in lines if ln[:1] in "+-"]
         if f.endswith((".rs", ".js", ".mjs")) and (f.startswith("crates/") or f.startswith("extension/")):
             if any(HELP_LINK.search(ln) for ln in changed):
-                d.crate("mdm-app", f"a help link changed in {f} (help.rs checks them)")
+                d.crate("LDM-app", f"a help link changed in {f} (help.rs checks them)")
         systems: set[str] = set()
         for ln in lines:
             for m in CFG.finditer(ln[1:]):
@@ -594,8 +594,8 @@ def analyze(files: list[str], graph: Graph, event: str = "pull_request",
     reached = graph.dependents(set(d.changed_crates))
     for c, via in reached.items():
         d.affected[c] = "; ".join(d.changed_crates[c]) if via is None else f"depends on {via}"
-    if "mdm-android" in d.affected:
-        d.flag("android", "mdm-android is affected")
+    if "LDM-android" in d.affected:
+        d.flag("android", "LDM-android is affected")
     if d.affected:
         d.flag("codeql-rust", "a crate is affected")
     if d.mode != "full" and not d.reason:
@@ -699,3 +699,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

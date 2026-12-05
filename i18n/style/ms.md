@@ -1,4 +1,4 @@
-<!-- How Malay writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Malay writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Tulis arahan sebagai kata kerja perintah, biasanya tanpa subjek atau kata sopan tambahan. (Pilih folder destinasi; Masukkan URL)
 - Mulakan label butang dengan kata kerja yang menyatakan tindakan; jangan letakkan tanda noktah. (Tambah muat turun; Jeda)
 - Gunakan frasa ringkas untuk item menu; gunakan kata kerja untuk tindakan dan kata nama untuk destinasi atau kategori. (Sambung semula; Tetapan)
@@ -17,3 +17,4 @@
 - Ikut susunan ayat Melayu yang lazim; letakkan penerang selepas kata nama dan jangan meniru susunan bahasa Inggeris secara langsung. (folder sementara; Muat turun fail dengan pantas)
 - Utamakan istilah Melayu yang mantap. Kekalkan nama produk dan istilah teknikal yang tiada padanan lazim; jangan campurkan bahasa Inggeris tanpa keperluan. (pautan muat turun; Microsoft Edge)
 - Kekalkan pemegang tempat, pemboleh ubah dan format data tepat seperti sumber; susun semula ayat di sekelilingnya jika perlu. (Tidak dapat membuka fail: {error}; Muat turun {n} fail)
+

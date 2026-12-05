@@ -1,11 +1,11 @@
-//! Which edition of MDM this build is: the one place that says what differs between them.
+//! Which edition of LDM this build is: the one place that says what differs between them.
 //!
 //! The Android app comes in two (android/app/build.gradle.kts, its `editions`): `full`, on
 //! GitHub and F-Droid, with everything the desktop has; and `play`, for Google Play, built with
 //! the `play` feature. Play's rules shape that one: no downloads from YouTube (its terms of
 //! service, which Play enforces), and no updating itself or its helper programs from outside
 //! Play: its yt-dlp, Python, ffmpeg and QuickJS are the APK's, frozen at build time and updated
-//! only with the app (`mdm_tools::freeze_helpers`). Every other build is the full one.
+//! only with the app (`LDM_tools::freeze_helpers`). Every other build is the full one.
 //!
 //! Code that differs by edition asks here, never `cfg!(feature = "play")` itself, so the next
 //! difference (part 3's self-updater, `full` only) is one more line here.
@@ -13,43 +13,43 @@
 /// The Google Play edition ([`self`]).
 pub const PLAY: bool = cfg!(feature = "play");
 
-/// Whether MDM may update itself, or its helper programs, from outside the store it came from.
+/// Whether LDM may update itself, or its helper programs, from outside the store it came from.
 pub const SELF_UPDATE: bool = !PLAY;
 
-/// Whether MDM looks for its new versions by itself (Help → Check for updates' automatic check,
+/// Whether LDM looks for its new versions by itself (Help → Check for updates' automatic check,
 /// which offers the desktop's installers). Not on Android yet: the full edition's own updater
 /// comes with its release build, the Play edition never has one ([`SELF_UPDATE`]).
 pub const UPDATE_CHECK: bool = SELF_UPDATE && !cfg!(target_os = "android");
 
-/// This build's edition, as the remote control tells a paired MDM (#2141): a computer sending
+/// This build's edition, as the remote control tells a paired LDM (#2141): a computer sending
 /// the Play edition a YouTube download hands over its file instead.
-pub const EDITION: mdm_remote::Edition = if PLAY {
-    mdm_remote::Edition::Play
+pub const EDITION: LDM_remote::Edition = if PLAY {
+    LDM_remote::Edition::Play
 } else {
-    mdm_remote::Edition::Full
+    LDM_remote::Edition::Full
 };
 
 /// The site of `address` when this edition doesn't download from it: None for every address in
 /// the full edition. The sites are listed once, in the protocol both sides of Send to device
-/// share (`mdm_remote::edition::PLAY_REFUSED`), so a sender's choice and this refusal agree.
+/// share (`LDM_remote::edition::PLAY_REFUSED`), so a sender's choice and this refusal agree.
 fn refused_site(address: &str, play: bool) -> Option<String> {
     let edition = if play {
-        mdm_remote::Edition::Play
+        LDM_remote::Edition::Play
     } else {
-        mdm_remote::Edition::Full
+        LDM_remote::Edition::Full
     };
     edition.refuses(address)
 }
 
 /// Why this edition doesn't download `address`, in the interface's language, or None when it
-/// does. Asked wherever an address comes in (shared, opened with MDM, copied, typed, a video
+/// does. Asked wherever an address comes in (shared, opened with LDM, copied, typed, a video
 /// page looked up) and again when a download starts.
 pub fn refused(address: &str) -> Option<String> {
     let site = refused_site(address, PLAY)?;
     Some(crate::i18n::fmt(
-        // i18n: why the Google Play version of MDM doesn't download an address; {site} = the site ("youtube.com")
+        // i18n: why the Google Play version of LDM doesn't download an address; {site} = the site ("youtube.com")
         crate::i18n::t(
-            "This version of Mister Download Manager, from Google Play, doesn't download from {site}.",
+            "This version of 自由高速下载器, from Google Play, doesn't download from {site}.",
         ),
         &[("site", &crate::i18n::ltr(&site))],
     ))
@@ -90,3 +90,4 @@ mod tests {
         );
     }
 }
+

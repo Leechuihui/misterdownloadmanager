@@ -1,4 +1,4 @@
-<!-- How Albanian writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Albanian writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Përdor trajtën joformale të vetës së dytë njëjës për t’iu drejtuar përdoruesit. Mbaje të njëjtën trajtë në udhëzime dhe pyetje. (Zgjidh dosjen ku do t’i ruash skedarët.; A dëshiron ta ndalosh shkarkimin?)
 - Formulo komandat me folje në urdhërore, njëjës. Mbaji të shkurtra dhe nisji me veprimin kryesor. (Shkarko; Rifillo shkarkimin)
 - Përdor urdhëroren e shkurtër për butonat; mos shto shpjegime që nuk duhen për të dalluar veprimin. (Ruaj; Anulo)
@@ -18,3 +18,4 @@
 - Përdor renditjen e natyrshme të fjalëve në shqip. Vendose përcaktorin pas emrit kur këtë e kërkon ndërtimi shqip, edhe nëse renditja ndryshon nga burimi. (shkarkim automatik; shërbimi i hostimit të skedarëve)
 - Parapëlqe fjalë të kuptueshme shqipe. Përdor huazime vetëm kur janë të vendosura në terminologjinë teknike ose janë më të qarta për përdoruesin; mos i ndrysho emrat e markave. (dosje, jo folder; server)
 - Ruaji shënuesit e formatimit dhe vendmbajtësit saktësisht; ndrysho vetëm renditjen e tyre kur e kërkon gramatika shqipe. (Po shkarkohen {n} skedarë.; Nuk mund të hapet: {error}.)
+

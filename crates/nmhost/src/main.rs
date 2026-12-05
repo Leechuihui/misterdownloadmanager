@@ -1,9 +1,9 @@
-//! Mister Download Manager's browser native messaging host (Chrome, Edge, Brave, Firefox).
+//! 自由高速下载器's browser native messaging host (Chrome, Edge, Brave, Firefox).
 //!
 //! - Started by the browser: reads native messages (u32 LE length + JSON) from stdin, hands each
-//!   download to the running Mister Download Manager over mdm-ipc (starting Mister Download Manager if needed), answers
+//!   download to the running 自由高速下载器 over LDM-ipc (starting 自由高速下载器 if needed), answers
 //!   `{"ok": …}`. A download Options says to leave to the browser (file type, excluded site or
-//!   address, browser, integration off: `mdm_ipc::capture`) is answered `{"ok": false}` without
+//!   address, browser, integration off: `LDM_ipc::capture`) is answered `{"ok": false}` without
 //!   starting anything, and the extension lets the browser have it. `{"rules": true}` asks for
 //!   the file types to offer: `{"ok": true, "types": "EXE ZIP …"}`.
 //! - The download button over videos: `{"panel": true, "url": page}` asks whether it may show on
@@ -17,24 +17,24 @@
 //!   `rules`): `{"videoLookup": {page, src, title, referrer, storeId}}` has the running app look
 //!   the video up, `{"videoPoll": {token}}` asks how it goes, `{"videoPick": {token, choice,
 //!   storeId}}` downloads the choice made. Each is answered `{"ok": true, "lookup": {state, …}}`
-//!   (`mdm_ipc::api::VideoLookupAnswer`), never with a `why`; none of them starts the app
+//!   (`LDM_ipc::api::VideoLookupAnswer`), never with a `why`; none of them starts the app
 //!   (`use-window`: the button's click then opens the Download video window as before). A
 //!   question waits here while the look-up runs, up to 1.5 s ([`POLL_WAIT`]).
 //! - The right-click menu's links (a page's, a selection's): `{"links": [...], referrer, cookies}`,
-//!   handed over as one list. A list longer than a message may be (`mdm_ipc::MAX_MESSAGE`, 1 MB)
+//!   handed over as one list. A list longer than a message may be (`LDM_ipc::MAX_MESSAGE`, 1 MB)
 //!   comes in parts, each with `"linksPart": {batch, index, count}` and the page's context, each
 //!   handed over as it comes; the app puts them back together (crates/app/src/linkparts.rs).
 //!   `"pageImages": [...]` (#1781) names those of the links that are pictures located on the page,
 //!   which Link grabber hides while "Hide images located on this web page" is ticked.
 //! - The toolbar button's list of downloads (#1496): `{"recent": {filter, search, limit, have,
-//!   px}}` asks the running app for its newest downloads (`mdm_ipc::RecentAsk`), answered
-//!   `{"ok": true, "recent": {…}}` (`mdm_ipc::api::RecentAnswer`: the downloads, the counts, the
+//!   px}}` asks the running app for its newest downloads (`LDM_ipc::RecentAsk`), answered
+//!   `{"ok": true, "recent": {…}}` (`LDM_ipc::api::RecentAnswer`: the downloads, the counts, the
 //!   file type icons the popup lacks); `{"downloadAct": {act, id}}` acts on one (open it, show
 //!   it in its folder, copy its file, share it, pause, resume, remove, delete…), answered
 //!   `{"ok": true, "act": {done, why}}`. Neither starts the app: without one running, or with
 //!   one older than the list, the answer says so in `appState` (`off`, `old`, `busy`), never
 //!   in a `why` that would mark the browser as not connected.
-//! - `misterdownloadmanager-nmhost --register` / `--unregister`: writes / removes the host
+//! - `libredownloadmanager-nmhost --register` / `--unregister`: writes / removes the host
 //!   manifests (Chromium's names the extension's origin, Firefox's its add-on ID). Windows: beside
 //!   this exe, with the per-user (HKCU) registry entries the browsers look up; with `--all-users`
 //!   (the installer, installing for everyone, elevated) under HKLM instead, where an entry in
@@ -44,18 +44,18 @@
 //!   installer step), or the system-wide ones with `--all-users`. A browser that reads a
 //!   system-wide manifest naming this same program (the .deb's or .rpm's) gets none in the home
 //!   folder: the package manager removes the package's with it (#266).
-//! - `misterdownloadmanager-nmhost --repair`: what the app runs at its start (#818): a browser's
+//! - `libredownloadmanager-nmhost --repair`: what the app runs at its start (#818): a browser's
 //!   registration that leads nowhere (its manifest or helper gone: a copy run from inside a zip,
 //!   moved or deleted) is pointed at this copy, for this user; one that works is left alone,
 //!   whichever copy it names. Windows adds none where there was none (the setup's box); Linux
 //!   and macOS write one for a browser without it, as `--register` does.
 //! - Neither registers a copy in a temporary folder (an archive run without extracting it first,
 //!   whose tool deletes the folder afterwards), nor a portable one.
-//! - `misterdownloadmanager-nmhost --safari` (macOS): the same host for Safari, started by the
+//! - `libredownloadmanager-nmhost --safari` (macOS): the same host for Safari, started by the
 //!   app's Safari extension (tools/safari), which passes each message on; nothing to register.
-//! - `misterdownloadmanager-nmhost --package-manifests <root>` (Linux, the .deb and .rpm build):
+//! - `libredownloadmanager-nmhost --package-manifests <root>` (Linux, the .deb and .rpm build):
 //!   writes the system-wide manifests under `<root>`, naming the packaged helper
-//!   (`/usr/bin/misterdownloadmanager-nmhost`). Nothing else.
+//!   (`/usr/bin/libredownloadmanager-nmhost`). Nothing else.
 
 use std::io::{self, Read, Write};
 use std::path::PathBuf;
@@ -66,12 +66,12 @@ use serde::{Deserialize, Serialize};
 #[cfg(windows)]
 mod win32;
 
-use mdm_ipc::browsers::HOST_NAME;
+use LDM_ipc::browsers::HOST_NAME;
 #[cfg(windows)]
-use mdm_ipc::browsers::{
+use LDM_ipc::browsers::{
     Family, Holder, HostEntries, RegView, Repair, WINDOWS_HOST_KEYS, test_registry,
 };
-use mdm_ipc::extension::{FIREFOX_ID, STORE_ID, chromium_ids, store_id};
+use LDM_ipc::extension::{FIREFOX_ID, STORE_ID, chromium_ids, store_id};
 
 /// Chrome's external extensions: an entry naming the store's extension makes Chrome offer it at
 /// its next start ("New extension added"), the user turning it on there. HKLM's is read from the
@@ -93,15 +93,15 @@ struct Message {
     v: Option<String>,
     url: String,
     referrer: Option<String>,
-    /// The web page the download was started from, whole (#607; `mdm_ipc::Command::page_url`).
+    /// The web page the download was started from, whole (#607; `LDM_ipc::Command::page_url`).
     page_url: Option<String>,
     cookies: Option<String>,
-    /// The browser's cookies with their domains and flags (`mdm_ipc::Command::cookie_jar`): a
+    /// The browser's cookies with their domains and flags (`LDM_ipc::Command::cookie_jar`): a
     /// video's, or a file's for every host its download went through (#1540); an older
     /// extension sends none.
-    cookie_jar: Vec<mdm_ipc::BrowserCookie>,
-    /// The Google account the tab's YouTube page used (`mdm_ipc::Command::google_account`).
-    google_account: Option<mdm_ipc::GoogleAccount>,
+    cookie_jar: Vec<LDM_ipc::BrowserCookie>,
+    /// The Google account the tab's YouTube page used (`LDM_ipc::Command::google_account`).
+    google_account: Option<LDM_ipc::GoogleAccount>,
     user_agent: Option<String>,
     /// `navigator.userAgentData` brands: Brave and Opera name themselves there, not in the
     /// User-Agent; Firefox's forks add the name `runtime.getBrowserInfo` gives ("Zen").
@@ -123,11 +123,11 @@ struct Message {
     /// From a private window.
     private: bool,
     /// The browser's proxy for `url` (#42): its address, or its auto-config script, and whether it
-    /// asked for a login (see mdm_ipc::Command).
+    /// asked for a login (see LDM_ipc::Command).
     proxy: Option<String>,
     proxy_pac: Option<String>,
     proxy_login: bool,
-    /// The user asked for this download (right-click → Download with Mister Download Manager):
+    /// The user asked for this download (right-click → Download with 自由高速下载器):
     /// Options' automatic-capture rules don't apply, as IDM's "Download with IDM" takes any link.
     explicit: bool,
     /// May the download button show over videos on page `url`? With `referrer`: the tab's
@@ -162,7 +162,7 @@ struct Message {
     /// With `links`: their part of a list too long for one message (`MAX_MESSAGE`), which the
     /// app puts back together. An older host ignores it and hands each part over as a list of
     /// its own, which Link grabber adds to the one it shows.
-    links_part: Option<mdm_ipc::LinksPart>,
+    links_part: Option<LDM_ipc::LinksPart>,
     /// With `links` (#1781): those that are pictures located on the page (Link grabber hides
     /// them while "Hide images located on this web page" is ticked). An older host ignores it,
     /// and they are listed as links.
@@ -171,10 +171,10 @@ struct Message {
     exclude_site: Option<String>,
     /// The popup's Undo (#404): take this host name off the excluded sites again.
     include_site: Option<String>,
-    /// The toolbar button: bring Mister Download Manager's window up.
+    /// The toolbar button: bring 自由高速下载器's window up.
     open: bool,
     /// The extension left a download to the browser by Options' rules (it has them from
-    /// `rules`) without asking about it: for MDM's log. Under its own key, with no `url`: an
+    /// `rules`) without asking about it: for LDM's log. Under its own key, with no `url`: an
     /// older host takes it for an address it can't download, and hands nothing over.
     declined: Option<Notice>,
     /// The video button's quality menu: look this video up (with the message's `cookies`,
@@ -192,9 +192,9 @@ struct Message {
     subs: Vec<SubIn>,
     /// The toolbar button's list of downloads (#1496): the newest the running app has. Under
     /// its own key, with no `url`: an older host refuses it without effect.
-    recent: Option<mdm_ipc::RecentAsk>,
+    recent: Option<LDM_ipc::RecentAsk>,
     /// That list's buttons: one download acted on.
-    download_act: Option<mdm_ipc::RecentAct>,
+    download_act: Option<LDM_ipc::RecentAct>,
 }
 
 /// The headers the browser sent with a stream (`Message::fetched_with`): its Referer and Origin.
@@ -248,7 +248,7 @@ struct SubIn {
 
 /// Validates and bounds browser-captured external subtitles (`http(s)` URLs only, keeping
 /// local/network addresses allowed only when the page itself is local, capped at 32 entries).
-fn clean_subs(subs: &[SubIn], page: &str) -> Vec<mdm_ipc::ExternalSub> {
+fn clean_subs(subs: &[SubIn], page: &str) -> Vec<LDM_ipc::ExternalSub> {
     let field = |s: &Option<String>, max: usize| {
         s.as_deref()
             .map(str::trim)
@@ -258,10 +258,10 @@ fn clean_subs(subs: &[SubIn], page: &str) -> Vec<mdm_ipc::ExternalSub> {
     subs.iter()
         .filter_map(|s| {
             let url = web_header(Some(&s.url))?;
-            if !mdm_ipc::capture::web_target_allowed(url, page) {
+            if !LDM_ipc::capture::web_target_allowed(url, page) {
                 return None;
             }
-            Some(mdm_ipc::ExternalSub {
+            Some(LDM_ipc::ExternalSub {
                 url: url.to_owned(),
                 lang: field(&s.lang, 32),
                 name: field(&s.name, 120),
@@ -326,7 +326,7 @@ struct Reply {
     /// (docs/browser-help.md): `not-running`, `too-large`, `refused`, `options`.
     #[serde(skip_serializing_if = "Option::is_none")]
     why: Option<&'static str>,
-    /// Mister Download Manager's version (this host comes with it).
+    /// 自由高速下载器's version (this host comes with it).
     #[serde(skip_serializing_if = "Option::is_none")]
     version: Option<&'static str>,
     /// For `rules`: Options → File types.
@@ -351,12 +351,12 @@ struct Reply {
     #[serde(skip_serializing_if = "Option::is_none")]
     capture_off: Option<&'static str>,
     /// For `rules`: whether a .torrent is taken (Torrent settings → "Open magnet links and
-    /// .torrent files with Mister Download Manager", #1058, or "Save .torrent links as a normal
+    /// .torrent files with 自由高速下载器", #1058, or "Save .torrent links as a normal
     /// download", #1958); false, the extension leaves one to the browser (`torrents`). A host
     /// before it doesn't say: the extension takes them as listed.
     #[serde(skip_serializing_if = "Option::is_none")]
     torrents: Option<bool>,
-    /// For `rules`: whether a plain click on a `magnet:` link is held for MDM (#2025): the
+    /// For `rules`: whether a plain click on a `magnet:` link is held for LDM (#2025): the
     /// first switch alone (`CaptureRules::takes_magnets`). A host before it doesn't say: the
     /// extension follows `torrents`.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -370,9 +370,9 @@ struct Reply {
     #[serde(skip_serializing_if = "Option::is_none")]
     video_lookup: Option<bool>,
     /// The quality menu's answer: where the look-up is, or what became of the choice. Its
-    /// states are never a `why`: they say nothing of whether MDM is reachable.
+    /// states are never a `why`: they say nothing of whether LDM is reachable.
     #[serde(skip_serializing_if = "Option::is_none")]
-    lookup: Option<mdm_ipc::api::VideoLookupAnswer>,
+    lookup: Option<LDM_ipc::api::VideoLookupAnswer>,
     /// For `panel` when it may show (#1278): Options → Download panels → Button size is
     /// Compact (the round button over every video). An older host doesn't say: Automatic.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -386,10 +386,10 @@ struct Reply {
     scale: Option<u16>,
     /// For `recent` (#1496): the app's list.
     #[serde(skip_serializing_if = "Option::is_none")]
-    recent: Option<mdm_ipc::api::RecentAnswer>,
+    recent: Option<LDM_ipc::api::RecentAnswer>,
     /// For `downloadAct`: what the app did.
     #[serde(skip_serializing_if = "Option::is_none")]
-    act: Option<mdm_ipc::api::RecentActAnswer>,
+    act: Option<LDM_ipc::api::RecentActAnswer>,
     /// For `recent` and `downloadAct` when the app didn't answer them: `off` (no app running:
     /// neither starts one), `old` (an app older than the list, which knows neither), `busy`
     /// (it didn't answer in time).
@@ -406,7 +406,7 @@ impl Reply {
     }
 
     /// The quality menu's answer.
-    fn lookup(answer: mdm_ipc::api::VideoLookupAnswer) -> Reply {
+    fn lookup(answer: LDM_ipc::api::VideoLookupAnswer) -> Reply {
         Reply {
             ok: true,
             lookup: Some(answer),
@@ -423,9 +423,9 @@ impl Reply {
     }
 }
 
-/// The right-click menu's links (a page's, a selection's) as the app's command: those MDM
+/// The right-click menu's links (a page's, a selection's) as the app's command: those LDM
 /// downloads, with the page's referrer and cookies; or why not (the reply's `why` and `error`).
-fn links_command(m: &Message) -> Result<mdm_ipc::Command, (&'static str, &'static str)> {
+fn links_command(m: &Message) -> Result<LDM_ipc::Command, (&'static str, &'static str)> {
     let links: Vec<String> = m
         .links
         .iter()
@@ -435,10 +435,10 @@ fn links_command(m: &Message) -> Result<mdm_ipc::Command, (&'static str, &'stati
     if m.links_part.as_ref().is_some_and(|p| !p.valid()) {
         return Err(("refused", "a part of a page's links that doesn't fit"));
     }
-    // A part goes to the app even with nothing in it MDM downloads: the list is complete only
+    // A part goes to the app even with nothing in it LDM downloads: the list is complete only
     // with all its parts.
     if links.is_empty() && m.links_part.is_none() {
-        return Err(("refused", "no link MDM downloads"));
+        return Err(("refused", "no link LDM downloads"));
     }
     // The pictures on the page among the links handed over, each once.
     let listed: std::collections::HashSet<&str> = links.iter().map(String::as_str).collect();
@@ -449,7 +449,7 @@ fn links_command(m: &Message) -> Result<mdm_ipc::Command, (&'static str, &'stati
         .filter(|i| listed.contains(i.as_str()) && seen.insert(i.as_str()))
         .cloned()
         .collect();
-    Ok(mdm_ipc::Command {
+    Ok(LDM_ipc::Command {
         links,
         links_part: m.links_part.clone(),
         page_images,
@@ -484,11 +484,11 @@ fn file_name_of(m: &Message) -> String {
 
 /// The browser `m` comes from, by the names Options lists.
 fn browser(m: &Message) -> &'static str {
-    mdm_ipc::capture::browser_named(m.user_agent.as_deref().unwrap_or_default(), &m.brands)
+    LDM_ipc::capture::browser_named(m.user_agent.as_deref().unwrap_or_default(), &m.brands)
 }
 
 /// The answer to one message, under `rules` (the app's saved Options).
-fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Reply {
+fn answer(m: Message, rules: &LDM_ipc::capture::CaptureRules) -> Reply {
     let browser = browser(&m);
     if m.rules || m.hello {
         return Reply {
@@ -527,7 +527,7 @@ fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Reply {
     // if need be), which opens its window or keeps the setting.
     if m.panel {
         let ok = rules.panel_on(&m.url, m.referrer.as_deref(), browser);
-        let scale = mdm_ipc::capture::clean_video_panel_scale(rules.video_panel_scale);
+        let scale = LDM_ipc::capture::clean_video_panel_scale(rules.video_panel_scale);
         return Reply {
             ok,
             compact: ok.then_some(rules.video_panel_compact),
@@ -552,17 +552,17 @@ fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Reply {
         .map(str::trim)
         .filter(|a| a.starts_with("http://") || a.starts_with("https://"));
     let panel_cmd = if let Some(host) = hide {
-        Some(mdm_ipc::Command {
+        Some(LDM_ipc::Command {
             panel_hide_site: Some(host.to_owned()),
             ..Default::default()
         })
     } else if let Some(host) = show_site {
-        Some(mdm_ipc::Command {
+        Some(LDM_ipc::Command {
             panel_show_site: Some(host.to_owned()),
             ..Default::default()
         })
     } else if let Some(address) = show_download {
-        Some(mdm_ipc::Command {
+        Some(LDM_ipc::Command {
             show_download: Some(address.to_owned()),
             ..Default::default()
         })
@@ -571,20 +571,20 @@ fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Reply {
             Some("general") => "options:general",
             _ => "options:panels",
         };
-        Some(mdm_ipc::Command {
+        Some(LDM_ipc::Command {
             show: Some(page.into()),
             ..Default::default()
         })
     } else if m.open {
         // An empty command: the running app comes to the front (a second launch's).
-        Some(mdm_ipc::Command::default())
+        Some(LDM_ipc::Command::default())
     } else if let Some(host) = m
         .exclude_site
         .as_deref()
         .map(str::trim)
         .filter(|h| !h.is_empty())
     {
-        Some(mdm_ipc::Command {
+        Some(LDM_ipc::Command {
             exclude_site: Some(host.to_owned()),
             ..Default::default()
         })
@@ -594,7 +594,7 @@ fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Reply {
         .map(str::trim)
         .filter(|h| !h.is_empty())
     {
-        Some(mdm_ipc::Command {
+        Some(LDM_ipc::Command {
             include_site: Some(host.to_owned()),
             ..Default::default()
         })
@@ -618,7 +618,7 @@ fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Reply {
         return Reply::failed("refused", "not an http(s) or ftp(s) URL");
     }
     if let Err(why) = verdict(&m, rules) {
-        let site = mdm_ipc::capture::host_of(&m.url);
+        let site = LDM_ipc::capture::host_of(&m.url);
         log_left(browser, &site, &file_name_of(&m), why.reason(), m.private);
         return Reply {
             declined: Some(why.code()),
@@ -633,7 +633,7 @@ fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Reply {
 
 /// Why the extension left a download alone, from its notice's code.
 fn notice_reason(code: &str) -> String {
-    match mdm_ipc::capture::Declined::from_code(code) {
+    match LDM_ipc::capture::Declined::from_code(code) {
         Some(d) => d.reason().to_owned(),
         None if code == "site-access" => {
             "the browser doesn't let the extension read this site (its site access is limited)"
@@ -677,29 +677,29 @@ fn log_left(browser: &str, site: &str, name: &str, reason: impl AsRef<str>, priv
     log_line(&left_line(browser, site, name, reason.as_ref(), private));
 }
 
-/// A line in MDM's log (`<data>/logs/mdm.log`, crates/crash/src/logs.rs), dated as the app's
+/// A line in LDM's log (`<data>/logs/LDM.log`, crates/crash/src/logs.rs), dated as the app's
 /// own lines: the host runs apart from the app, which may not be running at all. Appended
 /// whole, so it never splits a line the app writes at the same time.
 fn log_line(message: &str) {
-    // Unit tests run without a data folder of their own: never into the real MDM's log
+    // Unit tests run without a data folder of their own: never into the real LDM's log
     // (tests/host.rs runs the program with its own and reads what it wrote).
     if cfg!(test) {
         return;
     }
-    let Some(dir) = mdm_ipc::data_dir().map(|d| d.join("logs")) else {
+    let Some(dir) = LDM_ipc::data_dir().map(|d| d.join("logs")) else {
         return;
     };
     if std::fs::create_dir_all(&dir).is_err() {
         return;
     }
     let line = format!(
-        "{}  INFO nmhost mdm_nmhost: {message}\n",
+        "{}  INFO nmhost LDM_nmhost: {message}\n",
         chrono::Utc::now().format("%Y-%m-%dT%H:%M:%S%.6fZ")
     );
     if let Ok(mut f) = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
-        .open(dir.join("mdm.log"))
+        .open(dir.join("LDM.log"))
     {
         let _ = f.write_all(line.as_bytes());
     }
@@ -710,9 +710,9 @@ fn log_line(message: &str) {
 /// `why` and `error`).
 fn video_command(
     m: &Message,
-    rules: &mdm_ipc::capture::CaptureRules,
+    rules: &LDM_ipc::capture::CaptureRules,
     browser: &str,
-) -> Result<mdm_ipc::Command, (&'static str, &'static str)> {
+) -> Result<LDM_ipc::Command, (&'static str, &'static str)> {
     if !(m.url.starts_with("http://") || m.url.starts_with("https://")) {
         return Err(("refused", "not an http(s) page"));
     }
@@ -736,7 +736,7 @@ fn video_command(
     let origin = m.fetched_with.origin(src.as_deref());
     // The button over a plain file (#703): that file, as a file.
     let direct = m.direct && src.is_some();
-    Ok(mdm_ipc::Command {
+    Ok(LDM_ipc::Command {
         video_direct: direct,
         // The type the plain file's server said when the tab loaded it (#800).
         mime: m.mime.clone().filter(|t| direct && !t.trim().is_empty()),
@@ -790,10 +790,10 @@ const TOKEN_MAX: usize = 128;
 fn menu_command(
     ask: MenuAsk,
     m: &Message,
-    rules: &mdm_ipc::capture::CaptureRules,
+    rules: &LDM_ipc::capture::CaptureRules,
     browser: &str,
-) -> Result<mdm_ipc::Command, &'static str> {
-    use mdm_ipc::api::lookup;
+) -> Result<LDM_ipc::Command, &'static str> {
+    use LDM_ipc::api::lookup;
     let token =
         |t: &str| Some(t.trim().to_owned()).filter(|t| !t.is_empty() && t.len() <= TOKEN_MAX);
     let store = |s: &Option<String>| s.clone().filter(|s| !s.trim().is_empty());
@@ -822,8 +822,8 @@ fn menu_command(
                 .map(str::trim)
                 .filter(|t| !t.is_empty())
                 .map(|t| t.chars().take(TITLE_MAX).collect());
-            mdm_ipc::Command {
-                video_lookup: Some(mdm_ipc::VideoLookup {
+            LDM_ipc::Command {
+                video_lookup: Some(LDM_ipc::VideoLookup {
                     address: src.unwrap_or_else(|| l.page.clone()),
                     title,
                     store_id: store(&l.store_id),
@@ -844,15 +844,15 @@ fn menu_command(
         }
         MenuAsk::Poll => {
             let p = m.video_poll.as_ref().ok_or(lookup::GONE)?;
-            mdm_ipc::Command {
+            LDM_ipc::Command {
                 video_poll: Some(token(&p.token).ok_or(lookup::GONE)?),
                 ..Default::default()
             }
         }
         MenuAsk::Pick => {
             let p = m.video_pick.as_ref().ok_or(lookup::USE_WINDOW)?;
-            mdm_ipc::Command {
-                video_pick: Some(mdm_ipc::VideoPick {
+            LDM_ipc::Command {
+                video_pick: Some(LDM_ipc::VideoPick {
                     token: token(&p.token).ok_or(lookup::USE_WINDOW)?,
                     choice: p.choice,
                     store_id: store(&p.store_id),
@@ -869,35 +869,35 @@ fn menu_command(
             }
         }
     };
-    Ok(mdm_ipc::Command {
+    Ok(LDM_ipc::Command {
         startup: true,
         ..cmd
     })
 }
 
 /// One of the quality menu's messages, asked of the running app (never started for it: a menu
-/// over a video isn't worth starting MDM unseen; the button's click does that).
+/// over a video isn't worth starting LDM unseen; the button's click does that).
 fn quality_menu(
     ask: MenuAsk,
     m: &Message,
-    rules: &mdm_ipc::capture::CaptureRules,
+    rules: &LDM_ipc::capture::CaptureRules,
     browser: &str,
 ) -> Reply {
     let cmd = match menu_command(ask, m, rules, browser) {
         Ok(cmd) => cmd,
-        Err(state) => return Reply::lookup(mdm_ipc::api::VideoLookupAnswer::of(state)),
+        Err(state) => return Reply::lookup(LDM_ipc::api::VideoLookupAnswer::of(state)),
     };
     // The choice brings its download's progress window up: the app may bring it to the front
     // (Windows only, as in `deliver`: Linux and macOS have no foreground lock for a host to
     // lift). A look-up and the questions about it open nothing.
     #[cfg(windows)]
     if ask == MenuAsk::Pick
-        && let Some(pid) = mdm_ipc::app_pid()
+        && let Some(pid) = LDM_ipc::app_pid()
     {
         win32::allow_foreground(pid);
     }
     let token = cmd.video_poll.clone().unwrap_or_default();
-    let ask_app = || menu_answer(ask, mdm_ipc::request_checked(&cmd), &token);
+    let ask_app = || menu_answer(ask, LDM_ipc::request_checked(&cmd), &token);
     let answer = match ask {
         MenuAsk::Poll => until_settled(ask_app, POLL_WAIT, POLL_EVERY),
         MenuAsk::Lookup | MenuAsk::Pick => ask_app(),
@@ -917,10 +917,10 @@ const POLL_EVERY: Duration = Duration::from_millis(100);
 /// `ask`'s answer once it is no longer `pending`, asked again every `every`, for `wait` at most
 /// (then `pending` as it is).
 fn until_settled(
-    ask: impl FnMut() -> mdm_ipc::api::VideoLookupAnswer,
+    ask: impl FnMut() -> LDM_ipc::api::VideoLookupAnswer,
     wait: Duration,
     every: Duration,
-) -> mdm_ipc::api::VideoLookupAnswer {
+) -> LDM_ipc::api::VideoLookupAnswer {
     let start = std::time::Instant::now();
     until_settled_on(ask, wait, every, || start.elapsed(), std::thread::sleep)
 }
@@ -929,15 +929,15 @@ fn until_settled(
 /// waits. The tests run it on a clock of their own, so how often it asks doesn't depend on how
 /// busy the machine is (a loaded CI runner oversleeps and asks less often).
 fn until_settled_on(
-    mut ask: impl FnMut() -> mdm_ipc::api::VideoLookupAnswer,
+    mut ask: impl FnMut() -> LDM_ipc::api::VideoLookupAnswer,
     wait: Duration,
     every: Duration,
     elapsed: impl Fn() -> Duration,
     mut sleep: impl FnMut(Duration),
-) -> mdm_ipc::api::VideoLookupAnswer {
+) -> LDM_ipc::api::VideoLookupAnswer {
     loop {
         let answer = ask();
-        if answer.state != mdm_ipc::api::lookup::PENDING || elapsed() + every > wait {
+        if answer.state != LDM_ipc::api::lookup::PENDING || elapsed() + every > wait {
             return answer;
         }
         sleep(every);
@@ -948,17 +948,17 @@ fn until_settled_on(
 /// what its absence means. No app running, no answer, a refusal (`denied`, `gone`,
 /// `too-large`), or `ok` (an older app, which knows no quality menu): a look-up or a choice is
 /// left to the Download video window (`use-window`). `timeout` is different: the app's port
-/// says it only after handing the command over (`mdm_ipc`'s server queues it, then waits for
+/// says it only after handing the command over (`LDM_ipc`'s server queues it, then waits for
 /// the answer), so the app has it and will act on it. A choice is then `sent` (downloading
 /// soon; the Download video window would download it twice), a look-up `busy` (its yt-dlp is
 /// running; another window would start another), and a question `pending` again. Anything
 /// else a question gets is `gone`.
 fn menu_answer(
     ask: MenuAsk,
-    got: Result<String, mdm_ipc::SendError>,
+    got: Result<String, LDM_ipc::SendError>,
     token: &str,
-) -> mdm_ipc::api::VideoLookupAnswer {
-    use mdm_ipc::api::{VideoLookupAnswer, lookup};
+) -> LDM_ipc::api::VideoLookupAnswer {
+    use LDM_ipc::api::{VideoLookupAnswer, lookup};
     if let Ok(line) = &got
         && let Ok(answer) = serde_json::from_str::<VideoLookupAnswer>(line)
         && !answer.state.is_empty()
@@ -985,7 +985,7 @@ const KEY_MAX: usize = 40;
 /// bounds. `startup` too, as the quality menu's commands say it: an older app, which knows no
 /// list, takes the command for its startup entry's and opens nothing (a bare command would
 /// bring its window up).
-fn recent_command(ask: &mdm_ipc::RecentAsk) -> mdm_ipc::Command {
+fn recent_command(ask: &LDM_ipc::RecentAsk) -> LDM_ipc::Command {
     let have = ask
         .have
         .iter()
@@ -993,15 +993,15 @@ fn recent_command(ask: &mdm_ipc::RecentAsk) -> mdm_ipc::Command {
         .take(HAVE_MAX)
         .cloned()
         .collect();
-    mdm_ipc::Command {
-        recent: Some(mdm_ipc::RecentAsk {
-            filter: mdm_ipc::RECENT_FILTERS
+    LDM_ipc::Command {
+        recent: Some(LDM_ipc::RecentAsk {
+            filter: LDM_ipc::RECENT_FILTERS
                 .into_iter()
                 .find(|f| *f == ask.filter)
                 .unwrap_or("all")
                 .to_owned(),
             search: ask.search.trim().chars().take(SEARCH_MAX).collect(),
-            limit: ask.limit.min(mdm_ipc::RECENT_MAX),
+            limit: ask.limit.min(LDM_ipc::RECENT_MAX),
             have,
             px: ask.px.clamp(16, 64),
         }),
@@ -1013,16 +1013,16 @@ fn recent_command(ask: &mdm_ipc::RecentAsk) -> mdm_ipc::Command {
 /// What a question to the app that wasn't answered with what it asked means for the popup:
 /// no app (`off`), an older one (`old`: it answered `ok`, or something else it can't mean), or
 /// one that didn't answer in time (`busy`).
-fn app_state(got: &Result<String, mdm_ipc::SendError>) -> &'static str {
+fn app_state(got: &Result<String, LDM_ipc::SendError>) -> &'static str {
     match got {
-        Err(mdm_ipc::SendError::NotRunning(_)) => "off",
+        Err(LDM_ipc::SendError::NotRunning(_)) => "off",
         Ok(line) if line.trim() == "timeout" => "busy",
         _ => "old",
     }
 }
 
 /// The reply for a question the app didn't answer: not `ok`, with the app's state, and no `why`
-/// (the extension takes a `why` for the browser not reaching MDM).
+/// (the extension takes a `why` for the browser not reaching LDM).
 fn unanswered(state: &'static str) -> Reply {
     Reply {
         app_state: Some(state),
@@ -1031,16 +1031,16 @@ fn unanswered(state: &'static str) -> Reply {
 }
 
 /// The toolbar button's list of downloads (#1496), asked of the running app.
-fn recent_list(ask: &mdm_ipc::RecentAsk) -> Reply {
-    recent_reply(mdm_ipc::request_checked(&recent_command(ask)))
+fn recent_list(ask: &LDM_ipc::RecentAsk) -> Reply {
+    recent_reply(LDM_ipc::request_checked(&recent_command(ask)))
 }
 
 /// [`recent_list`]'s reply for the app's answer `got`.
-fn recent_reply(got: Result<String, mdm_ipc::SendError>) -> Reply {
+fn recent_reply(got: Result<String, LDM_ipc::SendError>) -> Reply {
     if let Ok(line) = &got
         && line.starts_with('{')
-        && let Ok(answer) = serde_json::from_str::<mdm_ipc::api::RecentAnswer>(line)
-        && serde_json::from_str::<mdm_ipc::api::ErrorAnswer>(line).is_err()
+        && let Ok(answer) = serde_json::from_str::<LDM_ipc::api::RecentAnswer>(line)
+        && serde_json::from_str::<LDM_ipc::api::ErrorAnswer>(line).is_err()
     {
         return Reply {
             ok: true,
@@ -1055,8 +1055,8 @@ fn recent_reply(got: Result<String, mdm_ipc::SendError>) -> Reply {
 /// its folder or the share sheet, and a download started again (its progress window), bring a
 /// window up: the app may bring it to the front, as in `deliver` (Windows only: Linux and
 /// macOS have no foreground lock for a host to lift).
-fn recent_act(act: &mdm_ipc::RecentAct, browser: &str) -> Reply {
-    if !mdm_ipc::RECENT_ACTS.contains(&act.act.as_str()) {
+fn recent_act(act: &LDM_ipc::RecentAct, browser: &str) -> Reply {
+    if !LDM_ipc::RECENT_ACTS.contains(&act.act.as_str()) {
         return Reply::failed(
             "refused",
             format!("unknown action {:?}", clean(&act.act, 32)),
@@ -1064,16 +1064,16 @@ fn recent_act(act: &mdm_ipc::RecentAct, browser: &str) -> Reply {
     }
     #[cfg(windows)]
     if matches!(act.act.as_str(), "open" | "folder" | "share" | "redownload")
-        && let Some(pid) = mdm_ipc::app_pid()
+        && let Some(pid) = LDM_ipc::app_pid()
     {
         win32::allow_foreground(pid);
     }
-    let cmd = mdm_ipc::Command {
+    let cmd = LDM_ipc::Command {
         recent_act: Some(act.clone()),
         startup: true,
         ..Default::default()
     };
-    let reply = act_reply(mdm_ipc::request_checked(&cmd));
+    let reply = act_reply(LDM_ipc::request_checked(&cmd));
     let how = match &reply.act {
         Some(a) if a.done => "done".to_owned(),
         Some(a) => format!("not done ({})", a.why.as_deref().unwrap_or("?")),
@@ -1092,11 +1092,11 @@ fn recent_act(act: &mdm_ipc::RecentAct, browser: &str) -> Reply {
 }
 
 /// [`recent_act`]'s reply for the app's answer `got`.
-fn act_reply(got: Result<String, mdm_ipc::SendError>) -> Reply {
+fn act_reply(got: Result<String, LDM_ipc::SendError>) -> Reply {
     if let Ok(line) = &got
         && line.starts_with('{')
-        && let Ok(answer) = serde_json::from_str::<mdm_ipc::api::RecentActAnswer>(line)
-        && serde_json::from_str::<mdm_ipc::api::ErrorAnswer>(line).is_err()
+        && let Ok(answer) = serde_json::from_str::<LDM_ipc::api::RecentActAnswer>(line)
+        && serde_json::from_str::<LDM_ipc::api::ErrorAnswer>(line).is_err()
     {
         return Reply {
             ok: answer.done,
@@ -1116,7 +1116,7 @@ fn lookup_line(browser: &str, address: &str, private: bool, state: &str) -> Stri
     } else {
         browser
     };
-    let site = clean(&mdm_ipc::capture::host_of(address), 200);
+    let site = clean(&LDM_ipc::capture::host_of(address), 200);
     let what = if private {
         "a video in a private window".to_owned()
     } else if site.trim().is_empty() {
@@ -1131,7 +1131,7 @@ fn lookup_line(browser: &str, address: &str, private: bool, state: &str) -> Stri
 }
 
 /// `cmd` handed to the app: the reply saying so, or why not.
-fn delivered(cmd: &mdm_ipc::Command) -> Reply {
+fn delivered(cmd: &LDM_ipc::Command) -> Reply {
     match deliver(cmd) {
         Ok(()) => Reply::done(),
         Err(Undelivered::NotRunning(e)) => Reply::failed("not-running", e),
@@ -1145,8 +1145,8 @@ fn delivered(cmd: &mdm_ipc::Command) -> Reply {
 /// page the download came from (its `referrer`) is on no excluded site either (#1049).
 fn verdict(
     m: &Message,
-    rules: &mdm_ipc::capture::CaptureRules,
-) -> Result<(), mdm_ipc::capture::Declined> {
+    rules: &LDM_ipc::capture::CaptureRules,
+) -> Result<(), LDM_ipc::capture::Declined> {
     if m.explicit {
         return Ok(());
     }
@@ -1155,11 +1155,11 @@ fn verdict(
     rules.accepts(&m.url, &name, browser, page)?;
     // A .torrent only its type tells (a name of another listed type), as the app's Add torrent
     // would take it (#1058).
-    if !rules.takes_torrents() && mdm_ipc::capture::is_torrent(&m.url, &name, m.mime.as_deref()) {
-        return Err(mdm_ipc::capture::Declined::Torrents);
+    if !rules.takes_torrents() && LDM_ipc::capture::is_torrent(&m.url, &name, m.mime.as_deref()) {
+        return Err(LDM_ipc::capture::Declined::Torrents);
     }
     if rules.too_small(m.size) {
-        return Err(mdm_ipc::capture::Declined::Small);
+        return Err(LDM_ipc::capture::Declined::Small);
     }
     match m.final_url.as_deref().filter(|f| *f != m.url) {
         Some(f) => rules.accepts(f, &name, browser, page),
@@ -1181,7 +1181,7 @@ fn read_message(r: &mut impl Read) -> io::Result<Option<Result<Vec<u8>, usize>>>
     // Browsers send at most 4 GB, but a download request is small: refuse anything silly (the
     // app's channel takes this much, so whatever is read here reaches it). Read past it, so
     // the extension hears why instead of a closed host.
-    if len > mdm_ipc::MAX_MESSAGE {
+    if len > LDM_ipc::MAX_MESSAGE {
         io::copy(&mut r.take(len as u64), &mut io::sink())?;
         return Ok(Some(Err(len)));
     }
@@ -1198,7 +1198,7 @@ fn write_message(w: &mut impl Write, json: &[u8]) -> io::Result<()> {
 
 /// The Google account a YouTube tab used, kept only when yt-dlp wouldn't pick it by itself
 /// (not the first one's own channel) and its page id can't break the header it goes in.
-fn google_account(a: &Option<mdm_ipc::GoogleAccount>) -> Option<mdm_ipc::GoogleAccount> {
+fn google_account(a: &Option<LDM_ipc::GoogleAccount>) -> Option<LDM_ipc::GoogleAccount> {
     let a = a.as_ref()?;
     let page_id = a
         .page_id
@@ -1212,14 +1212,14 @@ fn google_account(a: &Option<mdm_ipc::GoogleAccount>) -> Option<mdm_ipc::GoogleA
     {
         return None;
     }
-    let a = mdm_ipc::GoogleAccount {
+    let a = LDM_ipc::GoogleAccount {
         auth_user: a.auth_user,
         page_id,
     };
     (a.chosen() && a.auth_user < 100).then_some(a)
 }
 
-fn to_command(m: Message) -> mdm_ipc::Command {
+fn to_command(m: Message) -> LDM_ipc::Command {
     let some = |s: Option<String>| s.filter(|s| !s.is_empty());
     // The browser's file name, without its folder; none when it is only the address's guess.
     let name = some(m.filename).filter(|_| !m.name_guessed).and_then(|f| {
@@ -1228,7 +1228,7 @@ fn to_command(m: Message) -> mdm_ipc::Command {
             .filter(|n| !n.is_empty())
             .map(str::to_owned)
     });
-    mdm_ipc::Command {
+    LDM_ipc::Command {
         final_url: some(m.final_url).filter(|f| *f != m.url),
         url: Some(m.url),
         name,
@@ -1252,7 +1252,7 @@ fn to_command(m: Message) -> mdm_ipc::Command {
         post_type: m.post.as_ref().and(some(m.post_type)),
         post: m.post,
         private: m.private,
-        // The browser's own download handed over, not the user's explicit "Download with MDM"
+        // The browser's own download handed over, not the user's explicit "Download with LDM"
         // (right-click menu, toolbar list): that is an add of its own.
         browser_handoff: !m.explicit,
         proxy: m.proxy.as_deref().and_then(browser_proxy),
@@ -1307,7 +1307,7 @@ enum Undelivered {
     Refused(String),
 }
 
-/// How long a Mister Download Manager just started gets to open its channel (a first start, a
+/// How long a 自由高速下载器 just started gets to open its channel (a first start, a
 /// slow disk or an antivirus scan can take a while); the browser's download waits meanwhile.
 const START_WAIT: Duration = Duration::from_secs(20);
 
@@ -1323,18 +1323,18 @@ fn bundle_of(exe: &std::path::Path) -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
-/// Hand `cmd` to Mister Download Manager, starting it only if none is running.
-fn deliver(cmd: &mdm_ipc::Command) -> Result<(), Undelivered> {
+/// Hand `cmd` to 自由高速下载器, starting it only if none is running.
+fn deliver(cmd: &LDM_ipc::Command) -> Result<(), Undelivered> {
     // Whatever it asks may open a window: the app may bring it to the front (Windows only: Linux
     // and macOS have no foreground lock for a host to lift).
     #[cfg(windows)]
-    if let Some(pid) = mdm_ipc::app_pid() {
+    if let Some(pid) = LDM_ipc::app_pid() {
         win32::allow_foreground(pid);
     }
-    match mdm_ipc::send(cmd) {
+    match LDM_ipc::send(cmd) {
         Ok(()) => return Ok(()),
-        Err(mdm_ipc::SendError::Refused(e)) => return Err(Undelivered::Refused(e)),
-        Err(mdm_ipc::SendError::NotRunning(_)) => {}
+        Err(LDM_ipc::SendError::Refused(e)) => return Err(Undelivered::Refused(e)),
+        Err(LDM_ipc::SendError::NotRunning(_)) => {}
     }
     let dir = exe_dir().map_err(Undelivered::NotRunning)?;
     // Beside the app, or (an AppImage's host, copied out of its mount: unix.rs) the path
@@ -1342,9 +1342,9 @@ fn deliver(cmd: &mdm_ipc::Command) -> Result<(), Undelivered> {
     let app = match std::fs::read_to_string(dir.join("app-path")) {
         Ok(path) if !path.trim().is_empty() => PathBuf::from(path.trim()),
         _ => dir.join(if cfg!(windows) {
-            "misterdownloadmanager.exe"
+            "libredownloadmanager.exe"
         } else {
-            "misterdownloadmanager"
+            "libredownloadmanager"
         }),
     };
     let safari = SAFARI.load(std::sync::atomic::Ordering::Relaxed);
@@ -1357,7 +1357,7 @@ fn deliver(cmd: &mdm_ipc::Command) -> Result<(), Undelivered> {
             .arg("-g")
             .arg(&bundle)
             .arg("--args")
-            .arg(mdm_ipc::FROM_HOST)
+            .arg(LDM_ipc::FROM_HOST)
             .spawn()
             .map_err(|e| {
                 Undelivered::NotRunning(format!("cannot start {}: {e}", bundle.display()))
@@ -1371,10 +1371,10 @@ fn deliver(cmd: &mdm_ipc::Command) -> Result<(), Undelivered> {
     let started = std::time::Instant::now();
     while started.elapsed() < START_WAIT {
         std::thread::sleep(Duration::from_millis(100));
-        match mdm_ipc::send(cmd) {
+        match LDM_ipc::send(cmd) {
             Ok(()) => return Ok(()),
-            Err(mdm_ipc::SendError::Refused(e)) => return Err(Undelivered::Refused(e)),
-            Err(mdm_ipc::SendError::NotRunning(_)) => {}
+            Err(LDM_ipc::SendError::Refused(e)) => return Err(Undelivered::Refused(e)),
+            Err(LDM_ipc::SendError::NotRunning(_)) => {}
         }
         // It quit (another copy took over, or it failed to start): that one may answer still.
         // (`open` returns at once, the app being another process.)
@@ -1386,7 +1386,7 @@ fn deliver(cmd: &mdm_ipc::Command) -> Result<(), Undelivered> {
         }
     }
     Err(Undelivered::NotRunning(
-        "Mister Download Manager did not start".into(),
+        "自由高速下载器 did not start".into(),
     ))
 }
 
@@ -1397,7 +1397,7 @@ fn deliver(cmd: &mdm_ipc::Command) -> Result<(), Undelivered> {
 fn start_detached(app: &std::path::Path) -> io::Result<std::process::Child> {
     use std::process::{Command, Stdio};
     let mut cmd = Command::new(app);
-    cmd.arg(mdm_ipc::FROM_HOST);
+    cmd.arg(LDM_ipc::FROM_HOST);
     // The browser's message pipes are this host's standard streams: never the app's.
     cmd.stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -1453,13 +1453,13 @@ fn serve() -> io::Result<()> {
             // The rules as saved now: a change in Options applies to the next download.
             Ok(m) => {
                 // This browser has the extension: the app stops offering it (extension.rs).
-                mdm_ipc::extension::mark_seen(browser(&m), m.v.as_deref().unwrap_or_default());
+                LDM_ipc::extension::mark_seen(browser(&m), m.v.as_deref().unwrap_or_default());
                 // The popup's list asks every second while it is open (#1496) and needs no rules:
                 // not read for it (they are in downloads.json, with the whole list).
                 let rules = if m.recent.is_some() || m.download_act.is_some() {
-                    mdm_ipc::capture::CaptureRules::default()
+                    LDM_ipc::capture::CaptureRules::default()
                 } else {
-                    mdm_ipc::capture::CaptureRules::load()
+                    LDM_ipc::capture::CaptureRules::load()
                 };
                 answer(m, &rules)
             }
@@ -1483,7 +1483,7 @@ fn this_program() -> Result<PathBuf, String> {
 fn chromium_manifest(program: &std::path::Path) -> serde_json::Value {
     serde_json::json!({
         "name": HOST_NAME,
-        "description": "Mister Download Manager",
+        "description": "自由高速下载器",
         "path": program,
         "type": "stdio",
         "allowed_origins": chromium_ids().into_iter().map(origin).collect::<Vec<_>>(),
@@ -1494,7 +1494,7 @@ fn chromium_manifest(program: &std::path::Path) -> serde_json::Value {
 fn firefox_manifest(program: &std::path::Path) -> serde_json::Value {
     serde_json::json!({
         "name": HOST_NAME,
-        "description": "Mister Download Manager",
+        "description": "自由高速下载器",
         "path": program,
         "type": "stdio",
         "allowed_extensions": [FIREFOX_ID],
@@ -1510,10 +1510,10 @@ fn write_json(path: &std::path::Path, value: &serde_json::Value) -> Result<(), S
 }
 
 fn portable_refused() -> Result<(), String> {
-    if mdm_ipc::portable_dir().is_some() {
+    if LDM_ipc::portable_dir().is_some() {
         return Err(
             "portable mode: browser integration is not registered (nothing is written outside \
-             its folder); install Mister Download Manager to use it"
+             its folder); install 自由高速下载器 to use it"
                 .into(),
         );
     }
@@ -1526,10 +1526,10 @@ fn portable_refused() -> Result<(), String> {
 /// would find no other copy.
 fn temporary_refused() -> Result<(), String> {
     let program = this_program()?;
-    if mdm_ipc::browsers::in_temporary_folder(&program) {
+    if LDM_ipc::browsers::in_temporary_folder(&program) {
         return Err(format!(
             "{} is a temporary folder, deleted once it quits (an archive run without extracting \
-             it first): browser integration is not registered. Extract Mister Download Manager \
+             it first): browser integration is not registered. Extract 自由高速下载器 \
              to a folder of its own and run it from there",
             program.parent().unwrap_or(&program).display()
         ));
@@ -1574,10 +1574,10 @@ fn own_manifest(family: Family) -> Result<PathBuf, String> {
 
 /// Windows: a registry entry's path as reg.exe takes it (`HKCU\…`, `HKLM\…`) in `view`, and the
 /// switch that picks the computer's 32-bit view (#1688; the 64-bit one is reg.exe's own). In a
-/// test registry (`mdm_ipc::browsers::test_registry`), that test's keys under HKCU instead.
+/// test registry (`LDM_ipc::browsers::test_registry`), that test's keys under HKCU instead.
 #[cfg(windows)]
 fn reg_path(view: RegView, key: &str) -> (String, Option<&'static str>) {
-    let place = mdm_ipc::browsers::reg_place(view, key, test_registry().as_deref());
+    let place = LDM_ipc::browsers::reg_place(view, key, test_registry().as_deref());
     let root = if place.machine { "HKLM" } else { "HKCU" };
     let switch = (place.view == Some(RegView::Machine32)).then_some("/reg:32");
     (format!(r"{root}\{}", place.key), switch)
@@ -1587,7 +1587,7 @@ fn reg_path(view: RegView, key: &str) -> (String, Option<&'static str>) {
 #[cfg(windows)]
 fn reg_value(view: RegView, key: &str) -> Option<String> {
     let entry = format!(r"{key}\{HOST_NAME}");
-    win32::reg_string(&mdm_ipc::browsers::reg_place(
+    win32::reg_string(&LDM_ipc::browsers::reg_place(
         view,
         &entry,
         test_registry().as_deref(),
@@ -1623,14 +1623,14 @@ fn reg_point(view: RegView, key: &str, manifest: &std::path::Path) -> Result<(),
 
 /// Windows, registering for everyone (#1688): the browsers read the computer's 32-bit view
 /// before its 64-bit one, so an entry there naming another manifest (an older copy's, or a
-/// 32-bit program's) would be read instead of the one just written. It is removed; only MDM's
+/// 32-bit program's) would be read instead of the one just written. It is removed; only LDM's
 /// own host name is ever touched.
 #[cfg(windows)]
 fn clear_32_bit(key: &str, manifest: &std::path::Path) -> Result<(), String> {
     let Some(value) = reg_value(RegView::Machine32, key) else {
         return Ok(());
     };
-    if mdm_ipc::browsers::names_manifest(&value, manifest) {
+    if LDM_ipc::browsers::names_manifest(&value, manifest) {
         return Ok(());
     }
     let entry = format!(r"{key}\{HOST_NAME}");
@@ -1677,7 +1677,7 @@ fn register(all_users: bool) -> Result<(), String> {
             "/t",
             "REG_SZ",
             "/d",
-            mdm_ipc::extension::STORE_UPDATE_URL,
+            LDM_ipc::extension::STORE_UPDATE_URL,
             "/f",
             "/reg:32",
         ])?;
@@ -1694,14 +1694,14 @@ fn register(all_users: bool) -> Result<(), String> {
 /// Windows, at the app's start (#818): each browser's registration that leads nowhere (a copy
 /// run from inside a zip, whose temporary folder is gone; a copy moved or deleted) is pointed at
 /// this copy, for this user. One that works is left alone, whichever copy it names, and none is
-/// added where there was none (`mdm_ipc::browsers::windows_repair`). The computer's entry is the
+/// added where there was none (`LDM_ipc::browsers::windows_repair`). The computer's entry is the
 /// one the browsers read: its 32-bit view's first (#1688).
 #[cfg(windows)]
 fn repair() -> Result<(), String> {
     portable_refused()?;
     temporary_refused()?;
     let holder = |view, key: &str| {
-        reg_value(view, key).map(|v| Holder::of(&mdm_ipc::browsers::registered_manifest(&v)))
+        reg_value(view, key).map(|v| Holder::of(&LDM_ipc::browsers::registered_manifest(&v)))
     };
     let mut repaired = 0;
     for (key, family) in WINDOWS_HOST_KEYS {
@@ -1712,7 +1712,7 @@ fn repair() -> Result<(), String> {
         };
         let entry = format!(r"{key}\{HOST_NAME}");
         let user = &entries.user;
-        match mdm_ipc::browsers::windows_repair(user.as_ref(), entries.machine()) {
+        match LDM_ipc::browsers::windows_repair(user.as_ref(), entries.machine()) {
             Repair::Keep => continue,
             Repair::Take => {
                 let manifest = own_manifest(family)?;
@@ -1757,7 +1757,7 @@ fn unregister(all_users: bool) -> Result<(), String> {
         });
         if all_users
             && reg_value(RegView::Machine32, key)
-                .is_some_and(|v| mdm_ipc::browsers::names_manifest(&v, &manifest))
+                .is_some_and(|v| LDM_ipc::browsers::names_manifest(&v, &manifest))
         {
             let _ = reg_at(&["delete", "/f"], &reg_path(RegView::Machine32, &entry));
         }
@@ -1789,7 +1789,7 @@ fn reg(args: &[&str]) -> Result<(), String> {
 }
 
 /// Linux and macOS: the folders the browsers there read host manifests from, for one user (in
-/// the home folder) or for everyone, each with whether it is Firefox's (`mdm_ipc::browsers`).
+/// the home folder) or for everyone, each with whether it is Firefox's (`LDM_ipc::browsers`).
 /// With `host`, a user's folder is left out for a browser that reads a manifest for everyone
 /// naming it (the package's, #266).
 #[cfg(not(windows))]
@@ -1799,16 +1799,16 @@ fn host_dirs(all_users: bool, host: Option<&std::path::Path>) -> Vec<(PathBuf, b
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .unwrap_or_else(|| home.join(".config"));
-    mdm_ipc::browsers::host_dirs(&home, &config, cfg!(target_os = "macos"), all_users, host)
+    LDM_ipc::browsers::host_dirs(&home, &config, cfg!(target_os = "macos"), all_users, host)
         .into_iter()
-        .map(|(d, f)| (d, f == mdm_ipc::browsers::Family::Gecko))
+        .map(|(d, f)| (d, f == LDM_ipc::browsers::Family::Gecko))
         .collect()
 }
 
 /// Linux and macOS: the folders the browsers there read external extensions from (an
 /// `<id>.json` naming the store's update service makes the browser offer that extension at its
 /// next start), for those that are there, each with the service's address as that browser names
-/// it (`mdm_ipc::browsers::external_dirs`: Chrome's, and Helium's own, #685). Linux Chrome reads
+/// it (`LDM_ipc::browsers::external_dirs`: Chrome's, and Helium's own, #685). Linux Chrome reads
 /// only the system's, so a per-user registration there leaves Chrome to the app's own offer
 /// (extension.rs).
 #[cfg(not(windows))]
@@ -1818,7 +1818,7 @@ fn external_dirs(all_users: bool) -> Vec<(PathBuf, &'static str)> {
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .unwrap_or_else(|| home.join(".config"));
-    mdm_ipc::browsers::external_dirs(&home, &config, cfg!(target_os = "macos"), all_users)
+    LDM_ipc::browsers::external_dirs(&home, &config, cfg!(target_os = "macos"), all_users)
 }
 
 /// Linux: this program runs from inside an AppImage's mount (`APPDIR`), which is gone once the
@@ -1843,7 +1843,7 @@ fn register(all_users: bool) -> Result<(), String> {
 }
 
 /// Linux and macOS, at the app's start (#818): `--register` for this user, but a manifest that
-/// works naming another copy of MDM is left alone (two copies are both legitimate; neither takes
+/// works naming another copy of LDM is left alone (two copies are both legitimate; neither takes
 /// the other's at each start). A browser without one, or with one that leads nowhere (a copy
 /// moved or deleted, run from a temporary folder, an AppImage gone), gets this program's.
 #[cfg(not(windows))]
@@ -1864,15 +1864,15 @@ fn register_as(all_users: bool, at_start: bool) -> Result<(), String> {
     let keeps = |manifest: &std::path::Path| {
         at_start
             && manifest.is_file()
-            && !mdm_ipc::browsers::takes_over(
-                Some(&mdm_ipc::browsers::Holder::of(manifest)),
+            && !LDM_ipc::browsers::takes_over(
+                Some(&LDM_ipc::browsers::Holder::of(manifest)),
                 &program,
             )
     };
     // A browser that reads the package's manifest for everyone, naming this program, needs none
     // in the home folder: one written there before is taken away, so uninstalling the package
     // leaves nothing behind (#266). The browser reads a user's manifest first, so one naming
-    // another program (an earlier MDM, an AppImage's copy) would win over the package's: Set it
+    // another program (an earlier LDM, an AppImage's copy) would win over the package's: Set it
     // up takes it away too (at a start, one that works stays, #818).
     let mut covered = 0;
     if !all_users {
@@ -1954,22 +1954,22 @@ fn unregister(all_users: bool) -> Result<(), String> {
 
 /// Linux: where the .deb and .rpm install this program, which their manifests name.
 #[cfg(target_os = "linux")]
-const PACKAGED_HOST: &str = "/usr/bin/misterdownloadmanager-nmhost";
+const PACKAGED_HOST: &str = "/usr/bin/libredownloadmanager-nmhost";
 
 /// Linux (the .deb and .rpm build, tools/installer/build-linux.sh): the manifests for everyone,
-/// in each folder the browsers read them from (`mdm_ipc::browsers::LINUX_SYSTEM_HOST_DIRS`),
+/// in each folder the browsers read them from (`LDM_ipc::browsers::LINUX_SYSTEM_HOST_DIRS`),
 /// under `root`, naming the packaged helper. The package owns them, so the package manager
 /// removes them with it (#266).
 #[cfg(target_os = "linux")]
 fn package_manifests(root: Option<&str>) -> Result<(), String> {
     let root = std::path::Path::new(root.ok_or("--package-manifests needs a folder")?);
     let program = std::path::Path::new(PACKAGED_HOST);
-    for (dir, family) in mdm_ipc::browsers::LINUX_SYSTEM_HOST_DIRS {
+    for (dir, family) in LDM_ipc::browsers::LINUX_SYSTEM_HOST_DIRS {
         let dir = root.join(dir.trim_start_matches('/'));
         std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
         let manifest = match family {
-            mdm_ipc::browsers::Family::Chromium => chromium_manifest(program),
-            mdm_ipc::browsers::Family::Gecko => firefox_manifest(program),
+            LDM_ipc::browsers::Family::Chromium => chromium_manifest(program),
+            LDM_ipc::browsers::Family::Gecko => firefox_manifest(program),
         };
         let path = dir.join(format!("{HOST_NAME}.json"));
         write_json(&path, &manifest)?;
@@ -2003,16 +2003,16 @@ fn main() {
         // manifests' allowed_origins / allowed_extensions say the same; this is a second check).
         _ if our_caller(&args) => serve().map_err(|e| e.to_string()),
         _ => Err(format!(
-            "refusing caller {args:?}: not the Mister Download Manager extension"
+            "refusing caller {args:?}: not the 自由高速下载器 extension"
         )),
     };
     if let Err(e) = result {
-        eprintln!("misterdownloadmanager-nmhost: {e}");
+        eprintln!("libredownloadmanager-nmhost: {e}");
         std::process::exit(1);
     }
 }
 
-/// The addresses MDM downloads (mdm_engine::supported): http(s), and ftp links sent from a page
+/// The addresses LDM downloads (LDM_engine::supported): http(s), and ftp links sent from a page
 /// (browsers no longer download ftp themselves).
 fn downloadable(url: &str) -> bool {
     let scheme = url.split_once("://").map_or("", |(s, _)| s);
@@ -2045,11 +2045,11 @@ mod tests {
         let r = cmd.recent.as_ref().unwrap();
         assert_eq!(r.filter, "all");
         assert_eq!(r.search.chars().count(), SEARCH_MAX);
-        assert_eq!(r.limit, mdm_ipc::RECENT_MAX);
+        assert_eq!(r.limit, LDM_ipc::RECENT_MAX);
         assert_eq!(r.have, ["zip"]);
         assert_eq!(r.px, 64);
         assert!(cmd.startup && cmd.wants_reply());
-        let small = recent_command(&mdm_ipc::RecentAsk {
+        let small = recent_command(&LDM_ipc::RecentAsk {
             filter: "failed".into(),
             px: 1,
             ..Default::default()
@@ -2062,7 +2062,7 @@ mod tests {
     /// `why` (the extension would take the browser for not connected), the app's state instead.
     #[test]
     fn the_download_lists_answers() {
-        use mdm_ipc::SendError;
+        use LDM_ipc::SendError;
         let list = r#"{"downloads":[{"id":3,"file":"a.zip","url":"https://x/a.zip","path":"C:\\d\\a.zip","status":"Complete","size":5,"downloaded":5,"speed":0,"added":null,"category":"Compressed","exists":true,"icon":"zip"}],"counts":{"all":1,"running":0,"done":1,"failed":0},"running":0,"speed":0,"icons":{"zip":"data:image/png;base64,AA=="},"share":true}"#;
         let r = recent_reply(Ok(list.into()));
         assert!(r.ok && r.app_state.is_none() && r.why.is_none());
@@ -2097,7 +2097,7 @@ mod tests {
         assert_eq!(missing.act.unwrap().why.as_deref(), Some("missing"));
         // An action the list doesn't have is refused here, the app never asked.
         let odd = recent_act(
-            &mdm_ipc::RecentAct {
+            &LDM_ipc::RecentAct {
                 act: "format-disk".into(),
                 id: 1,
             },
@@ -2115,7 +2115,7 @@ mod tests {
                 .unwrap();
         assert_eq!(
             m.download_act,
-            Some(mdm_ipc::RecentAct {
+            Some(LDM_ipc::RecentAct {
                 act: "open".into(),
                 id: 7
             })
@@ -2128,11 +2128,11 @@ mod tests {
     #[test]
     fn safari_helper_finds_its_app() {
         let exe = std::path::Path::new(
-            "/Applications/Mister Download Manager.app/Contents/PlugIns/Mister Download Manager.appex/Contents/MacOS/misterdownloadmanager-nmhost",
+            "/Applications/自由高速下载器.app/Contents/PlugIns/自由高速下载器.appex/Contents/MacOS/libredownloadmanager-nmhost",
         );
         assert_eq!(
             bundle_of(exe),
-            Some(PathBuf::from("/Applications/Mister Download Manager.app"))
+            Some(PathBuf::from("/Applications/自由高速下载器.app"))
         );
         assert_eq!(bundle_of(std::path::Path::new("/usr/bin/nmhost")), None);
     }
@@ -2176,7 +2176,7 @@ mod tests {
         assert!(!is_magnet("magnet:") && !is_magnet("magnet:abc"));
         assert!(!is_magnet("https://x.org/a.torrent") && !is_magnet(""));
         assert!(!downloadable(magnet));
-        let rules = mdm_ipc::capture::CaptureRules::default();
+        let rules = LDM_ipc::capture::CaptureRules::default();
         let implicit = Message {
             url: magnet.into(),
             ..Default::default()
@@ -2199,7 +2199,7 @@ mod tests {
 
     #[test]
     fn options_decide_what_is_taken() {
-        let mut rules = mdm_ipc::capture::CaptureRules::default();
+        let mut rules = LDM_ipc::capture::CaptureRules::default();
         let ua = "Mozilla/5.0 (Windows NT 10.0) Chrome/141.0.0.0 Safari/537.36";
         let msg = |url: &str, name: &str| Message {
             url: url.into(),
@@ -2236,16 +2236,16 @@ mod tests {
         );
         assert!(r.ok && r.types.unwrap().contains("ZIP"));
         assert_eq!(file_name_of(&msg("https://x.org/f/b.rar?x=1", "")), "b.rar");
-        // Right-click → Download with Mister Download Manager: any link, whatever Options say.
+        // Right-click → Download with 自由高速下载器: any link, whatever Options say.
         let mut page = msg("https://example.com/page.html", "");
         assert!(verdict(&page, &rules).is_err());
         page.explicit = true;
         assert!(verdict(&page, &rules).is_ok());
         rules.advanced_integration = false;
         assert!(verdict(&page, &rules).is_ok());
-        // #1958: Save .torrent links as a normal download hands browser .torrent links to MDM
+        // #1958: Save .torrent links as a normal download hands browser .torrent links to LDM
         // even when Torrent settings' file/magnet handler switch is off.
-        let mut torrent_rules = mdm_ipc::capture::CaptureRules {
+        let mut torrent_rules = LDM_ipc::capture::CaptureRules {
             torrent_handler: Some(false),
             ..Default::default()
         };
@@ -2257,7 +2257,7 @@ mod tests {
         };
         assert_eq!(
             verdict(&tmsg, &torrent_rules),
-            Err(mdm_ipc::capture::Declined::Torrents)
+            Err(LDM_ipc::capture::Declined::Torrents)
         );
         assert_eq!(answer(hello(), &torrent_rules).torrents, Some(false));
         assert_eq!(answer(hello(), &torrent_rules).magnets, Some(false));
@@ -2273,7 +2273,7 @@ mod tests {
     #[test]
     fn the_video_button_asks_the_rules() {
         let ua = "Mozilla/5.0 (Windows NT 10.0) Chrome/141.0.0.0 Safari/537.36";
-        let mut rules = mdm_ipc::capture::CaptureRules {
+        let mut rules = LDM_ipc::capture::CaptureRules {
             video_panel_sites: "*.quiet.test".into(),
             ..Default::default()
         };
@@ -2359,7 +2359,7 @@ mod tests {
             src: Some("https://cdn.test/v/master.m3u8?t=1".into()),
             title: Some("A talk about download managers".into()),
             cookies: Some("cdn=1".into()),
-            cookie_jar: vec![mdm_ipc::BrowserCookie {
+            cookie_jar: vec![LDM_ipc::BrowserCookie {
                 name: "cdn".into(),
                 value: "1".into(),
                 domain: ".cdn.test".into(),
@@ -2442,7 +2442,7 @@ mod tests {
     #[test]
     fn the_buttons_file_show_and_turn_on_reach_the_app() {
         let ua = "Mozilla/5.0 (Windows NT 10.0) Chrome/141.0.0.0 Safari/537.36";
-        let rules = mdm_ipc::capture::CaptureRules::default();
+        let rules = LDM_ipc::capture::CaptureRules::default();
         // #703: a plain file is downloaded as one, its page the referrer.
         let m: Message = serde_json::from_str(&format!(
             r#"{{"video":true,"url":"https://videos.test/p","src":"https://cdn.test/a.mp4","direct":true,"userAgent":"{ua}"}}"#
@@ -2485,7 +2485,7 @@ mod tests {
     /// `hello` and `rules` say the host and its app have the quality menu; nothing else does.
     #[test]
     fn the_quality_menu_is_announced() {
-        let rules = mdm_ipc::capture::CaptureRules::default();
+        let rules = LDM_ipc::capture::CaptureRules::default();
         let ua = Some("Mozilla/5.0 (Windows NT 10.0) Chrome/141.0.0.0 Safari/537.36".into());
         for m in [
             Message {
@@ -2524,18 +2524,18 @@ mod tests {
     /// no Origin goes. Only for a stream or file: a page looked up keeps its own referrer.
     #[test]
     fn a_stream_goes_with_the_referer_and_origin_the_browser_sent() {
-        let rules = mdm_ipc::capture::CaptureRules::default();
+        let rules = LDM_ipc::capture::CaptureRules::default();
         let page = "https://anime.test/watch/12";
         let src = "https://cdn.video.test/manifest/x.m3u8?sec=abc";
         let fetched = r#""fetchedWith":{"referer":"https://player.video.test/","origin":"https://player.video.test"}"#;
-        let lookup = |extra: &str, src: &str| -> mdm_ipc::Command {
+        let lookup = |extra: &str, src: &str| -> LDM_ipc::Command {
             let m: Message = serde_json::from_str(&format!(
                 r#"{{"videoLookup":{{"page":"{page}","src":"{src}","referrer":"https://search.test/"}}{extra}}}"#
             ))
             .unwrap();
             menu_command(MenuAsk::Lookup, &m, &rules, "").unwrap()
         };
-        let click = |extra: &str, src: &str| -> mdm_ipc::Command {
+        let click = |extra: &str, src: &str| -> LDM_ipc::Command {
             let m: Message = serde_json::from_str(&format!(
                 r#"{{"video":true,"url":"{page}","src":"{src}","referrer":"https://search.test/"{extra}}}"#
             ))
@@ -2576,22 +2576,22 @@ mod tests {
     /// adds nothing; a page id that could break the header it goes in drops the whole account.
     #[test]
     fn a_youtube_tabs_google_account_goes_with_its_video() {
-        let rules = mdm_ipc::capture::CaptureRules::default();
+        let rules = LDM_ipc::capture::CaptureRules::default();
         let page = "https://www.youtube.com/watch?v=2s8ryZpSkwc";
-        let lookup = |extra: &str| -> mdm_ipc::Command {
+        let lookup = |extra: &str| -> LDM_ipc::Command {
             let m: Message =
                 serde_json::from_str(&format!(r#"{{"videoLookup":{{"page":"{page}"}}{extra}}}"#))
                     .unwrap();
             menu_command(MenuAsk::Lookup, &m, &rules, "").unwrap()
         };
-        let click = |extra: &str| -> mdm_ipc::Command {
+        let click = |extra: &str| -> LDM_ipc::Command {
             let m: Message =
                 serde_json::from_str(&format!(r#"{{"video":true,"url":"{page}"{extra}}}"#))
                     .unwrap();
             video_command(&m, &rules, "").unwrap()
         };
         let account = |auth_user, page_id: Option<&str>| {
-            Some(mdm_ipc::GoogleAccount {
+            Some(LDM_ipc::GoogleAccount {
                 auth_user,
                 page_id: page_id.map(str::to_owned),
             })
@@ -2618,7 +2618,7 @@ mod tests {
     /// their own), become the app's questions, each with `startup` (an older app opens nothing).
     #[test]
     fn the_quality_menus_messages_become_the_apps_questions() {
-        let rules = mdm_ipc::capture::CaptureRules::default();
+        let rules = LDM_ipc::capture::CaptureRules::default();
         let m: Message = serde_json::from_str(
             r#"{"videoLookup":{"page":"https://videos.test/watch?v=1","src":"https://cdn.test/v/master.m3u8?sig=1",
                 "title":"  A talk about download managers  ","referrer":"https://search.test/","storeId":"firefox-container-2"},
@@ -2632,7 +2632,7 @@ mod tests {
         assert!(cmd.startup && cmd.wants_reply());
         assert_eq!(
             cmd.video_lookup,
-            Some(mdm_ipc::VideoLookup {
+            Some(LDM_ipc::VideoLookup {
                 address: "https://cdn.test/v/master.m3u8?sig=1".into(),
                 title: Some("A talk about download managers".into()),
                 store_id: Some("firefox-container-2".into()),
@@ -2698,7 +2698,7 @@ mod tests {
         let cmd = menu_command(MenuAsk::Pick, &pick, &rules, "").unwrap();
         assert_eq!(
             cmd.video_pick,
-            Some(mdm_ipc::VideoPick {
+            Some(LDM_ipc::VideoPick {
                 token: "abc".into(),
                 choice: 2,
                 store_id: Some("firefox-private".into()),
@@ -2771,7 +2771,7 @@ mod tests {
         let pick_cmd = menu_command(MenuAsk::Pick, &pick_sub, &rules, "").unwrap();
         assert_eq!(
             pick_cmd.video_pick,
-            Some(mdm_ipc::VideoPick {
+            Some(LDM_ipc::VideoPick {
                 token: "abc".into(),
                 choice: 0,
                 store_id: None,
@@ -2783,12 +2783,12 @@ mod tests {
         let blank: Message = serde_json::from_str(r#"{"videoPoll":{"token":" "}}"#).unwrap();
         assert_eq!(
             menu_command(MenuAsk::Poll, &blank, &rules, "").err(),
-            Some(mdm_ipc::api::lookup::GONE)
+            Some(LDM_ipc::api::lookup::GONE)
         );
         let blank: Message = serde_json::from_str(r#"{"videoPick":{"choice":1}}"#).unwrap();
         assert_eq!(
             menu_command(MenuAsk::Pick, &blank, &rules, "").err(),
-            Some(mdm_ipc::api::lookup::USE_WINDOW)
+            Some(LDM_ipc::api::lookup::USE_WINDOW)
         );
         assert_eq!(menu_ask(&Message::default()), None);
     }
@@ -2798,7 +2798,7 @@ mod tests {
     #[test]
     fn the_quality_menu_follows_options() {
         let ua = "Mozilla/5.0 (Windows NT 10.0) Chrome/141.0.0.0 Safari/537.36";
-        let mut rules = mdm_ipc::capture::CaptureRules {
+        let mut rules = LDM_ipc::capture::CaptureRules {
             video_panel_sites: "*.quiet.test".into(),
             ..Default::default()
         };
@@ -2833,8 +2833,8 @@ mod tests {
     /// contract says: the window for a look-up or a choice, `pending` or `gone` for a question.
     #[test]
     fn answers_that_are_not_the_apps() {
-        use mdm_ipc::SendError;
-        use mdm_ipc::api::lookup;
+        use LDM_ipc::SendError;
+        use LDM_ipc::api::lookup;
         let line = |s: &str| Ok::<String, SendError>(s.to_owned());
         let a = menu_answer(
             MenuAsk::Lookup,
@@ -2931,8 +2931,8 @@ mod tests {
     /// browser as the app says it.
     #[test]
     fn a_question_waits_for_the_look_up() {
-        use mdm_ipc::SendError;
-        use mdm_ipc::api::lookup;
+        use LDM_ipc::SendError;
+        use LDM_ipc::api::lookup;
         let ready = r#"{"state":"ready","token":"t1","title":"A talk","choices":[{"label":"720p MP4","ext":"mp4","size":null,"audio":false},{"label":"Audio only MP3 320 kbps","ext":"mp3","size":null,"audio":true}]}"#;
         // A clock of the test's own: asking every 20 ms, the answer is ready at the third
         // question, 40 ms in.
@@ -2970,7 +2970,7 @@ mod tests {
         let answer = until_settled_on(
             || {
                 asked += 1;
-                mdm_ipc::api::VideoLookupAnswer::pending("t1")
+                LDM_ipc::api::VideoLookupAnswer::pending("t1")
             },
             Duration::from_millis(300),
             Duration::from_millis(100),
@@ -2986,7 +2986,7 @@ mod tests {
         let gone = until_settled_on(
             || {
                 asked += 1;
-                mdm_ipc::api::VideoLookupAnswer::of(lookup::GONE)
+                LDM_ipc::api::VideoLookupAnswer::of(lookup::GONE)
             },
             POLL_WAIT,
             POLL_EVERY,
@@ -3057,7 +3057,7 @@ mod tests {
 
     #[test]
     fn redirects_are_checked_at_both_ends() {
-        let rules = mdm_ipc::capture::CaptureRules::default();
+        let rules = LDM_ipc::capture::CaptureRules::default();
         let ua = "Mozilla/5.0 (Windows NT 10.0) Chrome/141.0.0.0 Safari/537.36";
         let mut m = Message {
             url: "https://example.com/get/a.zip".into(),
@@ -3066,7 +3066,7 @@ mod tests {
             user_agent: Some(ua.into()),
             ..Default::default()
         };
-        assert_eq!(verdict(&m, &rules), Err(mdm_ipc::capture::Declined::Site));
+        assert_eq!(verdict(&m, &rules), Err(LDM_ipc::capture::Declined::Site));
         m.final_url = Some("https://cdn.example.com/a.zip".into());
         assert_eq!(verdict(&m, &rules), Ok(()));
         // #1049: the page it came from (the referrer) on an excluded site leaves it to the
@@ -3076,7 +3076,7 @@ mod tests {
         m.final_url = None;
         m.url = "https://cdn.files.test/a.zip".into();
         m.referrer = Some("https://www.example.org/downloads".into());
-        assert_eq!(verdict(&m, &rules), Err(mdm_ipc::capture::Declined::Site));
+        assert_eq!(verdict(&m, &rules), Err(LDM_ipc::capture::Declined::Site));
         m.explicit = true;
         assert_eq!(
             verdict(&m, &rules),
@@ -3092,7 +3092,7 @@ mod tests {
 
     #[test]
     fn rules_say_everything_the_extension_needs() {
-        let mut rules = mdm_ipc::capture::CaptureRules::default();
+        let mut rules = LDM_ipc::capture::CaptureRules::default();
         let hello = || Message {
             hello: true,
             user_agent: Some("Mozilla/5.0 Firefox/145.0".into()),
@@ -3124,7 +3124,7 @@ mod tests {
 
     #[test]
     fn a_refusal_says_which_rule() {
-        let rules = mdm_ipc::capture::CaptureRules {
+        let rules = LDM_ipc::capture::CaptureRules {
             browsers: vec![("Microsoft Edge".into(), false)],
             ..Default::default()
         };
@@ -3171,7 +3171,7 @@ mod tests {
             user_agent: Some(ua.into()),
             ..Default::default()
         };
-        let mut rules = mdm_ipc::capture::CaptureRules {
+        let mut rules = LDM_ipc::capture::CaptureRules {
             torrent_handler: Some(false),
             ..Default::default()
         };
@@ -3183,7 +3183,7 @@ mod tests {
         // Only its type says so (named as another listed type): the app would open Add torrent.
         assert_eq!(
             verdict(&msg("Show.S01.bin", "application/x-bittorrent"), &rules),
-            Err(mdm_ipc::capture::Declined::Torrents)
+            Err(LDM_ipc::capture::Declined::Torrents)
         );
         // Asked for (the right-click menu): taken.
         let explicit = Message {
@@ -3229,7 +3229,7 @@ mod tests {
 
     #[test]
     fn the_extensions_own_refusals_are_only_noted() {
-        let rules = mdm_ipc::capture::CaptureRules::default();
+        let rules = LDM_ipc::capture::CaptureRules::default();
         let raw = r#"{"declined":{"why":"file-type","site":"x.test","name":"p.png"},"userAgent":"UA","brands":[],"v":"0.3.0"}"#;
         let m: Message = serde_json::from_str(raw).unwrap();
         assert_eq!(
@@ -3247,7 +3247,7 @@ mod tests {
         assert!(r.ok && r.error.is_none(), "noted, nothing delivered");
         assert_eq!(
             notice_reason("site"),
-            mdm_ipc::capture::Declined::Site.reason()
+            LDM_ipc::capture::Declined::Site.reason()
         );
         assert!(notice_reason("site-access").contains("site access"));
         assert_eq!(notice_reason("x\ny"), r#""x y""#);
@@ -3255,7 +3255,7 @@ mod tests {
 
     #[test]
     fn log_lines_name_what_was_left_and_why() {
-        let reason = mdm_ipc::capture::Declined::FileType.reason();
+        let reason = LDM_ipc::capture::Declined::FileType.reason();
         assert_eq!(
             left_line("Waterfox", "x.test", "p.png", reason, false),
             "browser integration: Waterfox keeps p.png from x.test: its type isn't in Options > File types"
@@ -3274,7 +3274,7 @@ mod tests {
     fn older_extensions_messages_still_work() {
         // As the Chrome Web Store's 0.2.4 extension sends a download (no browser name from
         // getBrowserInfo, no notices), and as 0.2.4's own extension did (no brands, no version).
-        let rules = mdm_ipc::capture::CaptureRules::default();
+        let rules = LDM_ipc::capture::CaptureRules::default();
         for raw in [
             r#"{"url":"https://x.test/a.zip","finalUrl":"","referrer":"https://x.test/","cookies":"","filename":"a.zip","size":1048576,"mime":"application/zip","userAgent":"Mozilla/5.0 Chrome/141.0.0.0 Safari/537.36","brands":["Not:A-Brand","Chromium","Google Chrome"],"v":"0.2.4"}"#,
             r#"{"url":"https://x.test/a.zip","referrer":"https://x.test/","cookies":"","userAgent":"Mozilla/5.0 Chrome/141.0.0.0 Safari/537.36","filename":"a.zip"}"#,
@@ -3355,8 +3355,8 @@ mod tests {
     #[test]
     fn a_message_at_the_limit_is_read() {
         for (len, taken) in [
-            (mdm_ipc::MAX_MESSAGE, true),
-            (mdm_ipc::MAX_MESSAGE + 1, false),
+            (LDM_ipc::MAX_MESSAGE, true),
+            (LDM_ipc::MAX_MESSAGE + 1, false),
         ] {
             let mut input = (len as u32).to_le_bytes().to_vec();
             input.extend(vec![b' '; len]);
@@ -3368,7 +3368,7 @@ mod tests {
 
     /// A page's links: a whole list as before (an older extension's, or a short one), and a
     /// long one's parts, each handed over with its place and the page's referrer and cookies,
-    /// even a part with nothing MDM downloads (the app waits for every part). A part that
+    /// even a part with nothing LDM downloads (the app waits for every part). A part that
     /// doesn't add up is refused.
     #[test]
     fn a_pages_links_in_parts_reach_the_app_as_parts() {
@@ -3401,17 +3401,17 @@ mod tests {
         assert_eq!(cmd.links, ["https://x.test/c.zip"]);
         assert_eq!(
             cmd.links_part,
-            Some(mdm_ipc::LinksPart {
+            Some(LDM_ipc::LinksPart {
                 batch: "6f1c2a9e-5b7d".into(),
                 index: 1,
                 count: 3
             })
         );
         assert!(cmd.private && cmd.referer.is_some() && cmd.cookies.is_some());
-        // Nothing MDM downloads in it: still handed over, to complete the list.
+        // Nothing LDM downloads in it: still handed over, to complete the list.
         let none = Message {
             links: vec!["mailto:a@b".into()],
-            links_part: Some(mdm_ipc::LinksPart {
+            links_part: Some(LDM_ipc::LinksPart {
                 batch: "b".into(),
                 index: 2,
                 count: 3,
@@ -3420,7 +3420,7 @@ mod tests {
         };
         let cmd = links_command(&none).ok().unwrap();
         assert!(cmd.links.is_empty() && cmd.links_part.is_some());
-        // A whole list with nothing MDM downloads is refused, as before.
+        // A whole list with nothing LDM downloads is refused, as before.
         let r = links_command(&Message {
             links: vec!["mailto:a@b".into()],
             ..Default::default()
@@ -3429,10 +3429,10 @@ mod tests {
         .unwrap();
         assert_eq!(r.0, "refused");
         // A part out of its list, or of too many.
-        for (index, count) in [(3, 3), (0, 0), (0, mdm_ipc::MAX_LINK_PARTS + 1)] {
+        for (index, count) in [(3, 3), (0, 0), (0, LDM_ipc::MAX_LINK_PARTS + 1)] {
             let bad = Message {
                 links: vec!["https://x.test/a.zip".into()],
-                links_part: Some(mdm_ipc::LinksPart {
+                links_part: Some(LDM_ipc::LinksPart {
                     batch: "b".into(),
                     index,
                     count,
@@ -3459,7 +3459,7 @@ mod tests {
         assert_eq!(
             c.cookie_jar,
             [
-                mdm_ipc::BrowserCookie {
+                LDM_ipc::BrowserCookie {
                     name: "SID".into(),
                     value: "1".into(),
                     domain: ".youtube.com".into(),
@@ -3468,7 +3468,7 @@ mod tests {
                     secure: true,
                     expires: Some(1893456000.5),
                 },
-                mdm_ipc::BrowserCookie {
+                LDM_ipc::BrowserCookie {
                     name: "pref".into(),
                     value: "2".into(),
                     domain: "music.youtube.com".into(),
@@ -3481,7 +3481,7 @@ mod tests {
         );
         // To the app and back (its command line): the same.
         let line = serde_json::to_string(&c).unwrap();
-        let back: mdm_ipc::Command = serde_json::from_str(&line).unwrap();
+        let back: LDM_ipc::Command = serde_json::from_str(&line).unwrap();
         assert_eq!(back.cookie_jar, c.cookie_jar);
         let old: Message =
             serde_json::from_str(r#"{"url":"https://x/a.zip","cookies":"a=1"}"#).unwrap();
@@ -3549,7 +3549,7 @@ mod tests {
         assert_eq!(c.user_agent.as_deref(), Some("UA"));
         assert_eq!(
             c.name, None,
-            "empty filename means: let Mister Download Manager decide"
+            "empty filename means: let 自由高速下载器 decide"
         );
         assert!(!c.later && !c.silent);
         assert_eq!((c.proxy, c.proxy_pac, c.proxy_login), (None, None, false));
@@ -3557,11 +3557,11 @@ mod tests {
     }
 
     /// #948: a name that is only the address's (Chromium's, for a video its rule made a
-    /// download) still passes Options' file types, and reaches the app as no name, so MDM names
+    /// download) still passes Options' file types, and reaches the app as no name, so LDM names
     /// the file from the server's answer (its Content-Disposition).
     #[test]
     fn a_guessed_name_is_checked_but_not_given() {
-        let rules = mdm_ipc::capture::CaptureRules::default();
+        let rules = LDM_ipc::capture::CaptureRules::default();
         let raw = r#"{"url":"https://cdn.test/v/main.mp4","filename":"C:\\dl\\main.mp4","nameGuessed":true,"mime":"video/mp4","userAgent":"Mozilla/5.0 Chrome/141.0.0.0 Safari/537.36"}"#;
         let m: Message = serde_json::from_str(raw).unwrap();
         assert!(m.name_guessed);
@@ -3639,3 +3639,4 @@ mod tests {
         );
     }
 }
+

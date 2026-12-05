@@ -1,4 +1,4 @@
-//! MDM's version, from its one source (Cargo.toml's `[workspace.package] version`), and the
+//! LDM's version, from its one source (Cargo.toml's `[workspace.package] version`), and the
 //! forms each consumer needs. `tools/release/version.py` is the same definition for the scripts;
 //! both, and the extension's `displayVersion`, are tested against
 //! `tools/release/version-cases.json`.
@@ -15,7 +15,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// The largest number a part of a Windows version or a Chrome add-on version takes.
 const TOP: u16 = 65535;
 
-/// A version in MDM's format.
+/// A version in LDM's format.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Version {
     pub major: u16,
@@ -25,7 +25,7 @@ pub struct Version {
     pub pre: Option<u16>,
 }
 
-/// Why a text isn't a version in MDM's format.
+/// Why a text isn't a version in LDM's format.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Invalid(pub String);
 
@@ -33,7 +33,7 @@ impl fmt::Display for Invalid {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "{:?} isn't a version MDM uses: X.Y.Z or X.Y.Z-pre.N (numbers of at most four digits, \
+            "{:?} isn't a version LDM uses: X.Y.Z or X.Y.Z-pre.N (numbers of at most four digits, \
              no leading zeros, N from 1)",
             self.0
         )
@@ -207,7 +207,7 @@ pub fn is_pre(v: &str) -> bool {
 }
 
 /// `a` is a later version than `b`, by SemVer's precedence, for any version a release feed may
-/// name (not only MDM's format): the numbers (`1.0` is `1.0.0`), then a pre-release before its
+/// name (not only LDM's format): the numbers (`1.0` is `1.0.0`), then a pre-release before its
 /// release; a pre-release's parts compare numbers by value and words by ASCII, a number before a
 /// word, and fewer parts first (`0.6.0-pre` < `0.6.0-pre.1` < `0.6.0-pre.2` < `0.6.0-rc.1`).
 /// A number that isn't one counts as 0 (the update check refuses such a tag first:
@@ -273,3 +273,4 @@ mod tests {
         assert!(newer("v0.6.0", "0.6.0-pre.1"));
     }
 }
+

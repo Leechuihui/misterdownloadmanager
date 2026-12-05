@@ -1,13 +1,13 @@
-//! What MDM needs to run on this computer, and whether it is there (#2544): one table of checks
-//! ([`NEEDS`]), asked by `misterdownloadmanager --self-check` (Windows' setup runs it as its last
-//! step, tools/installer/mdm.iss); the app's own check at each start is to read the same table.
+//! What LDM needs to run on this computer, and whether it is there (#2544): one table of checks
+//! ([`NEEDS`]), asked by `libredownloadmanager --self-check` (Windows' setup runs it as its last
+//! step, tools/installer/LDM.iss); the app's own check at each start is to read the same table.
 //!
 //! `--self-check` opens no window and never reads or writes the data folder, the settings or the
 //! log: nothing of the app starts (lib.rs runs it before anything else). It prints one line on
 //! standard output, the result in words a program reads ([`line`]):
 //!
 //! ```text
-//! mdm-self-check/1 code=0 missing= runtime=ok libraries=skipped renderer=ok
+//! LDM-self-check/1 code=0 missing= runtime=ok libraries=skipped renderer=ok
 //! ```
 //!
 //! and, on standard error, one line per check saying what it found, in English (as the log is),
@@ -15,26 +15,26 @@
 //!
 //! | Code | Meaning |
 //! |---|---|
-//! | 0 | everything MDM needs is there |
+//! | 0 | everything LDM needs is there |
 //! | 10 | `runtime`: Microsoft's Visual C++ runtime (Windows) |
-//! | 11 | `libraries`: the system libraries MDM's window needs (Linux) |
+//! | 11 | `libraries`: the system libraries LDM's window needs (Linux) |
 //! | 12 | `renderer`: no way to draw the windows (Windows: Direct3D 12, on a card or on WARP) |
 //! | 20 | a check couldn't finish (it took too long, or failed): nothing is known missing |
 //!
 //! Several missing: the code of the first in [`NEEDS`]' order (what can be installed comes
 //! first); the line lists them all. A check that doesn't apply on this system says `skipped`.
-//! Each check's code is its own and never reused: setup's table (mdm.iss `InitNeeds`) maps them.
+//! Each check's code is its own and never reused: setup's table (LDM.iss `InitNeeds`) maps them.
 //!
 //! A program that can't start at all can't say why: Windows ends it with its loader's code
 //! (`0xC0000135`, a library not found; `0xC000007B`, the wrong library, #785), which setup reads
-//! as `runtime`. Since 0.6.0 MDM's programs carry the C runtime inside (.cargo/config.toml), so
+//! as `runtime`. Since 0.6.0 LDM's programs carry the C runtime inside (.cargo/config.toml), so
 //! that is a safety net.
 //!
-//! Testing: `MDM_SELF_CHECK_TEST` (read only by `--self-check`) makes the checks it names report
+//! Testing: `LDM_SELF_CHECK_TEST` (read only by `--self-check`) makes the checks it names report
 //! missing without being asked (`runtime`, `renderer,runtime`...), and `cannot-start` ends the
 //! program as Windows' loader ends one whose library is missing (`0xC0000135`; elsewhere 127, a
 //! shell's "can't run"): setup's every path can be tried on a computer that lacks nothing.
-//! Off-screen test copies' `MDM_TEST_NO_HARDWARE=1` and `MDM_TEST_NO_SOFTWARE=1` (renderer.rs)
+//! Off-screen test copies' `LDM_TEST_NO_HARDWARE=1` and `LDM_TEST_NO_SOFTWARE=1` (renderer.rs)
 //! take the renderer's adapters away for real.
 
 use std::io::Write as _;
@@ -45,10 +45,10 @@ use std::time::{Duration, Instant};
 pub const ARG: &str = "--self-check";
 
 /// The testing variable (see the module's documentation).
-pub const TEST_VAR: &str = "MDM_SELF_CHECK_TEST";
+pub const TEST_VAR: &str = "LDM_SELF_CHECK_TEST";
 
 /// The line's first word: its format's version. A key added keeps it; a changed meaning bumps it.
-const FORMAT: &str = "mdm-self-check/1";
+const FORMAT: &str = "LDM-self-check/1";
 
 /// Everything is there.
 pub const OK: u8 = 0;
@@ -66,7 +66,7 @@ const CANNOT_START: i32 = 0xC000_0135_u32 as i32;
 #[cfg(not(windows))]
 const CANNOT_START: i32 = 127;
 
-/// One thing MDM needs.
+/// One thing LDM needs.
 pub struct Need {
     /// Its name in the line, in [`TEST_VAR`] and in setup's table.
     pub id: &'static str,
@@ -112,7 +112,7 @@ impl Found {
 
 /// Everything checked, in this order (it decides the exit code when several are missing: what
 /// setup can install first). A new check (#1380's Windows 7 updates, #2545's network) is one
-/// more row here and one in mdm.iss `InitNeeds`, with a code of its own.
+/// more row here and one in LDM.iss `InitNeeds`, with a code of its own.
 pub const NEEDS: &[Need] = &[
     Need {
         id: "runtime",
@@ -123,13 +123,13 @@ pub const NEEDS: &[Need] = &[
     Need {
         id: "libraries",
         code: 11,
-        what: "the system libraries MDM's window needs",
+        what: "the system libraries LDM's window needs",
         check: libraries,
     },
     Need {
         id: "renderer",
         code: 12,
-        what: "a way to draw MDM's windows",
+        what: "a way to draw LDM's windows",
         check: renderer,
     },
 ];
@@ -242,7 +242,7 @@ pub fn code(results: &[(&Need, Found)]) -> u8 {
     OK
 }
 
-/// The line on standard output: `mdm-self-check/1 code=<n> missing=<ids> <id>=<word>...`, the
+/// The line on standard output: `LDM-self-check/1 code=<n> missing=<ids> <id>=<word>...`, the
 /// missing ones separated by commas (none: empty). Words: ok, missing, unknown, skipped.
 pub fn line(results: &[(&Need, Found)], code: u8) -> String {
     let missing: Vec<&str> = results
@@ -257,7 +257,7 @@ pub fn line(results: &[(&Need, Found)], code: u8) -> String {
     s
 }
 
-/// Microsoft's Visual C++ runtime: inside MDM's programs since 0.6.0 (#785). A program built
+/// Microsoft's Visual C++ runtime: inside LDM's programs since 0.6.0 (#785). A program built
 /// without it that got this far found it; one that can't find it doesn't start, and Windows'
 /// loader says so in its exit code (setup reads that). Linux and macOS: the C library is the
 /// system's own, part of every installation.
@@ -274,7 +274,7 @@ fn runtime() -> Found {
     Found::Skipped("the system's own C library")
 }
 
-/// Linux: the libraries the window system MDM would choose needs (#265), found as the app finds
+/// Linux: the libraries the window system LDM would choose needs (#265), found as the app finds
 /// them (unix.rs `window_libraries_missing`, without the saved View → Window system choice: the
 /// settings aren't read). Windows and macOS: their own, part of every installation; a program
 /// whose library is missing doesn't start (setup reads Windows' loader's code).
@@ -292,7 +292,7 @@ fn libraries() -> Found {
 }
 
 /// Windows: Direct3D 12 on a graphics card or on Microsoft's software renderer (WARP), asked as a
-/// start asks it (renderer.rs `probe`). Without it MDM still tries OpenGL, which can't be asked
+/// start asks it (renderer.rs `probe`). Without it LDM still tries OpenGL, which can't be asked
 /// without a window; Windows 10 and 11 have WARP, so none at all means Direct3D itself is broken
 /// or the graphics driver is. Linux and macOS draw with OpenGL by default, which needs the
 /// display's connection to ask: not checked here.
@@ -347,7 +347,7 @@ mod tests {
         assert_eq!(code(&results), OK);
         assert_eq!(
             line(&results, OK),
-            "mdm-self-check/1 code=0 missing= runtime=ok libraries=ok renderer=ok"
+            "LDM-self-check/1 code=0 missing= runtime=ok libraries=ok renderer=ok"
         );
     }
 
@@ -370,7 +370,7 @@ mod tests {
         assert_eq!(code(&results), 12);
         assert_eq!(
             line(&results, 12),
-            "mdm-self-check/1 code=12 missing=renderer runtime=ok libraries=skipped renderer=missing"
+            "LDM-self-check/1 code=12 missing=renderer runtime=ok libraries=skipped renderer=missing"
         );
     }
 
@@ -443,3 +443,4 @@ mod tests {
         }
     }
 }
+

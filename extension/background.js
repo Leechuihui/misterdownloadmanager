@@ -1,8 +1,8 @@
-// Mister Download Manager's browser extension: the background part (Chrome, Edge, Brave, Opera
+// 自由高速下载器's browser extension: the background part (Chrome, Edge, Brave, Opera
 // and Vivaldi run it as a service worker, Firefox as a background script; one file for both, see
 // manifest.json and manifest.firefox.json).
 //
-// Downloads of the file types Mister Download Manager takes are handed to it: the browser's own
+// Downloads of the file types 自由高速下载器 takes are handed to it: the browser's own
 // download is cancelled, and the address, referrer, cookies, User-Agent, file name, size, type
 // and (for a form) the posted body go to the app through the native messaging host
 // (crates/nmhost). When it can't be reached the download stays with the browser, so nothing is
@@ -11,7 +11,7 @@
 // (the rules, the status, the pause) is kept in storage, not in memory.
 
 const ext = globalThis.browser ?? globalThis.chrome;
-const HOST = "com.misterdownloadmanager.host";
+const HOST = "com.libredownloadmanager.host";
 // The version as people read it ("0.6.0-pre.1", "0.6.0"): sent to the app with every message and
 // shown in the popup.
 const VERSION = displayVersion(ext.runtime.getManifest());
@@ -19,7 +19,7 @@ const VERSION = displayVersion(ext.runtime.getManifest());
 // it (0.5.65535.1 for 0.6.0-pre.1), so an app of that release isn't told to update to one that
 // isn't out.
 const RELEASED = ext.runtime.getManifest().version;
-const HELP = "https://misterdownloadmanager.com/help/browser-help.html";
+const HELP = "https://libredownloadmanager.com/help/browser-help.html";
 const action = ext.action ?? ext.browserAction;
 // Safari has no downloads API at all (nor proxy): it can't take a download from the browser, so
 // the links clicked in a page are handed over instead (`link`, below; page.js).
@@ -38,7 +38,7 @@ const t = (key, ...subs) => ext.i18n.getMessage(key, subs) || key;
 
 // ---- the native host ---------------------------------------------------------------------
 
-// How long an answer may take: the host starts Mister Download Manager when it isn't running
+// How long an answer may take: the host starts 自由高速下载器 when it isn't running
 // and waits for it (crates/nmhost START_WAIT); the browser's download waits meanwhile.
 const HOST_WAIT = 30000;
 
@@ -68,8 +68,8 @@ async function stamped(message) {
   return { ...message, userAgent: navigator.userAgent, brands, v: VERSION };
 }
 
-// A message to this computer's MDM, through its host: only ever this computer's, whatever "Send
-// downloads to" says (a download for another MDM goes through `download`). Every message says
+// A message to this computer's LDM, through its host: only ever this computer's, whatever "Send
+// downloads to" says (a download for another LDM goes through `download`). Every message says
 // which browser and extension version it comes from (the app keeps each browser's status, and
 // the rules depend on the browser). Never throws: failures come back as `{ok: false, why}`.
 async function native(message, ms = HOST_WAIT) {
@@ -85,17 +85,17 @@ async function native(message, ms = HOST_WAIT) {
     return reply;
   } catch (e) {
     const why = hostProblem(e);
-    // With another MDM chosen, this computer's needn't be there.
+    // With another LDM chosen, this computer's needn't be there.
     if (!(await remoteTarget())) await noteStatus(why);
     return { ok: false, why, error: String((e && e.message) || e) };
   }
 }
 
-// The kinds of message that are a download, and only these, go to another MDM when one is
+// The kinds of message that are a download, and only these, go to another LDM when one is
 // chosen (#157: its remote control's api/add, which adds the address to its list). A whitelist:
 // any other message (the video button's "may it show here", the rules, a look-up, a setting, a
-// window to open) is for this computer's MDM, never a download there. Pointing at videos added
-// the page to the other MDM's list every few seconds while the button's question went there too.
+// window to open) is for this computer's LDM, never a download there. Pointing at videos added
+// the page to the other LDM's list every few seconds while the button's question went there too.
 //  - "file": a download handed over (`handOff`: the browser's own, a link page.js held, the
 //    right-click menu's link, a file in the popup's media list);
 //  - "video": Download video asked for (the button's click, the right-click menu over a player
@@ -149,7 +149,7 @@ async function noteLinksNotice(result) {
   }
 }
 
-// A download (`kind`, one of REMOTE_ADD) for MDM: to the other MDM when one is chosen, else to
+// A download (`kind`, one of REMOTE_ADD) for LDM: to the other LDM when one is chosen, else to
 // this computer's. Never throws.
 async function download(kind, message) {
   const prev = await readStatus();
@@ -218,7 +218,7 @@ async function download(kind, message) {
   return reply;
 }
 
-// ---- another MDM (#157): a server's, through its remote control ------------------------------
+// ---- another LDM (#157): a server's, through its remote control ------------------------------
 
 // A list of all known paired servers: [{url, token}, ...]
 async function readRemotes() {
@@ -232,7 +232,7 @@ async function readRemotes() {
   return [];
 }
 
-// {url, token} while downloads go to another MDM instead of this computer's, else null.
+// {url, token} while downloads go to another LDM instead of this computer's, else null.
 async function remoteTarget() {
   const { remote } = await ext.storage.local.get({ remote: null });
   return remote && remote.url && remote.token ? remote : null;
@@ -266,7 +266,7 @@ async function remoteCall(base, path, body, token) {
   }
 }
 
-// A download handed to the other MDM: its address only (a site's sign-in stays in this browser).
+// A download handed to the other LDM: its address only (a site's sign-in stays in this browser).
 async function remoteSend(target, message) {
   const r = await remoteCall(target.url, "api/add", { url: message.url, start: true }, target.token);
   if (r.status === 200 && r.body && !r.body.error) {
@@ -285,12 +285,12 @@ async function remoteSend(target, message) {
   return { ok: false, why };
 }
 
-// The file types the app takes by default (mdm_ipc::capture::DEFAULT_AUTO_TYPES; a test keeps
-// them the same): what is caught for another MDM when this computer has none to ask.
+// The file types the app takes by default (LDM_ipc::capture::DEFAULT_AUTO_TYPES; a test keeps
+// them the same): what is caught for another LDM when this computer has none to ask.
 const DEFAULT_TYPES =
   "00* 3DM 3DS 3GP 3MF 7Z AAB AAC ABC ACE AFDESIGN AFPHOTO AI AIF AIFF APE APK APKM APKS APPIMAGE APPX APPXBUNDLE ARJ ARROW ARW ASF AU AVI AVRO AZW AZW3 BAK BAM BIN BLEND BZ BZ2 C4D CAB CAF CBR CBZ CCD CHD CKPT CPIO CR2 CR3 CRAM CSO DAE DAT DCM DDS DEB DFF DIVX DJVU DMG DNG DOC DOCX DSF DWG DXF EPS EPUB EXE EXR F3D F4V FASTA FASTQ FB2 FBX FEATHER FIG FITS FLAC FLATPAK FQ GCODE GCZ GEM GGML GGUF GLB GLTF GPKG GRIB GRIB2 GZ GZIP H5 HDF5 HDR IGES IGS IMG INDD IPA ISO ISZ JAR JOBLIB JSONL KERAS KRA LAS LAZ LLAMAFILE LWO LZ LZ4 LZH LZMA M2T M2TS M2V M4A M4B M4V MA MAT MAX MB MBTILES MDF MDS MID MIDI MKA MKV MLMODEL MOBI MOV MP3 MP4 MPA MPE MPEG MPG MSI MSIX MSIXBUNDLE MSP MSU MTS MXF NC NDJSON NEF NEMO NII NPY NPZ NRG NSP NSZ NUPKG OBJ ODP ODS ODT OGG OGM OGV ONNX OPUS ORC ORF OTF OVA OVF PAK PARQUET PB PBF PDF PICKLE PK3 PK4 PKG PKL PLJ PLY POTX PPS PPSX PPT PPTX PSB PSD PT PTH QCOW QCOW2 QT R0* R1* R2* R3* R4* R5* R6* R7* R8* R9* RA RAF RAR RDS RM RMVB RPM RTF RUN RVZ RW2 SAFETENSORS SEA SF2 SFZ SHP SIT SITX SKETCH SKP SLDASM SLDPRT SNAP SQLITE SQLITE3 STEP STL STP TAR TBZ TBZ2 TFLITE TGA TGZ TIF TIFF TLZ TORRENT TTA TTC TTF TXZ TZST UNITYPACKAGE USD USDA USDC USDZ VDB VDI VHD VHDX VMDK VOB VPK VSIX WAV WBFS WEBM WHL WIM WMA WMV WRL WTV WUA WV X3D XAPK XCF XCI XLS XLSB XLSM XLSX XZ Z Z0* ZIP ZIPX ZPR ZST ZTL";
 
-// Pair with the MDM at `address` with a code it shows; {ok} or {ok: false, why, left}.
+// Pair with the LDM at `address` with a code it shows; {ok} or {ok: false, why, left}.
 async function remotePair(address, code) {
   let base;
   try {
@@ -316,7 +316,7 @@ async function remotePair(address, code) {
   return { ok: false, why, left: r.body && r.body.left };
 }
 
-// Switch active remote to a previously paired MDM at `url`.
+// Switch active remote to a previously paired LDM at `url`.
 async function remoteSelect(url) {
   const list = await readRemotes();
   const target = list.find((item) => item.url === url);
@@ -334,7 +334,7 @@ async function remoteSelect(url) {
   return { ok: false, why: "not-found" };
 }
 
-// Forget a paired MDM at `url`: unpair there (when it answers) and remove from remotes.
+// Forget a paired LDM at `url`: unpair there (when it answers) and remove from remotes.
 async function remoteForget(url) {
   const list = await readRemotes();
   const target = list.find((item) => item.url === url);
@@ -363,10 +363,10 @@ async function remoteOff() {
 
 // ---- the popup's Downloads tab and the toolbar button's count (#1496) ------------------------
 
-// While the popup is open, its Downloads tab gets MDM's newest downloads every second through a
-// port of its own ("recent"): from this computer's MDM over one native port (one helper process
+// While the popup is open, its Downloads tab gets LDM's newest downloads every second through a
+// port of its own ("recent"): from this computer's LDM over one native port (one helper process
 // for as long as it is open, not one per question; Safari, which has none, asks one message at
-// a time), or from another MDM's remote control (#157), whose list is cut to the same view here
+// a time), or from another LDM's remote control (#157), whose list is cut to the same view here
 // (`recentView`). The toolbar button counts this computer's running downloads: watched every few
 // seconds while any runs (an open native port keeps the background alive in Chromium), and no
 // longer once none does. A download handed over starts the watch, as does the popup.
@@ -375,7 +375,7 @@ const BADGE_EVERY = 3000;
 // How long one answer through the native port may take (the app answers within 3 s, or says it
 // is busy).
 const RECENT_WAIT = 6000;
-// The most rows the popup asks for (the app's limit is mdm_ipc::RECENT_MAX).
+// The most rows the popup asks for (the app's limit is LDM_ipc::RECENT_MAX).
 const RECENT_MAX = 200;
 
 let nativePort = null;
@@ -388,7 +388,7 @@ let recentBusy = false;
 // The file type icons, by key, at `iconPx` pixels (the popup's size for them on this screen).
 let icons = new Map();
 let iconPx = 0;
-// Downloads running in this computer's MDM, as last heard (the toolbar button's count).
+// Downloads running in this computer's LDM, as last heard (the toolbar button's count).
 let runningNow = 0;
 
 // One question to the helper through the native port, opened when needed; never throws.
@@ -461,13 +461,13 @@ function closeHostPort() {
   }
 }
 
-// A download's place in the popup's filters (mdm_ipc::api::recent_filter).
+// A download's place in the popup's filters (LDM_ipc::api::recent_filter).
 function recentFilterOf(status) {
   return { Downloading: "running", Complete: "done", Error: "failed" }[status] || null;
 }
 
-// The popup's view of a whole list (another MDM's, whose remote control lists every download):
-// the same as the app's (mdm_ipc::api::RecentAnswer::of; a test keeps them alike): every word
+// The popup's view of a whole list (another LDM's, whose remote control lists every download):
+// the same as the app's (LDM_ipc::api::RecentAnswer::of; a test keeps them alike): every word
 // of the search in the file's name or its address, the filter, newest first, the limit; the
 // counts of each filter for the search, the running ones whatever the search.
 function recentView(downloads, ask, speed = 0) {
@@ -554,7 +554,7 @@ async function recentList(ask) {
     await noteRunning(Number(reply.recent.running) || 0);
     return { ok: true, remote: null, list: reply.recent };
   }
-  // Not answered: MDM not running (`off`), older than the list (`old`: an older helper refuses
+  // Not answered: LDM not running (`off`), older than the list (`old`: an older helper refuses
   // the question), busy, or not reached (`why`).
   const old = reply.why === "refused";
   if (reply.why && !old) await noteStatus(reply.why);
@@ -565,7 +565,7 @@ async function recentList(ask) {
 }
 
 // Ask again now, then every RECENT_EVERY while a popup is open, every BADGE_EVERY while this
-// computer's MDM runs a download; else the watch ends (and the helper with it).
+// computer's LDM runs a download; else the watch ends (and the helper with it).
 function watchRecent(now = true) {
   if (recentTimer) clearTimeout(recentTimer);
   recentTimer = setTimeout(recentTick, now ? 0 : recentPorts.size ? RECENT_EVERY : BADGE_EVERY);
@@ -603,7 +603,7 @@ async function recentTick() {
   else closeHostPort();
 }
 
-// One of the popup's buttons on a download: here, or on the other MDM (what its remote control
+// One of the popup's buttons on a download: here, or on the other LDM (what its remote control
 // takes: pause, start, remove).
 async function recentAct(act, id) {
   const target = await remoteTarget();
@@ -698,7 +698,7 @@ async function noteStatus(why, app) {
   if (was !== (!why || why === "update-app")) await syncOpenedRule();
 }
 
-// Whether this computer's MDM looks videos up for the button over videos (its qualities listed in
+// Whether this computer's LDM looks videos up for the button over videos (its qualities listed in
 // the page, video.js), kept with the status beside the app's version: from every answer to
 // `rules`, and dropped when a lookup's answer says otherwise (an older host or app).
 async function noteLookup(on) {
@@ -708,8 +708,8 @@ async function noteLookup(on) {
   await ext.storage.local.set({ status });
 }
 
-// The badge: "!" while MDM can't be reached, "II" while paused, else how many downloads run in
-// this computer's MDM (#1496), in MDM's blue.
+// The badge: "!" while LDM can't be reached, "II" while paused, else how many downloads run in
+// this computer's LDM (#1496), in LDM's blue.
 async function showStatus() {
   const remote = await remoteTarget();
   const s = await readStatus();
@@ -778,7 +778,7 @@ async function askRules() {
     await syncOpenedRule();
     return rules;
   }
-  // No MDM on this computer, another one chosen: the app's default file types (the browser
+  // No LDM on this computer, another one chosen: the app's default file types (the browser
   // keeps the files it would open).
   if (await remoteTarget()) {
     rules = { types: DEFAULT_TYPES, capture: true, excludedSites: "", excludedAddresses: [], opened: false, minKb: 0, torrents: true, magnets: true, at: Date.now() };
@@ -807,7 +807,7 @@ function typePatterns(list) {
     .map((t) => new RegExp("^" + t.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$", "i"));
 }
 
-// A .torrent, as the app tells one (mdm_ipc::capture::is_torrent): its name or an address's
+// A .torrent, as the app tells one (LDM_ipc::capture::is_torrent): its name or an address's
 // path ends in .torrent, or its type is application/x-bittorrent.
 function isTorrent(name, urls, mime) {
   const ends = (s) => /\.torrent$/i.test(s || "");
@@ -827,7 +827,7 @@ function extensionOf(name) {
   return dot > 0 ? base.slice(dot + 1) : "";
 }
 
-// As the app matches them (mdm_ipc::capture): a pattern's `*` is any run of characters.
+// As the app matches them (LDM_ipc::capture): a pattern's `*` is any run of characters.
 function wildcard(pattern, text) {
   const re = new RegExp("^" + pattern.toLowerCase().split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$");
   return re.test(text.toLowerCase());
@@ -840,7 +840,7 @@ function addressMatches(pattern, url) {
   return wildcard(p, p.includes("://") ? url : url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, ""));
 }
 
-// A site pattern against `host`, as the app reads one (mdm_ipc::capture::panel_site_matches):
+// A site pattern against `host`, as the app reads one (LDM_ipc::capture::panel_site_matches):
 // `*` matches anything (#759), and `*.example.com` the domain too; `example.com.` (the root's
 // dot) is `example.com`.
 function siteMatches(host, pattern) {
@@ -850,7 +850,7 @@ function siteMatches(host, pattern) {
   return (p.startsWith("*.") && wildcard(p.slice(2), host)) || wildcard(p, host);
 }
 
-// Whether `host` is on a site of Options' list (mdm_ipc::capture::site_listed): a name without
+// Whether `host` is on a site of Options' list (LDM_ipc::capture::site_listed): a name without
 // `*` takes its subdomains too, as the Download panels' list does (#1049).
 function siteListed(r, host) {
   return r.excludedSites.split(/\s+/).some((p) => p && (siteMatches(host, p) || (!p.startsWith("*") && siteMatches(host, `*.${p}`))));
@@ -881,10 +881,10 @@ function pageListed(r, page) {
   }
 }
 
-// ---- downloads left to the browser: why, for the popup and MDM's log (#208) ----------------
+// ---- downloads left to the browser: why, for the popup and LDM's log (#208) ----------------
 
 // A host's refusal by Options names the rule (`declined`); one before #208 says it only in its
-// error text, by the rule's Rust name (mdm_ipc::capture::Declined).
+// error text, by the rule's Rust name (LDM_ipc::capture::Declined).
 const DECLINED_NAMES = {
   IntegrationOff: "integration-off",
   Browser: "browser",
@@ -909,7 +909,7 @@ function siteOf(url) {
 
 // The last download left to the browser by Options (or because the extension may not read the
 // site): kept for the popup ({why, name, site, at}; a private window's without its name or
-// site), and, when the extension decided alone (`told` false), told to the host for MDM's log.
+// site), and, when the extension decided alone (`told` false), told to the host for LDM's log.
 // The host logs its own refusals itself. A download taken later clears it.
 async function noteLeft(why, name, url, incognito, told) {
   const declined = incognito ? { why, name: "", site: "", at: Date.now() } : { why, name, site: siteOf(url), at: Date.now() };
@@ -2444,8 +2444,8 @@ function header(list) {
   return list.map((c) => `${c.name}=${c.value}`).join("; ");
 }
 
-// A cookie as the app keeps it (`mdm_ipc::BrowserCookie`): with its domain, path and flags, so
-// MDM sends it to the hosts it belongs to only.
+// A cookie as the app keeps it (`LDM_ipc::BrowserCookie`): with its domain, path and flags, so
+// LDM sends it to the hosts it belongs to only.
 function jarCookie(c) {
   return {
     name: c.name,
@@ -2941,7 +2941,7 @@ async function handOff(d) {
     ...(await fileCookies([d.url, ...(d.hops || []), d.finalUrl], d, [d.page, d.referrer])),
     filename: d.filename || "",
     // The browser's name is only its address's guess (#948, `addressNamed`): the host checks
-    // Options' file types by it, and MDM names the file from the server's own answer.
+    // Options' file types by it, and LDM names the file from the server's own answer.
     ...(d.nameGuessed ? { nameGuessed: true } : {}),
     ...(d.size > 0 ? { size: d.size } : {}),
     ...(d.mime ? { mime: d.mime } : {}),
@@ -2960,7 +2960,7 @@ async function handOff(d) {
 // worker, which fetches the file's encrypted pieces over the page's connection to Telegram and
 // hands the browser the result under an address of its own (`/k/d/…`, `/a/progressive/…`).
 // That address is nothing on Telegram's servers: outside the page it only redirects to the app
-// (302), so MDM can't fetch it and the download sat at 0 % (#1345). Every download from there is
+// (302), so LDM can't fetch it and the download sat at 0 % (#1345). Every download from there is
 // the browser's.
 function telegramWebStream(...urls) {
   return urls.some((value) => {
@@ -2975,7 +2975,7 @@ function telegramWebStream(...urls) {
 
 // Colab's runtime proxy uses an ephemeral token tied to the browser's partitioned session.
 // Only the actual proxy transfer URL is left to the browser: a normal file linked from a Colab
-// notebook must still be capturable by MDM (#603).
+// notebook must still be capturable by LDM (#603).
 function colabRuntimeProxy(...urls) {
   return urls.some((value) => {
     if (!value) return false;
@@ -2995,7 +2995,7 @@ function colabRuntimeProxy(...urls) {
 
 // The file name to offer the app the download under (`{name}`), or why Options leave it to
 // the browser (`{left, name}`), or null: the browser keeps it and there is nothing to say (not a
-// web address, paused, Alt held, a form that can't be posted again, MDM not reached).
+// web address, paused, Alt held, a form that can't be posted again, LDM not reached).
 // `clicked`: a link just clicked without Alt (Safari's `link`, see `altClicked`).
 async function candidate(item, url, clicked = false) {
   if (!/^https?:/i.test(url)) return null; // blob:, data:, file: stay the browser's
@@ -3024,7 +3024,7 @@ async function candidate(item, url, clicked = false) {
   return { name };
 }
 
-// Why it stays with the browser, said (the popup, MDM's log).
+// Why it stays with the browser, said (the popup, LDM's log).
 function leftAlone(c, item, url) {
   if (c && c.left) noteLeft(c.left, c.name, firstUrl(item) || url, item.incognito, false).catch(() => {});
 }
@@ -3092,7 +3092,7 @@ async function link(url, referrer, incognito, name) {
 }
 
 // Does the app take a plain click on a magnet link (#2025)? Only Torrent settings' "Open magnet
-// links and .torrent files with Mister Download Manager" says so (`magnets`), not "Save .torrent
+// links and .torrent files with 自由高速下载器" says so (`magnets`), not "Save .torrent
 // links as a normal download" (#1958); rules stored before `magnets` follow `torrents`.
 function takesMagnets(r) {
   return r.magnets === undefined ? r.torrents !== false : r.magnets !== false;
@@ -3170,7 +3170,7 @@ function noName(suggest) {
 // Content-Disposition to "attachment": an inline answer's own name (`inline; filename="Movie.mkv"`)
 // goes with it, and the browser names the file after its address (`main.mkv`). Such a download (a
 // type the rule takes, named after its address, give or take the extension the type adds) goes to
-// MDM unnamed: MDM reads the server's own name from its answer, as Firefox's way does here
+// LDM unnamed: LDM reads the server's own name from its answer, as Firefox's way does here
 // (`answerFile`). A name of its own (an attachment's, which the rule leaves alone; a link's
 // `download` name) stays the browser's.
 function addressNamed(item, url, name) {
@@ -3575,9 +3575,9 @@ function createMenus() {
   ext.contextMenus.removeAll(() => {
     const add = (id, contexts, key) =>
       ext.contextMenus.create({ id, title: t(key), contexts }, () => void ext.runtime.lastError);
-    add("mdm-link", ["link", "video", "audio", "image"], "menu");
-    add("mdm-selected", ["selection"], "menu_selected");
-    add("mdm-all", ["page"], "menu_all");
+    add("LDM-link", ["link", "video", "audio", "image"], "menu");
+    add("LDM-selected", ["selection"], "menu_selected");
+    add("LDM-all", ["page"], "menu_all");
   });
 }
 
@@ -3788,7 +3788,7 @@ async function sendImages(tabId, links) {
 
 // The most the host takes in one message, as the browser writes it (crates/ipc MAX_MESSAGE). A
 // page's links past it (a folder's listing of 20,000 files) go in parts under it, each with the
-// page's referrer and cookies, and MDM puts them back together into one list for Link grabber.
+// page's referrer and cookies, and LDM puts them back together into one list for Link grabber.
 const MESSAGE_MAX = 1 << 20;
 // The most parts one list goes in (crates/ipc MAX_LINK_PARTS).
 const PARTS_MAX = 256;
@@ -3873,7 +3873,7 @@ async function sendLinks(message) {
 }
 
 // When the user asked and it couldn't be done: the help page's section opens beside (a link
-// MDM refused has none of its own: the connection's).
+// LDM refused has none of its own: the connection's).
 const SECTIONS = ["not-installed", "forbidden", "not-running", "host-failed", "too-large", "update-app", "options"];
 function explain(why) {
   const at = SECTIONS.includes(why) ? why : "host-failed";
@@ -3885,7 +3885,7 @@ function explain(why) {
 async function menuClicked(info, tab) {
   const incognito = Boolean(tab && tab.incognito);
   const storeId = tab && tab.cookieStoreId;
-  if (info.menuItemId === "mdm-link") {
+  if (info.menuItemId === "LDM-link") {
     const url = info.linkUrl || info.srcUrl;
     // The tab's title, as the button's click sends it: the app names a video yt-dlp knows only
     // by its address (a stream's `master`, a long hash) after it (#345).
@@ -3926,19 +3926,19 @@ async function menuClicked(info, tab) {
       if (!reply.ok) explain(reply.why);
       return;
     }
-    // ftp links too: browsers no longer download them, MDM does.
+    // ftp links too: browsers no longer download them, LDM does.
     if (!url || !/^(https?|ftps?|ftpes):/i.test(url)) return;
     const reply = await handOff({ url, referrer: info.pageUrl, page: info.pageUrl, incognito, storeId, explicit: true });
     if (!reply.ok) explain(reply.why);
     return;
   }
-  if ((info.menuItemId === "mdm-selected" || info.menuItemId === "mdm-all") && tab) {
+  if ((info.menuItemId === "LDM-selected" || info.menuItemId === "LDM-all") && tab) {
     let links = [];
     try {
       const [res] = await ext.scripting.executeScript({
         target: { tabId: tab.id, frameIds: [info.frameId || 0] },
         func: pageLinks,
-        args: [info.menuItemId === "mdm-selected"],
+        args: [info.menuItemId === "LDM-selected"],
       });
       links = (res && res.result) || [];
     } catch {
@@ -3959,7 +3959,7 @@ async function menuClicked(info, tab) {
       }
     };
     const listed = new Set(links.map(bare));
-    const found = await tabImages(tab.id, info.menuItemId === "mdm-selected" ? info.frameId || 0 : null);
+    const found = await tabImages(tab.id, info.menuItemId === "LDM-selected" ? info.frameId || 0 : null);
     const images = found.images.filter((i) => !i.link && !listed.has(i.url)).map((i) => i.url);
     if (!links.length && !images.length) return;
     const cookies = (await remoteTarget()) ? "" : await cookieHeader(info.pageUrl, { incognito, storeId });
@@ -3986,7 +3986,7 @@ ext.runtime.onInstalled.addListener(async (details) => {
 ext.runtime.onStartup.addListener(() => {
   refreshRules();
   showStatus();
-  // Downloads MDM runs from before the browser started: counted at once.
+  // Downloads LDM runs from before the browser started: counted at once.
   watchRecent();
 });
 
@@ -4064,9 +4064,9 @@ async function panelOn(page, top) {
       ...(kept.scale ? { scale: kept.scale } : {}),
     };
   }
-  // Always this computer's MDM's Options: a question, never a download (`download`). With another
-  // MDM chosen and none here to ask, the button shows, as Options have it at first: the other
-  // MDM's remote control adds and lists downloads, it has no Options to ask.
+  // Always this computer's LDM's Options: a question, never a download (`download`). With another
+  // LDM chosen and none here to ask, the button shows, as Options have it at first: the other
+  // LDM's remote control adds and lists downloads, it has no Options to ask.
   let reply = await native({ panel: true, url: page, ...(key !== site ? { referrer: top } : {}) });
   if (!reply.ok && reply.why && (await remoteTarget())) reply = { ok: true };
   const scale = reply.ok && (reply.scale === 80 || reply.scale === 120) ? reply.scale : 0;
@@ -4228,7 +4228,7 @@ async function videoTarget(m, page, sender) {
 // ---- the button's qualities: the app looks the video up, the page lists what it found --------
 // The click asks the app to look the video up (yt-dlp, in the background), video.js asks how it
 // is going until it is done, and the quality picked is downloaded without the app's window. Only
-// with an app that says it can (`videoLookup`, noteLookup) and never for another MDM: else
+// with an app that says it can (`videoLookup`, noteLookup) and never for another LDM: else
 // ({fallback: true}) the click opens the app's Download video window, as it always did. None of
 // these messages has `video` or a top-level `url`: an older host refuses them and does nothing.
 // What a lookup comes to travels in `lookup`, never in `why`: the toolbar button's status (and
@@ -4281,7 +4281,7 @@ function subsForTab(tabId, frameId, domSubs, pageUrl) {
 async function videoLookup(m, page, sender) {
   if (await remoteTarget()) return { fallback: true };
   if (!(await readStatus()).videoLookup) {
-    // An MDM updated since its rules were last asked may look up now: they are asked again,
+    // An LDM updated since its rules were last asked may look up now: they are asked again,
     // for the next click.
     const r = await storedRules();
     if (!r || Date.now() - r.at > 60000) refreshRules();
@@ -4308,7 +4308,7 @@ async function videoLookup(m, page, sender) {
     ...(v.googleAccount ? { googleAccount: v.googleAccount } : {}),
     private: Boolean(tab.incognito),
   });
-  // `show`: the address MDM lists a download of it under (the button's "Show"); `post`: the
+  // `show`: the address LDM lists a download of it under (the button's "Show"); `post`: the
   // post's own page, when the video sits in a feed (its "Open post").
   if (reply.lookup && typeof reply.lookup === "object") return { lookup: reply.lookup, show: v.src || v.own, ...(v.post ? { post: v.post } : {}) };
   // No `lookup`: a host or an app that can't look up after all (an older one refuses the message),
@@ -4349,8 +4349,8 @@ async function videoPick(m, sender) {
 }
 
 const isWeb = (u) => typeof u === "string" && /^https?:\/\//i.test(u);
-// Where the button's "Get MDM" goes.
-const GET_MDM = "https://misterdownloadmanager.com/download";
+// Where the button's "Get LDM" goes.
+const GET_LDM = "https://libredownloadmanager.com/download";
 // A new tab next to `tab`, opened from it.
 const beside = (tab) => ({
   ...(Number.isInteger(tab.id) ? { openerTabId: tab.id } : {}),
@@ -4456,7 +4456,7 @@ async function pageMessage(m, sender) {
   if (m.type === "video-lookup" && page) return videoLookup(m, page, sender);
   // #1092: what the tab played for the video under the button, its page found nothing.
   if (m.type === "video-played" && page) return videoPlayed(m, sender);
-  // The button's "Show" (#703): MDM's window with that download selected.
+  // The button's "Show" (#703): LDM's window with that download selected.
   if (m.type === "show-download" && isWeb(m.address)) {
     return { ok: Boolean((await native({ showDownload: m.address })).ok) };
   }
@@ -4466,9 +4466,9 @@ async function pageMessage(m, sender) {
     for (const k of [...panelCache.keys()]) if (k.split(" ").includes(host)) panelCache.delete(k);
     return { ok: Boolean((await native({ showSite: host })).ok) };
   }
-  // The button's "Get MDM" (MDM didn't answer): its download page, beside this tab.
-  if (m.type === "get-mdm") {
-    await ext.tabs.create({ url: GET_MDM, ...beside(tab) });
+  // The button's "Get LDM" (LDM didn't answer): its download page, beside this tab.
+  if (m.type === "get-LDM") {
+    await ext.tabs.create({ url: GET_LDM, ...beside(tab) });
     return { ok: true };
   }
   // The button's "Open post": the post a video in a feed sits in (#689), on this page's site.
@@ -4569,7 +4569,7 @@ ext.runtime.onMessage.addListener((m, sender, sendResponse) => {
 });
 
 showStatus();
-// This script started again while MDM ran downloads (the browser stops it when idle): counted on.
+// This script started again while LDM ran downloads (the browser stops it when idle): counted on.
 if (ext.storage.session) {
   ext.storage.session
     .get({ running: 0 })
@@ -4578,3 +4578,4 @@ if (ext.storage.session) {
 }
 // Rules kept from before, else asked now (a first start, storage cleared).
 storedRules().then((r) => (r ? syncOpenedRule() : refreshRules()));
+

@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "自由高速下载器"
   },
   "description": {
-    "message": "מעביר הורדות מהדפדפן אל Mister Download Manager."
+    "message": "מעביר הורדות מהדפדפן אל 自由高速下载器."
   },
   "menu": {
-    "message": "הורד באמצעות Mister Download Manager"
+    "message": "הורד באמצעות 自由高速下载器"
   },
   "video_download": {
     "message": "הורד סרטון"
@@ -30,19 +30,19 @@
     "message": "הגדרות לחצן..."
   },
   "video_sent": {
-    "message": "נשלח אל Mister Download Manager"
+    "message": "נשלח אל 自由高速下载器"
   },
   "menu_selected": {
-    "message": "הורד את הקישורים שנבחרו באמצעות Mister Download Manager"
+    "message": "הורד את הקישורים שנבחרו באמצעות 自由高速下载器"
   },
   "menu_all": {
-    "message": "הורד את כל הקישורים באמצעות Mister Download Manager"
+    "message": "הורד את כל הקישורים באמצעות 自由高速下载器"
   },
   "status_connected": {
-    "message": "מחובר אל Mister Download Manager"
+    "message": "מחובר אל 自由高速下载器"
   },
   "status_connected_version": {
-    "message": "מחובר אל Mister Download Manager $version$",
+    "message": "מחובר אל 自由高速下载器 $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -54,22 +54,22 @@
     "message": "מושהה: ההורדות נשארות בדפדפן"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager אינו מותקן, או ששילוב הדפדפן שלו אינו מוגדר"
+    "message": "自由高速下载器 אינו מותקן, או ששילוב הדפדפן שלו אינו מוגדר"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager אינו מקבל עותק זה של ההרחבה"
+    "message": "自由高速下载器 אינו מקבל עותק זה של ההרחבה"
   },
   "status_not_running": {
-    "message": "Mister Download Manager לא הופעל בזמן"
+    "message": "自由高速下载器 לא הופעל בזמן"
   },
   "status_host_failed": {
-    "message": "החיבור ל- Mister Download Manager נכשל"
+    "message": "החיבור ל- 自由高速下载器 נכשל"
   },
   "status_too_large": {
     "message": "פרטי ההורדה הזו היו גדולים מדי למסירה"
   },
   "status_update_app": {
-    "message": "עדכן את Mister Download Manager כדי להשתמש בכל מה שתוסף זה מציע"
+    "message": "עדכן את 自由高速下载器 כדי להשתמש בכל מה שתוסף זה מציע"
   },
   "popup_take": {
     "message": "קבל הורדות מדפדפן זה"
@@ -78,10 +78,10 @@
     "message": "שלח הורדות דרך שרת ה-Proxy או הרחבת ה-VPN של דפדפן זה"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager מוריד אז דרך אותו שרת Proxy כמו הדפדפן הזה. הדפדפן יבקש ממך פעם אחת לאפשר זאת; כיבוי אפשרות זו מבטל זאת."
+    "message": "自由高速下载器 מוריד אז דרך אותו שרת Proxy כמו הדפדפן הזה. הדפדפן יבקש ממך פעם אחת לאפשר זאת; כיבוי אפשרות זו מבטל זאת."
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager יוריד אז דרך אותו שרת proxy שבו משתמש הדפדפן הזה. כשהאפשרות הזו כבויה, התוסף לא קורא את שרת ה-proxy של הדפדפן."
+    "message": "自由高速下载器 יוריד אז דרך אותו שרת proxy שבו משתמש הדפדפן הזה. כשהאפשרות הזו כבויה, התוסף לא קורא את שרת ה-proxy של הדפדפן."
   },
   "popup_exclude_site": {
     "message": "לעולם אל תיקח הורדות מ־$site$",
@@ -102,7 +102,7 @@
     }
   },
   "popup_open": {
-    "message": "פתח את Mister Download Manager"
+    "message": "פתח את 自由高速下载器"
   },
   "popup_options": {
     "message": "אפשרויות..."
@@ -111,7 +111,7 @@
     "message": "עזרה"
   },
   "popup_support": {
-    "message": "תמוך ב-MDM"
+    "message": "תמוך ב-LDM"
   },
   "popup_fix": {
     "message": "איך לתקן זאת"
@@ -159,7 +159,7 @@
     "message": "האפשרות 'השתמש בשילוב דפדפן מתקדם' כבויה ב'אפשרויות' ← 'כללי'."
   },
   "declined_torrents": {
-    "message": "זהו קובץ טורנט, והאפשרות ״פתיחת קישורי magnet וקובצי .torrent באמצעות Mister Download Manager״ כבויה בהגדרות הטורנט."
+    "message": "זהו קובץ טורנט, והאפשרות ״פתיחת קישורי magnet וקובצי .torrent באמצעות 自由高速下载器״ כבויה בהגדרות הטורנט."
   },
   "declined_site_access": {
     "message": "אין הרשאה להרחבה לקרוא אתר זה (גישת האתר של הדפדפן)."
@@ -204,16 +204,16 @@
     "message": "אין כאן סרטון להורדה"
   },
   "video_playlist": {
-    "message": "רשימת סרטונים: בחר אותם ב-Mister Download Manager"
+    "message": "רשימת סרטונים: בחר אותם ב-自由高速下载器"
   },
   "video_no_ytdlp": {
-    "message": "Mister Download Manager זקוק ל-yt-dlp עבור סרטון זה"
+    "message": "自由高速下载器 זקוק ל-yt-dlp עבור סרטון זה"
   },
   "video_too_long": {
     "message": "החיפוש ארך זמן רב מדי"
   },
   "video_busy": {
-    "message": "Mister Download Manager עסוק בסרטונים אחרים"
+    "message": "自由高速下载器 עסוק בסרטונים אחרים"
   },
   "video_queued": {
     "message": "נוסף לתור"
@@ -237,7 +237,7 @@
     "message": "מחשב זה"
   },
   "popup_send_remote": {
-    "message": "Mister Download Manager אחר (שרת)"
+    "message": "自由高速下载器 אחר (שרת)"
   },
   "popup_remote_code": {
     "message": "קוד צימוד"
@@ -249,7 +249,7 @@
     "message": "צמד"
   },
   "popup_remote_help": {
-    "message": "פתח את הכתובת שלו פעם אחת וקבל את האישור שלו, ואז הזן קוד מ'אפשרויות', 'מרוחק', 'צמד התקן' (או misterdownloadmanager-cli pair)."
+    "message": "פתח את הכתובת שלו פעם אחת וקבל את האישור שלו, ואז הזן קוד מ'אפשרויות', 'מרוחק', 'צמד התקן' (או libredownloadmanager-cli pair)."
   },
   "status_remote": {
     "message": "ההורדות עוברות אל $address$",
@@ -364,19 +364,19 @@
     "message": "הורד את האיכות הטובה ביותר"
   },
   "video_sending": {
-    "message": "שולח ל-MDM..."
+    "message": "שולח ל-LDM..."
   },
   "video_added": {
-    "message": "נוסף ל-MDM"
+    "message": "נוסף ל-LDM"
   },
   "video_show": {
     "message": "הצג"
   },
   "video_no_answer": {
-    "message": "MDM לא הגיב"
+    "message": "LDM לא הגיב"
   },
-  "video_get_mdm": {
-    "message": "קבל את MDM"
+  "video_get_LDM": {
+    "message": "קבל את LDM"
   },
   "video_retry": {
     "message": "נסה שוב"
@@ -394,7 +394,7 @@
     "message": "הורד חלק מכאן..."
   },
   "video_failed": {
-    "message": "Mister Download Manager אינו מותקן או לא הופעל"
+    "message": "自由高速下载器 אינו מותקן או לא הופעל"
   },
   "video_download_best": {
     "message": "הורד את האיכות הטובה ביותר"
@@ -418,7 +418,7 @@
     "message": "שכח"
   },
   "popup_gear": {
-    "message": "אפשרויות ב- Mister Download Manager"
+    "message": "אפשרויות ב- 自由高速下载器"
   },
   "popup_tabs": {
     "message": "מקטעי חלון קופץ"
@@ -451,7 +451,7 @@
     "message": "מושהה"
   },
   "popup_conn_update": {
-    "message": "עדכן את Mister Download Manager"
+    "message": "עדכן את 自由高速下载器"
   },
   "popup_conn_remote": {
     "message": "שולח אל $server$",
@@ -502,7 +502,7 @@
     }
   },
   "popup_dl_remote": {
-    "message": "אלה ההורדות של Mister Download Manager ב- $server$. פתח את הקבצים שלהן שם.",
+    "message": "אלה ההורדות של 自由高速下载器 ב- $server$. פתח את הקבצים שלהן שם.",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -511,7 +511,7 @@
     }
   },
   "popup_dl_more": {
-    "message": "$shown$ החדשות ביותר מתוך $total$. Mister Download Manager מפרט את כולן.",
+    "message": "$shown$ החדשות ביותר מתוך $total$. 自由高速下载器 מפרט את כולן.",
     "placeholders": {
       "shown": {
         "content": "$1",
@@ -582,7 +582,7 @@
     "message": "אין עדיין הורדות"
   },
   "popup_dl_none_text": {
-    "message": "מה שתוריד באמצעות Mister Download Manager יופיע כאן."
+    "message": "מה שתוריד באמצעות 自由高速下载器 יופיע כאן."
   },
   "popup_dl_no_match": {
     "message": "לא נמצאו התאמות"
@@ -600,28 +600,28 @@
     "message": "הצג את כל ההורדות"
   },
   "popup_list_off": {
-    "message": "Mister Download Manager אינו פועל"
+    "message": "自由高速下载器 אינו פועל"
   },
   "popup_list_off_text": {
     "message": "הפעל אותו כדי לראות את ההורדות שלך כאן."
   },
   "popup_list_start": {
-    "message": "הפעל את Mister Download Manager"
+    "message": "הפעל את 自由高速下载器"
   },
   "popup_list_old": {
-    "message": "עדכן את Mister Download Manager"
+    "message": "עדכן את 自由高速下载器"
   },
   "popup_list_old_text": {
     "message": "גרסה זו לא יכולה לפרט את ההורדות שלה כאן עדיין."
   },
   "popup_list_busy": {
-    "message": "Mister Download Manager עסוק. מנסה שוב..."
+    "message": "自由高速下载器 עסוק. מנסה שוב..."
   },
   "popup_list_unreached": {
-    "message": "לא ניתן להגיע אל Mister Download Manager"
+    "message": "לא ניתן להגיע אל 自由高速下载器"
   },
   "popup_list_remote_unreachable": {
-    "message": "לא ניתן להגיע אל Mister Download Manager בכתובת $server$",
+    "message": "לא ניתן להגיע אל 自由高速下载器 בכתובת $server$",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -804,10 +804,10 @@
     "message": "המערכת הזו לא יכולה לעשות זאת."
   },
   "popup_act_off": {
-    "message": "Mister Download Manager אינו פועל."
+    "message": "自由高速下载器 אינו פועל."
   },
   "popup_act_busy": {
-    "message": "Mister Download Manager לא ענה בזמן. נסה שוב."
+    "message": "自由高速下载器 לא ענה בזמן. נסה שוב."
   },
   "popup_act_failed": {
     "message": "זה לא עבד. נסה שוב."
@@ -934,3 +934,4 @@
     "message": "ללא"
   }
 }
+

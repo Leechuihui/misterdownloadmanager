@@ -267,7 +267,7 @@ mod tests {
     #[test]
     fn the_saved_engine_loads_and_blocks_the_same() {
         let _one = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
-        let dir = std::env::temp_dir().join(format!("mdm-adblock-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("LDM-adblock-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join(LISTS[0]), LIST).unwrap();
         assert_eq!(load_dir(&dir, false).unwrap(), 6);
@@ -320,3 +320,4 @@ mod tests {
         assert_eq!(request_type("https://a.com/api", "*/*", false), "other");
     }
 }
+

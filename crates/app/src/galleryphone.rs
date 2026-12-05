@@ -31,7 +31,7 @@ impl GalleryDialog {
             let slot: Slot<bool> = Arc::new(Mutex::new(None));
             let (out, tool, url, ctx2) = (slot.clone(), t.clone(), page.clone(), ctx.clone());
             std::thread::spawn(move || {
-                let res = mdm_tools::gallery::handles(&tool, &url).map_err(|e| e.to_string());
+                let res = LDM_tools::gallery::handles(&tool, &url).map_err(|e| e.to_string());
                 *out.lock().unwrap() = Some(res);
                 ctx2.request_repaint();
             });
@@ -98,7 +98,7 @@ impl GalleryDialog {
         ui: &mut Ui,
         id: egui::Id,
         rt: &tokio::runtime::Handle,
-        tool: &Option<mdm_tools::Installed>,
+        tool: &Option<LDM_tools::Installed>,
         page: &str,
     ) {
         let t = kit::tones();
@@ -114,7 +114,7 @@ impl GalleryDialog {
             None,
         );
         // What gallery-dl says, or that it is missing or installing.
-        let can_install = mdm_tools::gallery::asset().is_some() && !mdm_tools::helpers_frozen();
+        let can_install = LDM_tools::gallery::asset().is_some() && !LDM_tools::helpers_frozen();
         if self.install.is_some() {
             let msg = crate::i18n::t("Downloading and verifying gallery-dl...");
             let _ = kit::row(
@@ -128,9 +128,9 @@ impl GalleryDialog {
                     "Galleries use gallery-dl (about 23 MB, checked against its signature).",
                 )
             } else if cfg!(target_os = "android") {
-                // i18n: the phone's Download a gallery: gallery-dl has no copy for Android that MDM can install
+                // i18n: the phone's Download a gallery: gallery-dl has no copy for Android that LDM can install
                 crate::i18n::t(
-                    "Galleries need gallery-dl, which MDM can't install on a phone yet. Add the pictures as files instead (Add link).",
+                    "Galleries need gallery-dl, which LDM can't install on a phone yet. Add the pictures as files instead (Add link).",
                 )
             } else {
                 crate::i18n::t(
@@ -155,13 +155,13 @@ impl GalleryDialog {
                     false,
                 )
                 .clicked()
-                && let Some(dir) = mdm_tools::tools_dir()
+                && let Some(dir) = LDM_tools::tools_dir()
             {
-                let slot: Slot<mdm_tools::Installed> = Arc::new(Mutex::new(None));
+                let slot: Slot<LDM_tools::Installed> = Arc::new(Mutex::new(None));
                 let (out, ctx) = (slot.clone(), ui.ctx().clone());
                 let net = crate::settings::own_net();
                 rt.spawn(async move {
-                    let res = mdm_tools::gallery::install_latest(&dir, &net, None).await;
+                    let res = LDM_tools::gallery::install_latest(&dir, &net, None).await;
                     *out.lock().unwrap() =
                         Some(res.map_err(|e| crate::errors::tools_and_advice(&e, "gallery-dl")));
                     ctx.request_repaint();
@@ -228,7 +228,7 @@ impl GalleryDialog {
             self.phone_limit = Some(d);
         }
         kit::section_header(ui, crate::i18n::t("Video tools"));
-        if mdm_tools::helpers_frozen() {
+        if LDM_tools::helpers_frozen() {
             let line = match tool {
                 Some(g) => crate::i18n::fmt(
                     // i18n: the phone's Download a gallery (Google Play edition): which gallery-dl it uses; {version} its version
@@ -256,3 +256,4 @@ impl GalleryDialog {
         }
     }
 }
+

@@ -65,7 +65,7 @@ const MOST_DIGITS: usize = 6;
 /// user changes (Batch download puts the keys there).
 pub fn numbered(address: &str) -> Option<Pattern> {
     let url = url::Url::parse(address).ok()?;
-    if !mdm_engine::supported(&url) {
+    if !LDM_engine::supported(&url) {
         return None;
     }
     let path = url.path();
@@ -189,7 +189,7 @@ mod tests {
 
     /// #1782: copied `thunder://`, `flashget://` and `qqdl://` links are the addresses wrapped
     /// in them: rows in Link grabber, a pattern when it is one numbered address, and nothing
-    /// when what is inside is not something MDM downloads.
+    /// when what is inside is not something LDM downloads.
     #[test]
     fn wrapped_links_are_the_addresses_inside() {
         use base64::Engine as _;
@@ -245,7 +245,7 @@ mod tests {
                 "{wrapped}"
             );
         }
-        // Nothing MDM downloads inside: no links, as for any text without one.
+        // Nothing LDM downloads inside: no links, as for any text without one.
         let mut not: Vec<String> = Vec::new();
         not.extend(wrappers("ed2k://|file|a.iso|733468672|0123456789ABCDEF|/"));
         not.extend(wrappers("file:///C:/x.zip"));
@@ -325,3 +325,4 @@ mod tests {
         }
     }
 }
+

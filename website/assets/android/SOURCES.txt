@@ -1,4 +1,4 @@
-Pictures of MDM's Android app shown on the website (the home page's Android section and
+Pictures of LDM's Android app shown on the website (the home page's Android section and
 /android.html). They are the project's own: the eight screenshots made for its Google Play listing
 (the app's real screens, framed, each with its headline) and their contact sheet, resized and
 compressed for the web. Nothing in them comes from another app or download manager.
@@ -22,3 +22,4 @@ android-head.svg                         The Android robot's head, Google's own 
 
 Android is a trademark of Google LLC; Google Play and the Google Play logo are trademarks of Google
 LLC. Google's own "Get it on Google Play" badge is in website/assets/play/ (its SOURCES.txt).
+

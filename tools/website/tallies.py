@@ -11,7 +11,7 @@ day they were last read, this build's when it read them.
 
     python tools/website/tallies.py        # read them now and print what the site would show
 
-MDM_SITE_NO_FETCH=1 reads nothing: the last known values (offline, repeatable screenshots).
+LDM_SITE_NO_FETCH=1 reads nothing: the last known values (offline, repeatable screenshots).
 """
 from __future__ import annotations
 
@@ -33,8 +33,8 @@ STARS_FILE = CONTENT / "stars.json"
 CWS_ID = "ejoleppdfgjdndddcjoehopknmlglojp"
 CWS_PAGE = f"https://chromewebstore.google.com/detail/mister-download-manager/{CWS_ID}?hl=en"
 AMO_API = "https://addons.mozilla.org/api/v5/addons/addon/mister-download-manager/"
-UA = "misterdownloadmanager-site-build"
-RELEASES_API = "https://api.github.com/repos/anefzaoui/misterdownloadmanager/releases?per_page=100&page="
+UA = "libredownloadmanager-site-build"
+RELEASES_API = "https://api.github.com/repos/anefzaoui/libredownloadmanager/releases?per_page=100&page="
 
 
 def _today() -> str:
@@ -69,7 +69,7 @@ def _numbers(d: dict) -> dict:
 
 
 def _fetch() -> bool:
-    return os.environ.get("MDM_SITE_NO_FETCH") != "1"
+    return os.environ.get("LDM_SITE_NO_FETCH") != "1"
 
 
 # ---- The stores ------------------------------------------------------------------------------------
@@ -285,3 +285,4 @@ def ratings(api: str, save: bool = True) -> dict:
 
 if __name__ == "__main__":
     print(json.dumps({"stores": stores(), "downloads": downloads()}, indent=2))
+

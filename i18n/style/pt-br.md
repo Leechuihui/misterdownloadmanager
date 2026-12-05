@@ -1,4 +1,4 @@
-<!-- How Portuguese (Brazil) writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Portuguese (Brazil) writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Use português do Brasil natural, claro e neutro. Prefira construções diretas e evite regionalismos e jargão desnecessário. (Baixar arquivo; O download foi concluído.)
 - Dirija-se à pessoa usuária de forma respeitosa e informal, sem usar tu. Evite você quando a frase funcionar sem pronome. (Selecione uma pasta.; Você pode alterar essa opção em Configurações.)
 - Formule comandos e itens de menu no infinitivo. Não use ponto final em comandos curtos. (Adicionar download; Abrir pasta)
@@ -16,3 +16,4 @@
 - Não insira espaço antes de sinais de pontuação; use um espaço depois de dois-pontos. Use reticências para indicar uma operação em andamento. (Verificando…; Erro: tente novamente.)
 - Use aspas duplas curvas para reproduzir texto literal da interface. Não coloque rótulos entre aspas sem necessidade. (Selecione “Salvar”.; Abra Configurações.)
 - Prefira termos em português. Mantenha empréstimos já comuns no contexto, como link, e use baixar como verbo quando couber. (Copiar link; Baixar arquivo)
+

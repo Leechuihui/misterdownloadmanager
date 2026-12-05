@@ -3,8 +3,8 @@ name: Archives extracted
 title: Extract ZIP, 7z and RAR archives automatically, test them, open passworded ones
 headline: Downloaded, then unpacked. No extra step.
 line: ZIP, TAR and more extracted as they arrive, 7z and RAR with 7-Zip, split archives once complete.
-lede: MDM can unpack an archive as soon as its download completes, or when you ask. A split archive waits for its last part, and nothing already on your disk is overwritten.
-description: Mister Download Manager tests every ZIP, 7z and RAR when its download completes, extracts it, remembers your archive passwords and can extract in place on a nearly full disk.
+lede: LDM can unpack an archive as soon as its download completes, or when you ask. A split archive waits for its last part, and nothing already on your disk is overwritten.
+description: 自由高速下载器 tests every ZIP, 7z and RAR when its download completes, extracts it, remembers your archive passwords and can extract in place on a nearly full disk.
 group: organising
 order: 140
 since: 0.5
@@ -23,13 +23,13 @@ extracted once, when its last volume arrives.
 
 ## The formats you meet
 
-MDM itself extracts ZIP files, AES-encrypted and Deflate64 ones too, TAR, TAR.GZ and TAR.XZ
+LDM itself extracts ZIP files, AES-encrypted and Deflate64 ones too, TAR, TAR.GZ and TAR.XZ
 archives, and single GZ and XZ files.
 
-7z and RAR archives need 7-Zip, a free program. MDM uses it when it is installed, for split and
+7z and RAR archives need 7-Zip, a free program. LDM uses it when it is installed, for split and
 encrypted archives too. **Options → Archives** says whether it was found; when it wasn't, the
 **7-Zip needed** window says so, with a **Get 7-Zip** button. RAR's own extraction code can't be
-part of a free program like MDM, which is why it asks 7-Zip. With **Extract in place with
+part of a free program like LDM, which is why it asks 7-Zip. With **Extract in place with
 HatchZip** on (below), HatchZip extracts them instead.
 
 ## In place, for a nearly full disk
@@ -83,16 +83,17 @@ by fetching only the bad bytes. A password-protected archive can't be tested, an
 
 ## Passwords it remembers
 
-**Options → Archives → Archive passwords...** keeps the passwords you use again and again. MDM
+**Options → Archives → Archive passwords...** keeps the passwords you use again and again. LDM
 tries them on an encrypted archive before it asks, and the one that fits moves to the top.
 
 ## Other extractors
 
-Besides 7-Zip, MDM finds the 7-Zip that PeaZip and NanaZip bring with them, and you can point it
+Besides 7-Zip, LDM finds the 7-Zip that PeaZip and NanaZip bring with them, and you can point it
 at any other 7-Zip program. In place extraction needs the separate HatchZip program and is off
 by default.
 
 ## Only some files from a ZIP
 
-For a ZIP on a web server, tick just the files you need and MDM fetches only those. See [Folders,
+For a ZIP on a web server, tick just the files you need and LDM fetches only those. See [Folders,
 Drive, GitHub and ZIPs](/features/pick-files.html).
+

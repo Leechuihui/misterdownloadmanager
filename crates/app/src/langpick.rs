@@ -103,7 +103,7 @@ impl Picker {
                     o.x + 12.0,
                     o.y + 20.0,
                     crate::i18n::t(
-                        "Choose the language Mister Download Manager shows its windows in:",
+                        "Choose the language 自由高速下载器 shows its windows in:",
                     ),
                     winui::TEXT(),
                     o.x + W - 12.0,
@@ -540,3 +540,4 @@ fn row_names(entry: Entry) -> (String, String) {
         (Some(c), None) => (c.to_owned(), String::new()),
     }
 }
+

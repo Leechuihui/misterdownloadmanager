@@ -347,7 +347,7 @@ impl Icon {
                     // the program's life, as its texture is (a few per theme).
                     let uri: &'static str = Box::leak(
                         format!(
-                            "bytes://mdm/toolbar/{}-{}-{}{}.svg",
+                            "bytes://LDM/toolbar/{}-{}-{}{}.svg",
                             self.name(),
                             if enabled { "on" } else { "off" },
                             a.trim_start_matches('#'),
@@ -380,7 +380,7 @@ pub fn private_mark(ink: egui::Color32) -> ImageSource<'static> {
             .or_insert_with(|| {
                 let hex = crate::palette::to_hex(ink);
                 let uri: &'static str = Box::leak(
-                    format!("bytes://mdm/list/private-{}.svg", hex.trim_start_matches('#'))
+                    format!("bytes://LDM/list/private-{}.svg", hex.trim_start_matches('#'))
                         .into_boxed_str(),
                 );
                 let svg = format!(
@@ -475,7 +475,7 @@ impl Mark {
 
 /// A download's state, for the small icon before its Status text (the download list, the
 /// notification area's panel, the Scheduler's files): a theme's own `st-*` icon where its set
-/// has one, else MDM's own, a Lucide outline in the state's colour (`winui::status_icon`).
+/// has one, else LDM's own, a Lucide outline in the state's colour (`winui::status_icon`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum StatusIcon {
     Complete,
@@ -517,7 +517,7 @@ impl StatusIcon {
         }
     }
 
-    /// MDM's own icon's colour in the active theme: done in the success colour, failed in the
+    /// LDM's own icon's colour in the active theme: done in the success colour, failed in the
     /// error colour (as the failed row's text), under way in the accent, stopped and waiting in
     /// the secondary text's grey.
     pub fn ink(self) -> egui::Color32 {
@@ -550,7 +550,7 @@ impl StatusIcon {
         }
     }
 
-    /// MDM's own icon inked in `ink` (made once per state and ink).
+    /// LDM's own icon inked in `ink` (made once per state and ink).
     pub fn source(self, ink: egui::Color32) -> ImageSource<'static> {
         outline(self.need(), self.body(), ink)
     }
@@ -642,7 +642,7 @@ impl EmptyIcon {
                     let hex = crate::palette::to_hex(ink);
                     let uri: &'static str = Box::leak(
                         format!(
-                            "bytes://mdm/empty/{}-{side}-{}.svg",
+                            "bytes://LDM/empty/{}-{side}-{}.svg",
                             self.name(),
                             hex.trim_start_matches('#')
                         )
@@ -680,7 +680,7 @@ fn outline(name: &'static str, body: &'static str, ink: egui::Color32) -> ImageS
             .or_insert_with(|| {
                 let hex = crate::palette::to_hex(ink);
                 let uri: &'static str = Box::leak(
-                    format!("bytes://mdm/mark/{name}-{}.svg", hex.trim_start_matches('#'))
+                    format!("bytes://LDM/mark/{name}-{}.svg", hex.trim_start_matches('#'))
                         .into_boxed_str(),
                 );
                 let svg = format!(
@@ -795,3 +795,4 @@ mod tests {
         }
     }
 }
+

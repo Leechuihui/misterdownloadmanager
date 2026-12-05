@@ -2,9 +2,9 @@
 name: Preview while downloading
 title: Watch a video or play a song while it is still downloading
 headline: Start watching. It's still downloading.
-line: Open a video or a song in your player from the start, while MDM goes on downloading the rest.
-lede: You don't have to wait for the end. Right-click a download that isn't finished, choose Preview, and your player opens the file from its start while MDM keeps downloading.
-description: Preview a video or song in your player while Mister Download Manager is still downloading it, from the start and in order. Works for files and for torrents.
+line: Open a video or a song in your player from the start, while LDM goes on downloading the rest.
+lede: You don't have to wait for the end. Right-click a download that isn't finished, choose Preview, and your player opens the file from its start while LDM keeps downloading.
+description: Preview a video or song in your player while 自由高速下载器 is still downloading it, from the start and in order. Works for files and for torrents.
 group: downloading
 order: 55
 since: 0.6
@@ -20,21 +20,22 @@ help: download-list.md#opening-a-download
 2. Choose **Preview**.
 3. Your usual player opens it and plays.
 
-MDM goes on downloading the whole time.
+LDM goes on downloading the whole time.
 
 ## What to know
 
-- **It plays from the start, in order.** MDM downloads the file from its start, so the part you
+- **It plays from the start, in order.** LDM downloads the file from its start, so the part you
   watch first is there first. It needs a little of the file to be here already, so give it a
   moment. If you jump far ahead, the player may wait or stop: that part isn't here yet.
 - **Videos and songs only.** For other files, Preview stays greyed out: they can't be opened
   before they are complete.
-- **A torrent** previews its largest video or sound file among the ones you chose, and MDM
+- **A torrent** previews its largest video or sound file among the ones you chose, and LDM
   switches on **Download in order** for it until it finishes.
-- To open the file under its own name, MDM makes a second name for it in a `.mdm-preview` folder
+- To open the file under its own name, LDM makes a second name for it in a `.LDM-preview` folder
   beside it, and removes that when the preview is over.
 - On Linux and macOS, Preview needs a drive that can give a file a second name (not FAT32 or
   exFAT).
 
 Looking for a finished file's picture and details instead? The
 [preview pane](/help/download-list.html#the-preview-pane) (**Alt+P**) shows them beside the list.
+

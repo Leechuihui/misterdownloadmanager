@@ -1,7 +1,7 @@
-# MDM's own ffmpeg for Android (#2349): the Windows recipe (tools/ffmpeg/build.sh,
+# LDM's own ffmpeg for Android (#2349): the Windows recipe (tools/ffmpeg/build.sh,
 # components.txt) built with the NDK for arm64-v8a, armeabi-v7a and x86_64
 # (.github/actions/ffmpeg-android, cached by the recipe; android.yml and android-release.yml take
-# the same cache into the APKs), then tested in an Android 14 emulator: every command line MDM and
+# the same cache into the APKs), then tested in an Android 14 emulator: every command line LDM and
 # yt-dlp run with it (tools/ffmpeg/test.py --adb), against local media served from the runner's
 # 127.0.0.1 (adb reverse). The zips are this run's artifacts.
 name: ffmpeg for Android
@@ -95,3 +95,4 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: python3 tools/ffmpeg/test.py run "$FFMPEG_LIBS" media --adb emulator-5554
+

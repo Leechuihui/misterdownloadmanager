@@ -3,8 +3,8 @@ name: Folders, Drive, GitHub and ZIPs
 title: Download a folder, a Google Drive folder, a GitHub release or files inside a ZIP
 headline: Paste the address. Choose the files.
 line: A whole folder, a shared Google Drive folder, a Hugging Face model or a GitHub release in one list, and just some files from a ZIP.
-lede: Some addresses hold many files. Paste one into MDM and every file is listed with its size, in the folders they came in. Tick the ones you want and download only those.
-description: Download a whole folder, a shared Google Drive folder, a Hugging Face model, a GitHub release, or only some files from inside a ZIP, with Mister Download Manager. Choose the files first.
+lede: Some addresses hold many files. Paste one into LDM and every file is listed with its size, in the folders they came in. Tick the ones you want and download only those.
+description: Download a whole folder, a shared Google Drive folder, a Hugging Face model, a GitHub release, or only some files from inside a ZIP, with 自由高速下载器. Choose the files first.
 group: downloading
 order: 75
 since: 0.6
@@ -24,7 +24,7 @@ tree you saw.
 
 ## Folders on a server
 
-An FTP folder, or a web server's "Index of" page, is read file by file, subfolders included. MDM
+An FTP folder, or a web server's "Index of" page, is read file by file, subfolders included. LDM
 stays inside the folder you gave it and never follows a link to somewhere else. You set how
 many levels down it goes and which file types it keeps in **Options → Archives and Link
 grabber**.
@@ -38,12 +38,12 @@ grabber**.
   so you tick only what you need.
 - **A GitHub release** (or `releases/latest`): every file of the release, unticked.
 
-Hugging Face and GitHub publish a checksum for each large file, and MDM checks the finished file
+Hugging Face and GitHub publish a checksum for each large file, and LDM checks the finished file
 against it. A file that doesn't match says so, and **Redownload** fetches it again.
 
 ## Only some files from a ZIP
 
-For a ZIP on a web server, MDM can show what is inside it without downloading it, and fetch only
+For a ZIP on a web server, LDM can show what is inside it without downloading it, and fetch only
 the files you tick. It needs a server that can send parts of a file, and it checks each file
 against the archive's own check.
 
@@ -52,8 +52,9 @@ against the archive's own check.
 - Only **public** Drive folders, models and releases, or ones your own sign-in can open. Gated
   Hugging Face models need your access token, added in **Options → Sites Logins**.
 - Drive's page lists a folder's first 50 items. The list says when a folder shows only 50.
-- The sites allow only so many requests without an account (GitHub 60 an hour). MDM says
+- The sites allow only so many requests without an account (GitHub 60 an hour). LDM says
   **Try again later** when it is reached.
 - A folder listing stops at 10,000 files.
 
 See also [Archives](/features/archives.html) and [Link grabber](/features/link-grabber.html).
+

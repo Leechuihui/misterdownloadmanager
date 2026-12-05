@@ -1,4 +1,4 @@
-<!-- How Malayalam writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Malayalam writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - For commands, use a clear verb phrase ending in -ക്കുക; buttons use the same action form, shortened where the meaning stays clear. (ഫയൽ ഡൗൺലോഡ് ചെയ്യുക; സംരക്ഷിക്കുക)
 - Phrase menu items as actions or concise noun phrases, consistently with the item’s function. (ഫയൽ തുറക്കുക; ക്രമീകരണങ്ങൾ)
 - Write check box labels as short noun phrases, not instructions or questions. (ഡൗൺലോഡ് പൂർത്തിയായ ശേഷം അടയ്ക്കുക; അപ്‌ഡേറ്റുകൾ സ്വയം പരിശോധിക്കുക)
@@ -20,3 +20,4 @@
 - Keep placeholders, format tokens, and variable names unchanged. Move them only when the sentence remains unambiguous. (തുറക്കാനായില്ല: {error}; {n} ഫയലുകൾ)
 - Distinguish ongoing, completed, and available states with the appropriate verb or adjective; do not use one form for all statuses. (ഡൗൺലോഡ് ചെയ്യുന്നു; ഡൗൺലോഡ് പൂർത്തിയായി)
 - Use familiar Malayalam numerals or the application’s established number format consistently; never alter numbers inside placeholders. (3 ഫയലുകൾ; {n})
+

@@ -1,6 +1,6 @@
-//! The system's file and folder dialogs, which `mdm-app` uses under the name `rfd` (its
+//! The system's file and folder dialogs, which `LDM-app` uses under the name `rfd` (its
 //! Cargo.toml): [rfd](https://crates.io/crates/rfd) itself on Windows, Linux and macOS. rfd has
-//! no Android dialogs, so there a stand-in with the methods MDM calls asks the picker the Android
+//! no Android dialogs, so there a stand-in with the methods LDM calls asks the picker the Android
 //! app gives ([`set_picker`]: the Storage Access Framework's; a file to save goes in a folder
 //! picked there); without one, every pick is cancelled.
 
@@ -20,7 +20,7 @@ mod android {
     pub enum Pick {
         /// A folder (a download's or a category's): its path on the phone's storage.
         Folder,
-        /// A file to open (a `.torrent`, a list of links): a copy MDM can read.
+        /// A file to open (a `.torrent`, a list of links): a copy LDM can read.
         File,
     }
 
@@ -40,7 +40,7 @@ mod android {
         PICKER.get()?(kind, dir)
     }
 
-    /// rfd's `FileDialog`, with the methods MDM calls, asking the Android app's picker.
+    /// rfd's `FileDialog`, with the methods LDM calls, asking the Android app's picker.
     #[derive(Clone, Debug, Default)]
     pub struct FileDialog {
         dir: Option<PathBuf>,
@@ -73,7 +73,7 @@ mod android {
             pick(Pick::Folder, self.dir.as_deref())
         }
         /// Where to save a file: the folder picked, with the name given (Android's own
-        /// "create a document" gives a document, not a path MDM could write to). Without a
+        /// "create a document" gives a document, not a path LDM could write to). Without a
         /// name, cancelled.
         pub fn save_file(self) -> Option<PathBuf> {
             let name = self.name.filter(|n| !n.is_empty())?;
@@ -81,3 +81,4 @@ mod android {
         }
     }
 }
+

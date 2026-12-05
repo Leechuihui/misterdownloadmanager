@@ -1,18 +1,18 @@
-//! The main window in a phone's layout (Android, in either orientation; `MDM_PHONE`): one
+//! The main window in a phone's layout (Android, in either orientation; `LDM_PHONE`): one
 //! column, as the owner's approved phone design draws it (#2133's next part). A bar at the top
 //! names the page; the Downloads page shows how the downloads go (the speed, Pause all, a meter
 //! of them together), the categories as chips, then the list, its rows tall enough for a finger,
-//! each with its type's tile, its name and source, its progress and its own button; MDM's green
+//! each with its type's tile, its name and source, its progress and its own button; LDM's green
 //! "Add link" floats over it; a bar at the bottom holds the four pages (Downloads, Browser,
 //! Queues, Settings), the chosen one underlined in the accent. Windows open as pages over it, or
 //! as sheets rising from the bottom (Add a link). Everything a command does is the desktop's
 //! ([`App::run`]): only the layout differs.
 //!
-//! Every colour is MDM's own palette (`phonekit::tones`, light or dark as the phone's own
-//! setting picks, `theme::update`); MDM's green only for what starts a download.
+//! Every colour is LDM's own palette (`phonekit::tones`, light or dark as the phone's own
+//! setting picks, `theme::update`); LDM's green only for what starts a download.
 //!
-//! `MDM_PHONE=1` lays the main window out so on a desktop too, to look at it (a test copy's
-//! window, as `MDM_ZOOM`).
+//! `LDM_PHONE=1` lays the main window out so on a desktop too, to look at it (a test copy's
+//! window, as `LDM_ZOOM`).
 
 use super::*;
 
@@ -45,7 +45,7 @@ pub fn sheet_height(ctx: &egui::Context) -> f32 {
 /// [`sheet_height`]); the phone's bars, pages and sheets are in dp, and their text alone
 /// follows the font size (`phonekit::text_scale`).
 pub(crate) fn legacy_zoom() -> f32 {
-    // On Android only: the desktop's look at the phone's layout (MDM_PHONE, MDM_FONT_SCALE)
+    // On Android only: the desktop's look at the phone's layout (LDM_PHONE, LDM_FONT_SCALE)
     // sizes its own window from these rooms, which would shrink it.
     if cfg!(target_os = "android") {
         crate::phonekit::text_scale()
@@ -88,7 +88,7 @@ fn sheet_rise_key() -> egui::Id {
 
 /// The next [`sheet`] drawn rises from the bottom of the screen over the dimmed page, `height`
 /// tall for its contents (Add a link, as the design has it), instead of covering the screen: a
-/// handle, MDM's icon and the title over the contents; a tap above it closes it, as × does.
+/// handle, LDM's icon and the title over the contents; a tap above it closes it, as × does.
 pub(crate) fn sheet_rise(ctx: &egui::Context, height: f32) {
     ctx.data_mut(|d| d.insert_temp(sheet_rise_key(), height));
 }
@@ -241,7 +241,7 @@ fn rising_sheet<R>(
     height: f32,
     body: impl FnOnce(&mut Ui) -> R,
 ) -> (R, bool) {
-    // The handle, MDM's icon and the title; only the handle where the window is too short for
+    // The handle, LDM's icon and the title; only the handle where the window is too short for
     // the whole sheet (split screen, the keyboard up): its contents have the room, and scroll
     // in it (a finger moves them, `dialogs::scroll`) so the buttons are reached.
     let fits = height + 62.0 + 20.0 <= room.height() - 24.0;
@@ -302,7 +302,7 @@ fn rising_sheet<R>(
             let name = title.to_owned();
             page.widget_info(move || egui::WidgetInfo::labeled(egui::Role::Window, true, &name));
             let _surface = winui::Surface::enter(room.min.x, room.max.x);
-            // The handle, then MDM's icon and the title.
+            // The handle, then LDM's icon and the title.
             p.rect_filled(
                 egui::Rect::from_center_size(
                     pos2(panel.center().x, panel.min.y + 12.0),
@@ -514,18 +514,18 @@ pub fn active(ctx: &egui::Context) -> bool {
     cfg!(target_os = "android") || preview()
 }
 
-/// `MDM_PHONE` is set (the phone's layout looked at on a desktop): read once, as it is asked
+/// `LDM_PHONE` is set (the phone's layout looked at on a desktop): read once, as it is asked
 /// by every window on every frame.
 fn preview() -> bool {
     static PREVIEW: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *PREVIEW.get_or_init(|| std::env::var_os("MDM_PHONE").is_some())
+    *PREVIEW.get_or_init(|| std::env::var_os("LDM_PHONE").is_some())
 }
 
 fn colors() -> &'static crate::palette::Palette {
     crate::theme::colors()
 }
 
-/// The phone's text sizes: Android's body (16) and caption (13) sizes, in MDM's own font.
+/// The phone's text sizes: Android's body (16) and caption (13) sizes, in LDM's own font.
 pub(crate) fn font(size: f32) -> egui::FontId {
     egui::FontId::new(size, winui::tahoma().family)
 }
@@ -768,7 +768,7 @@ impl BrowserEntry {
 type BrowserOpener = Box<dyn Fn(Option<String>, BrowserEntry) + Send + Sync>;
 static BROWSER: std::sync::OnceLock<BrowserOpener> = std::sync::OnceLock::new();
 
-/// The phone's browser hands MDM how to open it (once, at its start): the bottom bar's Browser
+/// The phone's browser hands LDM how to open it (once, at its start): the bottom bar's Browser
 /// then calls it instead of showing the Browser page. False when one was given already.
 #[allow(dead_code)]
 pub(crate) fn set_browser(open: BrowserOpener) -> bool {
@@ -1297,7 +1297,7 @@ impl App {
                         crate::i18n::t("No downloads yet"),
                         // i18n: the phone's empty list, under "No downloads yet"
                         crate::i18n::t(
-                            "Share a link to Mister Download Manager from any app, or copy it and tap Add link.",
+                            "Share a link to 自由高速下载器 from any app, or copy it and tap Add link.",
                         ),
                         // The FAB is Add link: the empty list offers the other way in (N1).
                         // i18n: the phone's empty list: a button that opens the app's browser
@@ -1311,7 +1311,7 @@ impl App {
                 {
                     *chosen = Some((cmd, None));
                 }
-                // MDM's green Add link, an extended FAB over the list's end (not while picking);
+                // LDM's green Add link, an extended FAB over the list's end (not while picking);
                 // the list leaves room for it under its last row.
                 if !picking && !searching {
                     // i18n: the phone's main button: add a download by its address (opens Add a link)
@@ -1348,7 +1348,7 @@ impl App {
         );
         let ui = outer;
 
-        // The top bar: MDM's icon and the page's name, search and the rest of the commands;
+        // The top bar: LDM's icon and the page's name, search and the rest of the commands;
         // in selection mode how many are picked, Select all and their menu.
         top_bar(ui, top);
         let side = TOUCH;
@@ -2098,7 +2098,7 @@ fn browser_page(ui: &mut Ui, page: egui::Rect) {
     let sub = galley(
         // i18n: the phone's Browser page, under "The browser is coming soon"
         crate::i18n::t(
-            "Until then, share a link from any browser to Mister Download Manager, or copy it and tap Add link.",
+            "Until then, share a link from any browser to 自由高速下载器, or copy it and tap Add link.",
         ),
         font(14.0),
         crate::phonekit::tones().on_surface_variant,
@@ -2166,7 +2166,7 @@ fn bar_title(ui: &Ui, top: egui::Rect, x: f32, title: &str, width: f32) {
     crate::phonekit::draw_from_start(ui, g, start, top.center().y - gh / 2.0);
 }
 
-/// MDM's icon at English `at` (mirrored in a right-to-left interface).
+/// LDM's icon at English `at` (mirrored in a right-to-left interface).
 pub(crate) fn logo(ui: &Ui, at: egui::Rect) {
     let screen = winui::rect(at);
     // The picture at least as large as the screen's pixels it covers: 72 dp is 189 pixels at
@@ -2174,18 +2174,18 @@ pub(crate) fn logo(ui: &Ui, at: egui::Rect) {
     let px = screen.width().max(screen.height()) * ui.ctx().pixels_per_point();
     let (uri, bytes): (&str, &'static [u8]) = if px > 128.0 {
         (
-            "bytes://mdm-256.png",
-            include_bytes!("../assets/icons/app/mdm-256.png"),
+            "bytes://LDM-256.png",
+            include_bytes!("../assets/icons/app/LDM-256.png"),
         )
     } else if px > 64.0 {
         (
-            "bytes://mdm-128.png",
-            include_bytes!("../assets/icons/app/mdm-128.png"),
+            "bytes://LDM-128.png",
+            include_bytes!("../assets/icons/app/LDM-128.png"),
         )
     } else {
         (
-            "bytes://mdm-64.png",
-            include_bytes!("../assets/icons/app/mdm-64.png"),
+            "bytes://LDM-64.png",
+            include_bytes!("../assets/icons/app/LDM-64.png"),
         )
     };
     egui::Image::from_bytes(uri, bytes).paint_at(ui, screen);
@@ -2196,7 +2196,7 @@ pub(crate) fn logo(ui: &Ui, at: egui::Rect) {
 pub(crate) enum Face {
     /// Windows 11's button: its light face, its border and darker bottom edge.
     Standard,
-    /// MDM's green with its darker bottom edge: the page's go action.
+    /// LDM's green with its darker bottom edge: the page's go action.
     Go,
 }
 
@@ -2788,7 +2788,7 @@ struct PhoneRow {
 /// in, and for a download that isn't running.
 pub(crate) fn stage_of(it: &Item) -> Option<crate::phonekit::Stage> {
     use crate::phonekit::Stage;
-    use mdm_engine::download::State;
+    use LDM_engine::download::State;
     if it.testing {
         return Some(Stage::Finishing);
     }
@@ -3248,7 +3248,7 @@ fn check_circle(ui: &Ui, id: egui::Id, screen: egui::Rect, on: bool) {
 /// How long a row is held still before its menu opens: Android's long press.
 const LONG_PRESS: f64 = 0.5;
 
-/// Whether `r` has just been held still for [`LONG_PRESS`] (true once per press). MDM's own,
+/// Whether `r` has just been held still for [`LONG_PRESS`] (true once per press). LDM's own,
 /// not egui's `long_touched`: that needs the press reported as a touch and a frame drawn between
 /// 0.8 s and the release, and neither held on the emulator; this one counts any press (a mouse's
 /// too, in the desktop's preview) and asks for the frames it needs.
@@ -3753,3 +3753,4 @@ mod icon_tests {
         assert_eq!(seen, (0..34).collect::<Vec<_>>());
     }
 }
+

@@ -1,4 +1,4 @@
-//! The only Windows FFI in Mister Download Manager (D-008): IDM's dialog frame for our dialog windows, and the
+//! The only Windows FFI in 自由高速下载器 (D-008): IDM's dialog frame for our dialog windows, and the
 //! shell's own small file-type icons (the ones Explorer and IDM show — Windows' artwork, not IDM's),
 //! and the drop target's OLE `IDropTarget` (`ole`).
 #![allow(unsafe_code)]
@@ -59,7 +59,7 @@ pub fn torrent_file_identity(file: &std::fs::File) -> std::io::Result<[u64; 5]> 
 /// file gets a new one. FAT and exFAT make the index from the entry's place in its folder and
 /// restore a creation time within about 15 seconds ("tunnelling"), so a file saved under the
 /// same name just after another was deleted looks the same: there, no identity is given, and
-/// the files are never deleted by MDM and a start asks before writing to them.
+/// the files are never deleted by LDM and a start asks before writing to them.
 fn keeps_file_ids(file: &std::fs::File) -> bool {
     use std::os::windows::io::AsRawHandle;
     use windows_sys::Win32::Storage::FileSystem::GetVolumeInformationByHandleW;
@@ -396,12 +396,12 @@ pub fn set_main_window(cc: &eframe::CreationContext<'_>) {
 /// at 0,0 and then gives it `WS_VISIBLE | WS_POPUP` (it has to be visible to get WM_PAINT): never
 /// drawn (layered, with nothing given to draw) and clicks go through it, but a shown window, 6×6
 /// px at the top left of the main screen, for every program that lists windows (an agent's or a
-/// screen reader's, a recorder's window picker). An off-screen test copy (MDM_OFFSCREEN) showed it
+/// screen reader's, a recorder's window picker). An off-screen test copy (LDM_OFFSCREEN) showed it
 /// there, on the screen of the person at the computer, while its own windows were far off.
 const EVENT_TARGET_CLASS: &str = "Winit Thread Event Target";
 
 /// Where that window is made instead ([`EventTargetOffScreen`]): far off every screen, in normal
-/// runs as in off-screen ones (no program of MDM's ever needs it on a screen).
+/// runs as in off-screen ones (no program of LDM's ever needs it on a screen).
 const EVENT_TARGET_AT: [i32; 2] = [-32000, -32000];
 
 thread_local! {
@@ -611,7 +611,7 @@ mod event_target_tests {
     }
 }
 
-// ---- The session's end (shut down, restart, sign out; an installer closing MDM) ---------------
+// ---- The session's end (shut down, restart, sign out; an installer closing LDM) ---------------
 
 /// Why the session ends, as WM_QUERYENDSESSION and WM_ENDSESSION say (their lParam).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -620,7 +620,7 @@ pub enum SessionEnd {
     ShutDown,
     /// The user signs out.
     SignOut,
-    /// A program closes MDM through the Restart Manager (an installer replacing its files).
+    /// A program closes LDM through the Restart Manager (an installer replacing its files).
     Closed,
 }
 
@@ -672,7 +672,7 @@ unsafe fn watch_session_end(hwnd: HWND, end: OnSessionEnd) {
     unsafe { SetWindowSubclass(hwnd, Some(session_proc), SESSION_SUBCLASS, 0) };
 }
 
-/// MDM never holds the session up: nothing it does then needs the user (a download stops where
+/// LDM never holds the session up: nothing it does then needs the user (a download stops where
 /// it is and resumes at the next start), so it answers yes at once and does its saving when the
 /// end is certain (WM_ENDSESSION), not when another program could still cancel it.
 unsafe extern "system" fn session_proc(
@@ -741,8 +741,8 @@ mod session_end_tests {
         use std::cell::RefCell;
         use std::rc::Rc;
         let ran: Rc<RefCell<Vec<SessionEnd>>> = Rc::default();
-        let class: Vec<u16> = "mdm-session-end-test\0".encode_utf16().collect();
-        let title: Vec<u16> = "mdm session end test\0".encode_utf16().collect();
+        let class: Vec<u16> = "LDM-session-end-test\0".encode_utf16().collect();
+        let title: Vec<u16> = "LDM session end test\0".encode_utf16().collect();
         // SAFETY: a class with the system's own procedure and a hidden window of it on this
         // thread, destroyed below; NUL-terminated strings; messages sent to it.
         unsafe {
@@ -825,8 +825,8 @@ fn own_window(title: &str, known: Option<HWND>) -> Option<HWND> {
 
 /// The address a connection to `dst` would leave from (PAC's `myIpAddress`), asked of the
 /// routing table (GetBestRoute2). No socket is opened: a UDP socket, the usual way to ask, is a
-/// listening socket to Windows' firewall, which would ask the user about MDM. Installed as the
-/// engine's lookup at start (`mdm_engine::net::set_source_lookup`); unix.rs has none (the
+/// listening socket to Windows' firewall, which would ask the user about LDM. Installed as the
+/// engine's lookup at start (`LDM_engine::net::set_source_lookup`); unix.rs has none (the
 /// engine's UDP way raises no prompt there).
 pub fn source_address(dst: std::net::IpAddr) -> Option<std::net::IpAddr> {
     use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
@@ -870,7 +870,7 @@ pub fn source_address(dst: std::net::IpAddr) -> Option<std::net::IpAddr> {
     }
 }
 
-/// Off-screen test runs (MDM_OFFSCREEN=1): every top-level window of ours gets WS_EX_NOACTIVATE,
+/// Off-screen test runs (LDM_OFFSCREEN=1): every top-level window of ours gets WS_EX_NOACTIVATE,
 /// so Windows never makes it the foreground window, whatever asks (a click, a dialog coming to
 /// the front, an accessibility client): the user's keystrokes stay in their own window while
 /// tests run. UI Automation still works on them (Select, Invoke, Toggle need no activation).
@@ -1084,7 +1084,7 @@ pub fn dialog_frame(
         );
         // Owned by the main window, as IDM's dialogs are: no taskbar button, kept above it. Only
         // when asked for (`owned`): Windows brings an owned window's owner forward with it each
-        // time it is activated (by MDM, or by a click on it), so a dialog over another program
+        // time it is activated (by LDM, or by a click on it), so a dialog over another program
         // (the browser's duplicate question) brought the main window up from behind it. One on
         // its own has its own taskbar button.
         if owned && let Some(main) = find_own_window(crate::MAIN_TITLE) {
@@ -1615,7 +1615,7 @@ fn settled_message() -> u32 {
     use windows_sys::Win32::UI::WindowsAndMessaging::RegisterWindowMessageW;
     static ID: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
     *ID.get_or_init(|| {
-        let name: Vec<u16> = "MDM.caption-less.settled\0".encode_utf16().collect();
+        let name: Vec<u16> = "LDM.caption-less.settled\0".encode_utf16().collect();
         // SAFETY: a NUL-terminated string read during the call.
         unsafe { RegisterWindowMessageW(name.as_ptr()) }
     })
@@ -1693,7 +1693,7 @@ fn fading(hwnd: HWND) -> bool {
 /// changes: nothing is measured again, so the window's frame and picture stay as they are. Not
 /// while it has the caption of a minimize, nor taken off one minimized meanwhile (its restore
 /// takes it off). (Shown again, a window appears at once, with Classic too: Windows fades in
-/// none of MDM's windows.)
+/// none of LDM's windows.)
 ///
 /// # Safety
 /// `hwnd` is a window of this thread framed by [`caption_less`] as `kind`.
@@ -1736,7 +1736,7 @@ unsafe fn fade_caption(hwnd: HWND, kind: Drawn, on: bool) {
 /// DWM's own frame off (`caption`) or back on a window framed by [`caption_less`] for as long as it
 /// has the caption style of an animation or a fade, on Windows 10: there DWM draws the caption
 /// style's title bar over the window's for those frames, a white (or accent-coloured) band above
-/// MDM's own title bar (#874). With DWM's frame off, a thin edge shows instead; the window is the
+/// LDM's own title bar (#874). With DWM's frame off, a thin edge shows instead; the window is the
 /// same before and after. Windows 11 draws no such band.
 ///
 /// # Safety
@@ -2313,11 +2313,11 @@ mod caption_less_tests {
         .into_iter()
         .enumerate()
         {
-            let title = format!("mdm caption-less test {n} {}", std::process::id());
+            let title = format!("LDM caption-less test {n} {}", std::process::id());
             let wide: Vec<u16> = title.encode_utf16().chain(Some(0)).collect();
             // A class of its own whose procedure is the system's (a STATIC control answers
             // every hit test as transparent).
-            let class: Vec<u16> = "mdm-caption-less-test\0".encode_utf16().collect();
+            let class: Vec<u16> = "LDM-caption-less-test\0".encode_utf16().collect();
             // SAFETY: a class registered with the system's own procedure, and a hidden window
             // of it on this thread, destroyed below; the strings are NUL-terminated; plain
             // queries and messages to it.
@@ -2586,7 +2586,7 @@ mod size_to_client_tests {
         .into_iter()
         .enumerate()
         {
-            let class: Vec<u16> = format!("mdm-size-to-client-test-{n}\0")
+            let class: Vec<u16> = format!("LDM-size-to-client-test-{n}\0")
                 .encode_utf16()
                 .collect();
             // SAFETY: a class of this test's, and a hidden window of it on this thread,
@@ -2638,7 +2638,7 @@ mod find_own_window_tests {
     /// after its file, #540), and never by a title that only starts the same.
     #[test]
     fn a_window_is_found_by_its_whole_title_however_long() {
-        let class: Vec<u16> = "mdm-find-own-window-test\0".encode_utf16().collect();
+        let class: Vec<u16> = "LDM-find-own-window-test\0".encode_utf16().collect();
         // SAFETY: a class registered with the system's own procedure, and hidden windows of it
         // on this thread, destroyed below; the strings are NUL-terminated.
         unsafe {
@@ -2666,7 +2666,7 @@ mod find_own_window_tests {
                 h
             };
             for len in [40, 255, 256, 300, 1000] {
-                let head = format!("mdm find test {} {len} ", std::process::id());
+                let head = format!("LDM find test {} {len} ", std::process::id());
                 let title = format!("{head}{}", "x".repeat(len - head.len()));
                 assert_eq!(title.encode_utf16().count(), len);
                 // One title longer by a unit, made first: found first, were it taken for ours.
@@ -2681,13 +2681,13 @@ mod find_own_window_tests {
         }
     }
 
-    /// #919: a window is given its title without isolates, and found by the title MDM knows it
+    /// #919: a window is given its title without isolates, and found by the title LDM knows it
     /// by, isolates and all.
     #[test]
     fn a_window_titled_without_isolates_is_found() {
         let title = format!(
             "71% {} {}",
-            crate::i18n::isolate("mdm isolate test.zip"),
+            crate::i18n::isolate("LDM isolate test.zip"),
             std::process::id()
         );
         let given = crate::i18n::os_text(&title);
@@ -2704,7 +2704,7 @@ mod find_own_window_tests {
 
     /// A hidden test window of this thread titled `title`, destroyed by the caller.
     fn test_window(title: &str) -> HWND {
-        let class: Vec<u16> = "mdm-find-own-window-test-2\0".encode_utf16().collect();
+        let class: Vec<u16> = "LDM-find-own-window-test-2\0".encode_utf16().collect();
         let t: Vec<u16> = title.encode_utf16().chain(Some(0)).collect();
         // SAFETY: a class registered with the system's own procedure (again: a no-op), and a
         // hidden window of it on this thread; the strings are NUL-terminated.
@@ -2740,7 +2740,7 @@ mod find_own_window_tests {
         let (made, window_made) = std::sync::mpsc::channel();
         let (release, released) = std::sync::mpsc::channel::<()>();
         let busy = std::thread::spawn(move || {
-            let h = test_window(&format!("mdm busy window {pid}"));
+            let h = test_window(&format!("LDM busy window {pid}"));
             made.send(()).unwrap();
             // Busy: no message is taken until the test is done.
             let _ = released.recv();
@@ -2750,7 +2750,7 @@ mod find_own_window_tests {
         window_made.recv().unwrap();
         let (answer, answered) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
-            let _ = answer.send(find_own_window(&format!("mdm no such window {pid}")).is_some());
+            let _ = answer.send(find_own_window(&format!("LDM no such window {pid}")).is_some());
         });
         let got = answered.recv_timeout(std::time::Duration::from_secs(3));
         release.send(()).unwrap();
@@ -2766,7 +2766,7 @@ mod find_own_window_tests {
     #[test]
     fn the_caption_goes_to_dwm_only_when_it_changes() {
         use std::sync::atomic::Ordering::Relaxed;
-        let title = format!("mdm caption test {}", std::process::id());
+        let title = format!("LDM caption test {}", std::process::id());
         let h = test_window(&title);
         let calls = || CAPTION_DWM_CALLS.load(Relaxed);
         let before = calls();
@@ -2828,7 +2828,7 @@ mod come_forward_tests {
     fn above_others_lifts_a_real_window_and_changes_nothing_else() {
         const WINIT_PROGRESS: u32 = 0x04CE_0000;
         const WINIT_EX: u32 = 0x0004_0100;
-        let class: Vec<u16> = "mdm-come-forward-test\0".encode_utf16().collect();
+        let class: Vec<u16> = "LDM-come-forward-test\0".encode_utf16().collect();
         // SAFETY: a class registered with the system's own procedure, and hidden windows of it on
         // this thread, destroyed below; the strings are NUL-terminated; plain queries, and
         // z-order changes of our own windows.
@@ -2838,7 +2838,7 @@ mod come_forward_tests {
             wc.lpszClassName = class.as_ptr();
             RegisterClassW(&wc);
             let make = |n: u32| {
-                let title: Vec<u16> = format!("mdm come-forward test {n} {}", std::process::id())
+                let title: Vec<u16> = format!("LDM come-forward test {n} {}", std::process::id())
                     .encode_utf16()
                     .chain(Some(0))
                     .collect();
@@ -2898,8 +2898,8 @@ mod main_window_tests {
     /// the search by title still answers.
     #[test]
     fn the_known_window_wins_over_its_namesake() {
-        let class: Vec<u16> = "mdm-main-window-test ".encode_utf16().collect();
-        let name = format!("mdm main window test {}", std::process::id());
+        let class: Vec<u16> = "LDM-main-window-test ".encode_utf16().collect();
+        let name = format!("LDM main window test {}", std::process::id());
         let title: Vec<u16> = name.encode_utf16().chain(Some(0)).collect();
         // SAFETY: a class registered with the system's own procedure, and hidden windows of it
         // on this thread, destroyed below; the strings are NUL-terminated.
@@ -2986,7 +2986,7 @@ unsafe extern "system" fn main_minimize_proc(
 }
 
 /// Keep the main window's minimize command in step with "Minimize to the notification area"
-/// (`enabled`: the option is on and a tray shows MDM's icon). Call every frame (cheap once the
+/// (`enabled`: the option is on and a tray shows LDM's icon). Call every frame (cheap once the
 /// window is found). True once after the command came: hide the window now.
 pub fn main_minimize_to_tray(ctx: &egui::Context, enabled: bool) -> bool {
     MAIN_MINIMIZE.with(|m| {
@@ -3015,7 +3015,7 @@ const TRAY_ICON_IDS: u32 = 16;
 /// Shell_NotifyIcon giving up on a busy Explorer, not the shell's answer.
 const TRAY_SLOW: std::time::Duration = std::time::Duration::from_millis(1500);
 
-/// What the shell said of MDM's notification-area icon ([`tray_icon_ask`]).
+/// What the shell said of LDM's notification-area icon ([`tray_icon_ask`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TrayAnswer {
     /// No taskbar (no `Shell_TrayWnd` window): Explorer isn't running, or a shell without a
@@ -3041,7 +3041,7 @@ pub enum TrayAnswer {
 ///   before 26200 give an icon behind ^ no place (#750, #718, #754: 0.5.2 asked only this, and
 ///   left the window in the taskbar with the icon there); build 26200 gives it the place of ^.
 ///
-/// `rect_withheld` answers "no place" without asking (MDM_TEST_TRAY_RECT=0: the reporters' case,
+/// `rect_withheld` answers "no place" without asking (LDM_TEST_TRAY_RECT=0: the reporters' case,
 /// on a Windows that gives one).
 pub fn tray_icon_ask(hwnd: isize, known: Option<u32>, rect_withheld: bool) -> TrayAnswer {
     use windows_sys::Win32::UI::WindowsAndMessaging::{FindWindowW, IsHungAppWindow};
@@ -3284,7 +3284,7 @@ unsafe fn adjust_window_rect_with(
     }
 }
 
-/// The size the notification area draws MDM's icon at, in px, and the taskbar it draws it in (its
+/// The size the notification area draws LDM's icon at, in px, and the taskbar it draws it in (its
 /// window, 0 if none): Windows' small icon size (`SM_CXSMICON`) at the taskbar's DPI (#1161). The
 /// taskbar window's own DPI, not the system's: the system DPI is the main display's scale as it
 /// was when the user signed in, kept until they sign out, while Explorer draws the taskbar at its
@@ -3510,7 +3510,7 @@ pub fn tray_icon_picture(hwnd: isize, id: u32, rgba: &[u8], size: u32) -> Option
 }
 
 /// Whether the window in front (the foreground window, which takes the keyboard) is another
-/// program's: a click outside MDM's windows (the desktop, the taskbar, another program) put it
+/// program's: a click outside LDM's windows (the desktop, the taskbar, another program) put it
 /// there. False while one of ours is in front, and while none is (Windows passing the foreground
 /// on). An open menu closes at once on it (chrome.rs, #859).
 pub fn foreground_is_another_program() -> bool {
@@ -3674,7 +3674,7 @@ mod popup_style_tests {
         .into_iter()
         .enumerate()
         {
-            let title = format!("mdm popup test {n} {}", std::process::id());
+            let title = format!("LDM popup test {n} {}", std::process::id());
             let wide: Vec<u16> = title.encode_utf16().chain(Some(0)).collect();
             let class: Vec<u16> = "STATIC\0".encode_utf16().collect();
             // SAFETY: a hidden window of the system's STATIC class on this thread, destroyed
@@ -3796,8 +3796,8 @@ pub fn popup_window(title: &str, kind: Popup) -> bool {
     // SAFETY: our own window, on its thread; the subclass proc lives as long as the program;
     // the DWM attributes are read from locals during the calls.
     unsafe {
-        // Done once (comctl32 5.8, which MDM links, has no GetWindowSubclass to ask by).
-        let done: Vec<u16> = "MDM.popup\0".encode_utf16().collect();
+        // Done once (comctl32 5.8, which LDM links, has no GetWindowSubclass to ask by).
+        let done: Vec<u16> = "LDM.popup\0".encode_utf16().collect();
         if !GetPropW(hwnd, done.as_ptr()).is_null() {
             return false;
         }
@@ -3950,7 +3950,7 @@ pub fn caption_dark(title: &str, dark: bool) -> bool {
 }
 
 /// The popup menus Windows draws for us — the notification-area icon's (tray-icon's), the
-/// window menu of a drawn title bar — in MDM's mode, not Windows' (#682): dark on a dark surface
+/// window menu of a drawn title bar — in LDM's mode, not Windows' (#682): dark on a dark surface
 /// (dark mode, a dark theme), light otherwise, whatever Windows' own app mode says. Windows has
 /// no documented way: uxtheme's SetPreferredAppMode (ordinal 135, ForceDark 2 / ForceLight 3)
 /// sets the process's mode and FlushMenuThemes (ordinal 136) makes menus read it again, as the
@@ -4030,7 +4030,7 @@ fn menu_mode_fns() -> Option<MenuModeFns> {
 
 #[cfg(test)]
 mod menus_dark_tests {
-    /// #682: uxtheme has the menu mode functions on every Windows MDM is tested on (10 1903 and
+    /// #682: uxtheme has the menu mode functions on every Windows LDM is tested on (10 1903 and
     /// later, Server 2022's runner included), and setting the mode either way returns.
     #[test]
     fn the_menu_mode_functions_are_found_and_answer() {
@@ -4067,13 +4067,13 @@ pub fn dragging_out() -> bool {
 /// interface language, as it shows. The files are looked for on the drag's thread (#743): those
 /// that aren't there are left out, and with none there is no drag.
 ///
-/// The drop target decides what the drag does (#869): MDM offers a move, a copy and a link, so
+/// The drop target decides what the drag does (#869): LDM offers a move, a copy and a link, so
 /// Explorer applies its own rules, as for files dragged in Explorer: moved on the same drive or
 /// with Shift, copied to another drive or with Ctrl, a shortcut with Alt. A move is followed:
 /// `followed` is told, for each file moved (as it was given), where it went (from the shell's
-/// change notifications), or that it went where MDM can't learn; a copy, a link or a cancelled
+/// change notifications), or that it went where LDM can't learn; a copy, a link or a cancelled
 /// drag tell nothing. It may come long after the drop (a move to another drive copies first),
-/// from the drag's thread. MDM never deletes a file itself, even for a target that asks the
+/// from the drag's thread. LDM never deletes a file itself, even for a target that asks the
 /// source to (a move it doesn't optimize): the file stays, so nothing is lost.
 ///
 /// The drag runs on a thread of its own (#561): OLE's drag loop lasts as long as the button is
@@ -4131,7 +4131,7 @@ pub fn drag_files_out(
 }
 
 /// A drag out of ours is over our own windows' drop target now: it refuses it (#1210), so a
-/// download's file dropped back on MDM isn't taken for a list of links or a torrent to add.
+/// download's file dropped back on LDM isn't taken for a list of links or a torrent to add.
 fn own_drag_over_us() -> bool {
     DRAGGING.load(std::sync::atomic::Ordering::Acquire)
 }
@@ -4557,7 +4557,7 @@ mod dragout {
     impl Watch {
         fn start() -> Option<Watch> {
             static CLASS: std::sync::Once = std::sync::Once::new();
-            let class: Vec<u16> = "mdm-drag-out-watch\0".encode_utf16().collect();
+            let class: Vec<u16> = "LDM-drag-out-watch\0".encode_utf16().collect();
             // SAFETY: a class with our procedure, registered once; a message-only window of
             // this thread, destroyed in Drop (or below when the shell won't watch); the desktop's
             // item list freed once registered (the shell keeps its own copy).
@@ -4786,10 +4786,10 @@ mod dragout {
             .collect::<Result<Vec<_>, std::io::Error>>()
             .map_err(|e| e.to_string())?;
         // Watched from before the drop: a move on the same drive is done before the drag ends.
-        // MDM_TEST_NO_SHELL_WATCH=1 (debug builds, for checks): not watched, as when the shell
-        // won't say, so a move is one MDM can't follow.
+        // LDM_TEST_NO_SHELL_WATCH=1 (debug builds, for checks): not watched, as when the shell
+        // won't say, so a move is one LDM can't follow.
         let unwatched = cfg!(debug_assertions)
-            && std::env::var_os("MDM_TEST_NO_SHELL_WATCH").is_some_and(|v| v == "1");
+            && std::env::var_os("LDM_TEST_NO_SHELL_WATCH").is_some_and(|v| v == "1");
         let watch = if unwatched { None } else { Watch::start() };
         if watch.is_none() {
             tracing::warn!("drag out: the shell won't say where files go: a move isn't followed");
@@ -4830,7 +4830,7 @@ mod dragout {
 
     impl Dropped {
         /// What became of each file: `told` the ones moved (as they were given: where to, or
-        /// that MDM can't learn where), nothing of those that stayed (a copy, a link, a drop
+        /// that LDM can't learn where), nothing of those that stayed (a copy, a link, a drop
         /// that did nothing). Waits as long as a move may take, on the drag's thread.
         pub(super) fn follow(self, mut told: impl FnMut(PathBuf, DraggedOut)) {
             let since = Instant::now();
@@ -4960,10 +4960,10 @@ mod dragout {
 }
 
 /// The key of Windows' "Choose your app mode" (`AppsUseLightTheme`), under HKEY_CURRENT_USER.
-/// For tests, `MDM_PERSONALIZE_KEY` names another key to read it from (and to watch), so a check
-/// can switch the mode MDM sees without touching the system's.
+/// For tests, `LDM_PERSONALIZE_KEY` names another key to read it from (and to watch), so a check
+/// can switch the mode LDM sees without touching the system's.
 fn personalize_key() -> String {
-    std::env::var("MDM_PERSONALIZE_KEY")
+    std::env::var("LDM_PERSONALIZE_KEY")
         .ok()
         .filter(|k| !k.trim().is_empty())
         .unwrap_or_else(|| r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize".into())
@@ -5356,7 +5356,7 @@ pub fn awake_us() -> u64 {
 /// The session is locked, as its lock and unlock were last heard ([`watch_session_lock`]).
 static SESSION_LOCKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// Why MDM's pop-ups wait now: the session locked, what the shell says of the user (the state
+/// Why LDM's pop-ups wait now: the session locked, what the shell says of the user (the state
 /// Windows holds its own notifications by: `SHQueryUserNotificationState`), or a frameless
 /// window in front filling its monitor (any monitor: [`foreground_full_screen`]). None when
 /// notifications are welcome, or when the shell can't say.
@@ -5375,7 +5375,7 @@ pub fn pop_ups_wait() -> Option<crate::hold::Busy> {
 /// Whether the window in front fills its whole monitor without a frame: a game, a video or a
 /// slide show full screen. The shell's state says so only for the main monitor (Windows 11 26200
 /// answers "accepts notifications" with a full-screen window in front on another one), and
-/// games are played on any. Not MDM's own windows, nor the desktop's or the taskbars'.
+/// games are played on any. Not LDM's own windows, nor the desktop's or the taskbars'.
 fn foreground_full_screen() -> bool {
     use windows_sys::Win32::Graphics::Gdi::{
         GetMonitorInfoW, MONITOR_DEFAULTTONULL, MONITORINFO, MonitorFromWindow,
@@ -5476,7 +5476,7 @@ thread_local! {
 /// The shell's state says "not present" when locked too, but only when asked.
 ///
 /// No appbar's ABN_FULLSCREENAPP either: the state is asked whenever a pop-up would open, so none
-/// is missed; it would only tell the end of a full-screen app sooner than MDM's next look
+/// is missed; it would only tell the end of a full-screen app sooner than LDM's next look
 /// (`hold::LOOK_EVERY`).
 pub fn watch_session_lock(changed: impl Fn() + 'static) {
     use windows_sys::Win32::System::RemoteDesktop::{
@@ -5609,7 +5609,7 @@ mod pop_ups_wait_tests {
             WM_WTSSESSION_CHANGE, WNDCLASSW, WS_OVERLAPPEDWINDOW, WTS_SESSION_LOCK,
             WTS_SESSION_UNLOCK,
         };
-        let class: Vec<u16> = "mdm-session-lock-test\0".encode_utf16().collect();
+        let class: Vec<u16> = "LDM-session-lock-test\0".encode_utf16().collect();
         let woke = Rc::new(Cell::new(0));
         // SAFETY: a class with the system's own procedure and a hidden window of it on this
         // thread, destroyed below; NUL-terminated strings; messages sent to it.
@@ -6155,7 +6155,7 @@ mod taskbar_tests {
                         crate::i18n::isolate(&item.file_name)
                     ));
                     if pass == 0 {
-                        assert_eq!(*title, format!("mdm-progress-{}", item.id));
+                        assert_eq!(*title, format!("LDM-progress-{}", item.id));
                         assert!(
                             out.viewport_output[&vid].commands.iter().any(|cmd| {
                                 matches!(cmd, egui::ViewportCommand::Title(t) if t == &expected)
@@ -6195,9 +6195,9 @@ mod taskbar_tests {
             CreateWindowExW, DefWindowProcW, DestroyWindow, GetWindowRect, RegisterClassW,
             SetWindowTextW, WNDCLASSW, WS_EX_APPWINDOW, WS_POPUP,
         };
-        let class: Vec<u16> = "mdm-taskbar-binding-test\0".encode_utf16().collect();
+        let class: Vec<u16> = "LDM-taskbar-binding-test\0".encode_utf16().collect();
         let titles: Vec<Vec<u16>> = (0..2)
-            .map(|id| format!("mdm-progress-test-{id}\0").encode_utf16().collect())
+            .map(|id| format!("LDM-progress-test-{id}\0").encode_utf16().collect())
             .collect();
         let same: Vec<u16> = "25% same.bin\0".encode_utf16().collect();
         // SAFETY: hidden test windows on this thread, with the system's window procedure.
@@ -6228,7 +6228,7 @@ mod taskbar_tests {
                 .collect();
             assert!(windows.iter().all(|h| !h.is_null()));
             for (i, h) in windows.iter().enumerate() {
-                let title = format!("mdm-progress-test-{i}");
+                let title = format!("LDM-progress-test-{i}");
                 assert_eq!(super::find_own_window(&title), Some(*h));
                 SetWindowTextW(*h, same.as_ptr());
             }
@@ -6352,12 +6352,12 @@ fn reg_string(key: &str, name: &str) -> Option<String> {
     )
 }
 
-/// The language the installer's wizard ran in (tools/installer/mdm.iss writes it on every
+/// The language the installer's wizard ran in (tools/installer/LDM.iss writes it on every
 /// install), taken once: read, then deleted. A languages.tsv code (`pt-br`); Inno's language
 /// names have `_` for `-`.
 pub fn take_install_language() -> Option<String> {
     use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, RegDeleteKeyValueW};
-    const KEY: &str = r"Software\MisterDownloadManager";
+    const KEY: &str = r"Software\libredownloadmanager";
     const NAME: &str = "InstallLanguage";
     let value = reg_string(KEY, NAME)?;
     let w = |s: &str| -> Vec<u16> { s.encode_utf16().chain(Some(0)).collect() };
@@ -6370,11 +6370,11 @@ pub fn take_install_language() -> Option<String> {
 }
 
 /// What the installer's task "Open .torrent files and magnet links with Mister Download
-/// Manager" was (tools/installer/mdm.iss writes `1` or `0` on every install): None when no
+/// Manager" was (tools/installer/LDM.iss writes `1` or `0` on every install): None when no
 /// installer wrote it. Only read: the app settles Torrent settings' switch from it once
 /// (`Settings::settle_torrent_handler`, #1058), and an upgrade's value is never asked again.
 pub fn install_torrents() -> Option<bool> {
-    reg_string(r"Software\MisterDownloadManager", "InstallTorrents").map(|v| v.trim() == "1")
+    reg_string(r"Software\libredownloadmanager", "InstallTorrents").map(|v| v.trim() == "1")
 }
 
 /// Is this program what Windows opens .torrent files with by their class (the user's or
@@ -6393,7 +6393,7 @@ pub fn torrent_handler_is_ours() -> bool {
         .is_some_and(|c| runs_program(&c, &exe.display().to_string()))
 }
 
-/// Does an open command (`"C:\…\misterdownloadmanager.exe" "%1"`) start `exe`? Windows' paths
+/// Does an open command (`"C:\…\libredownloadmanager.exe" "%1"`) start `exe`? Windows' paths
 /// are case-insensitive.
 fn runs_program(command: &str, exe: &str) -> bool {
     !exe.is_empty() && command.to_lowercase().contains(&exe.to_lowercase())
@@ -6403,8 +6403,8 @@ fn runs_program(command: &str, exe: &str) -> bool {
 mod torrent_handler_tests {
     #[test]
     fn an_open_command_names_its_program() {
-        let exe = r"C:\Program Files\Mister Download Manager\misterdownloadmanager.exe";
-        let ours = r#""c:\program files\mister download manager\MisterDownloadManager.exe" "%1""#;
+        let exe = r"C:\Program Files\自由高速下载器\libredownloadmanager.exe";
+        let ours = r#""c:\program files\自由高速下载器\libredownloadmanager.exe" "%1""#;
         assert!(super::runs_program(ours, exe));
         let other = r#""C:\Program Files\qBittorrent\qbittorrent.exe" "%1""#;
         assert!(!super::runs_program(other, exe));
@@ -6529,9 +6529,9 @@ pub fn windows_version() -> String {
 
 /// The default browser (#668): the program https links open with (the user's choice in Default
 /// apps, `UserChoice`'s ProgId, and that ProgId's `shell\open\command`), and its file's version.
-/// None when it isn't a browser MDM knows (MDM then speaks as Chrome).
-pub fn default_browser() -> Option<mdm_engine::agent::Found> {
-    use mdm_engine::agent::{Browser, Found};
+/// None when it isn't a browser LDM knows (LDM then speaks as Chrome).
+pub fn default_browser() -> Option<LDM_engine::agent::Found> {
+    use LDM_engine::agent::{Browser, Found};
     use windows_sys::Win32::System::Registry::HKEY_CLASSES_ROOT;
     const HTTPS: &str = r"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https";
     // Windows 11 keeps the choice in UserChoiceLatest since 2025, its ProgId in a key of its
@@ -6737,24 +6737,24 @@ pub fn play_sound(file: &str) {
     }
 }
 
-/// The name MDM is listed under in Windows' Default apps: its value in RegisteredApplications,
+/// The name LDM is listed under in Windows' Default apps: its value in RegisteredApplications,
 /// the same as its Capabilities' ApplicationName (Microsoft: "ApplicationName must always match
-/// the name that is registered under RegisteredApplications"). tools/installer/mdm.iss writes
+/// the name that is registered under RegisteredApplications"). tools/installer/LDM.iss writes
 /// the same.
-pub const REGISTERED_NAME: &str = "Mister Download Manager";
-/// MDM's Capabilities (Default apps' list of what it can open), under HKCU or HKLM.
-const CAPABILITIES: &str = r"Software\MisterDownloadManager\Capabilities";
-/// The ProgIDs MDM's Capabilities name: Default apps wants an application-specific one for each
+pub const REGISTERED_NAME: &str = "自由高速下载器";
+/// LDM's Capabilities (Default apps' list of what it can open), under HKCU or HKLM.
+const CAPABILITIES: &str = r"Software\libredownloadmanager\Capabilities";
+/// The ProgIDs LDM's Capabilities name: Default apps wants an application-specific one for each
 /// file type and protocol, never the generic `magnet` class.
-const TORRENT_PROGID: &str = "MisterDownloadManager.Torrent";
-const MAGNET_PROGID: &str = "MisterDownloadManager.Magnet";
+const TORRENT_PROGID: &str = "libredownloadmanager.Torrent";
+const MAGNET_PROGID: &str = "libredownloadmanager.Magnet";
 
-/// Make MDM (on) or stop it being (off) what Windows opens magnet links and .torrent files
+/// Make LDM (on) or stop it being (off) what Windows opens magnet links and .torrent files
 /// with, for the current user (HKCU; no admin). Off removes only what points at us.
 ///
 /// On writes the classes (`magnet`, `.torrent`), which Windows follows while no one has chosen
-/// in Default apps, and registers MDM with Default apps (#1091: Capabilities and
-/// RegisteredApplications, so MDM is listed for MAGNET and .torrent). A choice recorded there
+/// in Default apps, and registers LDM with Default apps (#1091: Capabilities and
+/// RegisteredApplications, so LDM is listed for MAGNET and .torrent). A choice recorded there
 /// (UserChoice, hash-protected) stays first: no program can set it, only the user, in Settings →
 /// Default apps (`torrent_defaults_elsewhere` tells, `default_apps_page` opens it). An all-users
 /// install that registered this program (the installer's HKLM) isn't registered twice.
@@ -6818,7 +6818,7 @@ pub fn set_torrent_handlers(on: bool) {
         set(&format!("{prog}\\DefaultIcon"), None, &icon);
         set(&format!("{prog}\\shell\\open\\command"), None, &open);
         set("Software\\Classes\\.torrent", None, TORRENT_PROGID);
-        // Default apps (#1091): MDM listed for MAGNET and .torrent, unless everyone's
+        // Default apps (#1091): LDM listed for MAGNET and .torrent, unless everyone's
         // registration (an all-users install of this program) already lists it.
         if !registered_for_everyone(&exe) {
             let magnet = format!("Software\\Classes\\{MAGNET_PROGID}");
@@ -6830,7 +6830,7 @@ pub fn set_torrent_handlers(on: bool) {
             set(
                 CAPABILITIES,
                 Some("ApplicationDescription"),
-                // i18n: Windows' Settings → Default apps: what Mister Download Manager is
+                // i18n: Windows' Settings → Default apps: what 自由高速下载器 is
                 crate::i18n::t("Downloads files, videos and torrents"),
             );
             set(CAPABILITIES, Some("ApplicationIcon"), &icon);
@@ -6871,7 +6871,7 @@ pub fn set_torrent_handlers(on: bool) {
             value("Software\\Classes\\.torrent", "");
         }
         // Off Default apps' list too (#1091): what this user's registration wrote. A choice made
-        // there for MDM then finds no program, and Windows asks again, as for an app removed.
+        // there for LDM then finds no program, and Windows asks again, as for an app removed.
         tree(&format!("Software\\Classes\\{MAGNET_PROGID}"));
         tree(CAPABILITIES);
         if get("Software\\RegisteredApplications", Some(REGISTERED_NAME)).as_deref()
@@ -6892,7 +6892,7 @@ pub fn set_torrent_handlers(on: bool) {
     }
 }
 
-/// Does everyone's registration (an all-users install, tools/installer/mdm.iss's HKLM) list this
+/// Does everyone's registration (an all-users install, tools/installer/LDM.iss's HKLM) list this
 /// program with Default apps? Its magnet ProgID's command starts `exe`.
 fn registered_for_everyone(exe: &str) -> bool {
     use windows_sys::Win32::System::Registry::HKEY_LOCAL_MACHINE;
@@ -6910,7 +6910,7 @@ fn registered_for_everyone(exe: &str) -> bool {
         .is_some_and(|c| runs_program(&c, exe))
 }
 
-/// Settings → Default apps at MDM's own page (#1091), where the user picks it for MAGNET and
+/// Settings → Default apps at LDM's own page (#1091), where the user picks it for MAGNET and
 /// .torrent: `registeredAppMachine` names an all-users registration, `registeredAppUser` this
 /// user's (Microsoft's "Launch the Default Apps settings page"; Windows 11 since its 2023-04
 /// update, earlier ones open Default apps itself).
@@ -6933,7 +6933,7 @@ fn default_apps_uri(everyone: bool) -> String {
 }
 
 /// What Windows opens magnet links and .torrent files with when that isn't this program (#1091):
-/// the other programs' names (as Windows shows them, else their file), none when MDM opens both.
+/// the other programs' names (as Windows shows them, else their file), none when LDM opens both.
 /// Asked as Windows decides (AssocQueryString: the user's choice in Default apps first, then the
 /// classes), after Torrent settings' switch was turned on.
 pub fn torrent_defaults_elsewhere() -> Vec<String> {
@@ -7013,7 +7013,7 @@ fn others(handlers: &[Handler], exe: &str) -> Vec<String> {
 mod default_apps_tests {
     use super::{Handler, default_apps_uri, others};
 
-    const MDM: &str = r"C:\Program Files\Mister Download Manager\misterdownloadmanager.exe";
+    const LDM: &str = r"C:\Program Files\自由高速下载器\libredownloadmanager.exe";
     const FDM: &str = r"C:\Program Files\Softdeluxe\Free Download Manager\fdm.exe";
 
     fn h(program: Option<&str>, name: Option<&str>) -> Handler {
@@ -7023,7 +7023,7 @@ mod default_apps_tests {
         }
     }
 
-    /// #1091: Settings opens at MDM's page, by the hive its registration is in.
+    /// #1091: Settings opens at LDM's page, by the hive its registration is in.
     #[test]
     fn the_settings_page_names_the_registration() {
         assert_eq!(
@@ -7037,27 +7037,27 @@ mod default_apps_tests {
     }
 
     /// #1091: another program chosen in Default apps for magnet links or .torrent files is named,
-    /// once; MDM itself (any case) and nothing found are not.
+    /// once; LDM itself (any case) and nothing found are not.
     #[test]
     fn another_default_is_named_once() {
         let fdm = || h(Some(FDM), Some("Free Download Manager"));
-        let ours = || h(Some(&MDM.to_uppercase()), Some("Mister Download Manager"));
-        assert_eq!(others(&[fdm(), fdm()], MDM), ["Free Download Manager"]);
-        assert_eq!(others(&[fdm(), ours()], MDM), ["Free Download Manager"]);
-        assert!(others(&[ours(), ours()], MDM).is_empty());
-        assert!(others(&[h(None, None), h(Some(" "), None)], MDM).is_empty());
+        let ours = || h(Some(&LDM.to_uppercase()), Some("自由高速下载器"));
+        assert_eq!(others(&[fdm(), fdm()], LDM), ["Free Download Manager"]);
+        assert_eq!(others(&[fdm(), ours()], LDM), ["Free Download Manager"]);
+        assert!(others(&[ours(), ours()], LDM).is_empty());
+        assert!(others(&[h(None, None), h(Some(" "), None)], LDM).is_empty());
         // No name from Windows: the program's file.
         let qb = h(Some(r"C:\Program Files\qBittorrent\qbittorrent.exe"), None);
         assert_eq!(
-            others(&[fdm(), qb], MDM),
+            others(&[fdm(), qb], LDM),
             ["Free Download Manager", "qbittorrent.exe"]
         );
     }
 
     /// #1091, run by hand only, as it redirects this process's HKEY_CURRENT_USER, which other
-    /// tests read: `cargo test -p mdm-app --bin misterdownloadmanager scratch_hive -- --ignored
+    /// tests read: `cargo test -p LDM-app --bin libredownloadmanager scratch_hive -- --ignored
     /// --test-threads=1`. `set_torrent_handlers` writes into a scratch key standing for HKCU
-    /// (RegOverridePredefKey), never the account's own associations: on, the classes and MDM's
+    /// (RegOverridePredefKey), never the account's own associations: on, the classes and LDM's
     /// Default apps registration as Microsoft documents it; off, all of it gone.
     #[test]
     #[ignore]
@@ -7070,7 +7070,7 @@ mod default_apps_tests {
             HKEY, HKEY_CURRENT_USER, KEY_ALL_ACCESS, REG_OPTION_NON_VOLATILE, RegCloseKey,
             RegCreateKeyExW, RegDeleteKeyW, RegDeleteTreeW, RegOverridePredefKey,
         };
-        let scratch: Vec<u16> = r"Software\MisterDownloadManagerTest1091"
+        let scratch: Vec<u16> = r"Software\libredownloadmanagerTest1091"
             .encode_utf16()
             .chain(Some(0))
             .collect();
@@ -7100,21 +7100,21 @@ mod default_apps_tests {
                 (r"Software\Classes\magnet\shell\open\command", ""),
                 (r"Software\Classes\.torrent", ""),
                 (
-                    r"Software\Classes\MisterDownloadManager.Magnet",
+                    r"Software\Classes\libredownloadmanager.Magnet",
                     "URL Protocol",
                 ),
                 (
-                    r"Software\Classes\MisterDownloadManager.Magnet\shell\open\command",
+                    r"Software\Classes\libredownloadmanager.Magnet\shell\open\command",
                     "",
                 ),
                 (CAPABILITIES, "ApplicationName"),
                 (CAPABILITIES, "ApplicationDescription"),
                 (
-                    r"Software\MisterDownloadManager\Capabilities\UrlAssociations",
+                    r"Software\libredownloadmanager\Capabilities\UrlAssociations",
                     "magnet",
                 ),
                 (
-                    r"Software\MisterDownloadManager\Capabilities\FileAssociations",
+                    r"Software\libredownloadmanager\Capabilities\FileAssociations",
                     ".torrent",
                 ),
                 (r"Software\RegisteredApplications", REGISTERED_NAME),
@@ -7149,28 +7149,28 @@ mod default_apps_tests {
     }
 }
 
-/// The Run key's value MDM keeps its startup entry in (Options → "Launch on startup", the
+/// The Run key's value LDM keeps its startup entry in (Options → "Launch on startup", the
 /// installer's "Start when Windows starts"). An off-screen test copy never touches the user's:
-/// it uses `MDM_TEST_RUN_VALUE`'s name when given one, else none at all (#226's checks).
+/// it uses `LDM_TEST_RUN_VALUE`'s name when given one, else none at all (#226's checks).
 fn run_value() -> Option<String> {
     if crate::offscreen() {
-        return std::env::var("MDM_TEST_RUN_VALUE")
+        return std::env::var("LDM_TEST_RUN_VALUE")
             .ok()
-            .filter(|v| v.starts_with("MisterDownloadManagerTest"));
+            .filter(|v| v.starts_with("libredownloadmanagerTest"));
     }
-    Some("MisterDownloadManager".to_owned())
+    Some("libredownloadmanager".to_owned())
 }
 
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 
-/// The startup entry's command for the program `exe`: started with the session, MDM waits in
+/// The startup entry's command for the program `exe`: started with the session, LDM waits in
 /// the notification area (`/startup`, #226).
 fn startup_command(exe: &std::path::Path) -> String {
-    format!("\"{}\" {}", exe.display(), mdm_ipc::STARTUP)
+    format!("\"{}\" {}", exe.display(), LDM_ipc::STARTUP)
 }
 
 /// A startup entry `value` (a command line) written before #226 for the program `exe`: the same
-/// program, without the argument. Another program's entry (a copy of MDM elsewhere) is not this
+/// program, without the argument. Another program's entry (a copy of LDM elsewhere) is not this
 /// one's to rewrite.
 fn startup_outdated(value: &str, exe: &std::path::Path) -> bool {
     // The program compared as Windows compares paths: in any case, either slash.
@@ -7194,10 +7194,10 @@ fn startup_outdated(value: &str, exe: &std::path::Path) -> bool {
     };
     !args
         .split_whitespace()
-        .any(|a| a.eq_ignore_ascii_case(mdm_ipc::STARTUP))
+        .any(|a| a.eq_ignore_ascii_case(LDM_ipc::STARTUP))
 }
 
-/// Is Mister Download Manager in the user's Run key (set by Options or by the installer's
+/// Is 自由高速下载器 in the user's Run key (set by Options or by the installer's
 /// "Start when Windows starts")? The registry is the truth for Options → "Launch on startup".
 pub fn run_at_startup() -> bool {
     run_value().is_some_and(|name| {
@@ -7268,24 +7268,24 @@ mod startup_tests {
     use super::{startup_command, startup_outdated};
     use std::path::Path;
 
-    const EXE: &str = r"C:\Program Files\Mister Download Manager\misterdownloadmanager.exe";
+    const EXE: &str = r"C:\Program Files\自由高速下载器\libredownloadmanager.exe";
 
     /// The entry Options and the installer write (#226): the program, quoted, then `/startup`.
     #[test]
-    fn the_startup_entry_starts_mdm_in_the_tray() {
+    fn the_startup_entry_starts_LDM_in_the_tray() {
         let cmd = startup_command(Path::new(EXE));
         assert_eq!(
             cmd,
             format!("\"{EXE}\" /startup"),
-            "as tools/installer/mdm.iss writes it too"
+            "as tools/installer/LDM.iss writes it too"
         );
-        let args = mdm_ipc::parse_args(&["/startup".to_owned()]).unwrap();
+        let args = LDM_ipc::parse_args(&["/startup".to_owned()]).unwrap();
         assert!(args.startup);
         assert!(!startup_outdated(&cmd, Path::new(EXE)));
     }
 
     /// An entry of a version before 0.5.0, or of its installer, is written again; one for another
-    /// copy of MDM, or one already up to date, is left alone.
+    /// copy of LDM, or one already up to date, is left alone.
     #[test]
     fn old_startup_entries_are_rewritten() {
         let exe = Path::new(EXE);
@@ -7293,7 +7293,7 @@ mod startup_tests {
         assert!(startup_outdated(&format!("\"{EXE}\""), exe));
         // Written by hand: unquoted, in another case, with other slashes.
         assert!(startup_outdated(
-            r"c:\program files\mister download manager\MISTERDOWNLOADMANAGER.EXE",
+            r"c:\program files\自由高速下载器\libredownloadmanager.EXE",
             exe
         ));
         assert!(startup_outdated(
@@ -7306,7 +7306,7 @@ mod startup_tests {
         assert!(!startup_outdated(&format!("\"{EXE}\" /STARTUP"), exe));
         // Another copy's (a portable one, a build elsewhere).
         assert!(!startup_outdated(
-            r#""D:\mdm\misterdownloadmanager.exe""#,
+            r#""D:\LDM\libredownloadmanager.exe""#,
             exe
         ));
         assert!(!startup_outdated("", exe));
@@ -7315,9 +7315,9 @@ mod startup_tests {
     /// The installer's "Start when Windows starts" writes the entry Options writes.
     #[test]
     fn the_installer_writes_the_same_entry() {
-        let iss = include_str!("../../../tools/installer/mdm.iss");
+        let iss = include_str!("../../../tools/installer/LDM.iss");
         assert!(iss.contains(
-            r#"ValueName: "MisterDownloadManager"; ValueData: """{app}\{#AppExe}"" /startup""#
+            r#"ValueName: "libredownloadmanager"; ValueData: """{app}\{#AppExe}"" /startup""#
         ));
     }
 }
@@ -8096,7 +8096,7 @@ pub mod ole {
             Some(Registration { hwnd, target })
         }
 
-        /// Off-screen test copies only (MDM_TEST_DROP, droptarget.rs): `text` dropped on the
+        /// Off-screen test copies only (LDM_TEST_DROP, droptarget.rs): `text` dropped on the
         /// window as a browser drops a link, without a mouse: a data object holding it as
         /// "UniformResourceLocatorW" goes to the drop target OLE has registered for the window
         /// (DragEnter, then Drop), as OLE's drag loop hands it. False when the window holds no
@@ -8225,22 +8225,22 @@ pub mod ole {
 /// with the process.
 pub fn mark_running() {
     use windows_sys::Win32::System::Threading::CreateMutexW;
-    let name: Vec<u16> = "MisterDownloadManager.Running\0".encode_utf16().collect();
+    let name: Vec<u16> = "libredownloadmanager.Running\0".encode_utf16().collect();
     // SAFETY: NUL-terminated name; the handle is deliberately kept for the process's life.
     unsafe {
         CreateMutexW(std::ptr::null(), 0, name.as_ptr());
     }
 }
 
-// ---- Crash reports (crash.rs, mdm-crash) -------------------------------------------------------
+// ---- Crash reports (crash.rs, LDM-crash) -------------------------------------------------------
 
-static CRASH_HANDLER: std::sync::OnceLock<mdm_crash::crash_handler::CrashHandler> =
+static CRASH_HANDLER: std::sync::OnceLock<LDM_crash::crash_handler::CrashHandler> =
     std::sync::OnceLock::new();
 
 /// Catch native crashes (access violations, stack overflows, … : Windows' structured exceptions)
 /// and have `reporter`'s monitor dump this process when one comes. False when it can't attach.
-pub fn attach_crash_handler(reporter: std::sync::Arc<mdm_crash::client::Reporter>) -> bool {
-    use mdm_crash::crash_handler::{CrashEventResult, CrashHandler, make_crash_event};
+pub fn attach_crash_handler(reporter: std::sync::Arc<LDM_crash::client::Reporter>) -> bool {
+    use LDM_crash::crash_handler::{CrashEventResult, CrashHandler, make_crash_event};
     // SAFETY: the closure runs in the exception's context; it only sends the dump request over
     // the monitor's socket, when its connection is open (no allocation needed by minidumper's
     // request; before it is, the dump is refused and the process dies the system's way).
@@ -8260,7 +8260,7 @@ pub fn dump_now() -> bool {
     CRASH_HANDLER.get().is_some_and(|h| {
         matches!(
             h.simulate_exception(None),
-            mdm_crash::crash_handler::CrashEventResult::Handled(true)
+            LDM_crash::crash_handler::CrashEventResult::Handled(true)
         )
     })
 }
@@ -8292,7 +8292,7 @@ pub fn trim_working_set() {
 /// The file stays open while it is mapped, shared for reading and deleting but not for writing:
 /// nobody can write to it meanwhile (a program that has it open for writing already makes the
 /// mapping fail, and the file is read instead), so the bytes never change under egui. A font
-/// replaced while MDM runs (an update renames or deletes the old file and puts the new one in
+/// replaced while LDM runs (an update renames or deletes the old file and puts the new one in
 /// its place, as Windows Update and installers do) leaves this mapping on the old file's bytes;
 /// the fonts loaded after that (a change of language or font) map the new one.
 pub struct MappedFile {
@@ -8480,7 +8480,7 @@ pub fn process_alive(pid: u32) -> bool {
     }
 }
 
-/// The command line in this windowed program (main.rs, `misterdownloadmanager-cli`'s
+/// The command line in this windowed program (main.rs, `libredownloadmanager-cli`'s
 /// launcher started it): the console it was started from, for what it prints and reads and for
 /// Ctrl+C. Input and output the launcher handed over stay as they are (a file, a pipe, the console
 /// itself); only those it didn't have get the console's. With the launcher's process id, this
@@ -8561,8 +8561,8 @@ pub fn gl_driver(gl: &eframe::glow::Context) -> String {
     format!("{renderer} ({version})")
 }
 
-/// Mesa's OpenGL (`opengl32.dll`, llvmpipe, in MDM's tools folder: #476) loaded in place of
-/// Windows' own, before OpenGL starts (renderer.rs). MDM's program imports Windows' OpenGL
+/// Mesa's OpenGL (`opengl32.dll`, llvmpipe, in LDM's tools folder: #476) loaded in place of
+/// Windows' own, before OpenGL starts (renderer.rs). LDM's program imports Windows' OpenGL
 /// delay-loaded (build.rs, `/DELAYLOAD:opengl32.dll`): nothing has loaded an `opengl32.dll` before
 /// OpenGL's first start, and once this one is loaded by its full path, every later load by name
 /// (eframe's, GDI's pixel formats, the delay-loaded imports) is answered with it, as Windows does
@@ -8570,7 +8570,7 @@ pub fn gl_driver(gl: &eframe::glow::Context) -> String {
 /// its folder, the rest from System32 only. It stays loaded for the process's life.
 ///
 /// Refused when an `opengl32.dll` is loaded already (Windows' own: a start with OpenGL before
-/// this one): MDM draws the next way then.
+/// this one): LDM draws the next way then.
 pub fn load_mesa(dll: &std::path::Path) -> Result<(), String> {
     use std::os::windows::ffi::OsStrExt as _;
     use windows_sys::Win32::Foundation::{ERROR_INVALID_PARAMETER, GetLastError, HMODULE};
@@ -8594,7 +8594,7 @@ pub fn load_mesa(dll: &std::path::Path) -> Result<(), String> {
         ));
     }
     // pal1000's gallium has Mesa's Direct3D 12 driver too, which would draw on WARP again:
-    // llvmpipe only. Set before Mesa is loaded (its C runtime takes the environment then); MDM
+    // llvmpipe only. Set before Mesa is loaded (its C runtime takes the environment then); LDM
     // itself reads no GALLIUM_ variable.
     // SAFETY: Windows' environment is the process's own block, written through Rust's lock.
     unsafe { std::env::set_var("GALLIUM_DRIVER", "llvmpipe") };
@@ -8694,7 +8694,7 @@ pub fn clipboard_sequence() -> u32 {
 /// Windows keeps one clipboard per window station; the person's is on the interactive one,
 /// `WinSta0`. [`in_private_clipboard`] runs a test again in a process of its own that moves to
 /// another window station (and a desktop on it) before it touches the clipboard: there the test
-/// reads and writes with the real clipboard functions, arboard's and MDM's own, and the person's
+/// reads and writes with the real clipboard functions, arboard's and LDM's own, and the person's
 /// clipboard is neither read nor written. Without a name, Windows makes (or opens) the window
 /// station of the logon session, `Service-0x0-…$`, which shows nothing and whose clipboard no
 /// program of the person's uses; the tests that use it run one at a time.
@@ -8705,7 +8705,7 @@ pub mod private_clipboard {
     use std::ffi::c_void;
 
     /// Set in the process [`in_private_clipboard`] starts: the test runs there, and only there.
-    const CHILD: &str = "MDM_TEST_PRIVATE_CLIPBOARD";
+    const CHILD: &str = "LDM_TEST_PRIVATE_CLIPBOARD";
 
     #[link(name = "user32")]
     unsafe extern "system" {
@@ -8811,7 +8811,7 @@ pub mod private_clipboard {
                 "process not moved: {}",
                 std::io::Error::last_os_error()
             );
-            let desk = wide(&format!("mdm-test-{}", std::process::id()));
+            let desk = wide(&format!("LDM-test-{}", std::process::id()));
             // SAFETY: a NUL-terminated name, no device, mode or security attributes; it is made
             // on the process's window station, the test's.
             let desktop = unsafe {
@@ -8915,7 +8915,7 @@ pub mod private_clipboard {
     mod tests {
         use super::*;
 
-        /// #629, #1103: why MDM's reads and writes of the clipboard, egui's copy and paste
+        /// #629, #1103: why LDM's reads and writes of the clipboard, egui's copy and paste
         /// among them, take one lock (lib.rs `clipboard_lock`). Opened without a window, as
         /// arboard opens it, the clipboard lets a second thread of the process in while the
         /// first still has it open, and the second's close closes it under the first: a read
@@ -8949,7 +8949,7 @@ pub mod private_clipboard {
     }
 }
 
-/// End process `pid` (a frozen MDM the user chose to close from the crash report).
+/// End process `pid` (a frozen LDM the user chose to close from the crash report).
 pub fn end_process(pid: u32) -> bool {
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_TERMINATE, TerminateProcess};
@@ -8965,7 +8965,7 @@ pub fn end_process(pid: u32) -> bool {
     }
 }
 
-/// The crash test's access violation (MDM_CRASH_TEST=1, `/show crash-test:crash`).
+/// The crash test's access violation (LDM_CRASH_TEST=1, `/show crash-test:crash`).
 pub fn crash_now() {
     // SAFETY: none: a write through a null pointer, on purpose, to test the crash reports.
     unsafe { std::ptr::write_volatile(std::ptr::null_mut::<u32>(), 1) };
@@ -9011,11 +9011,11 @@ fn reg_subkeys(root: windows_sys::Win32::System::Registry::HKEY, key: &str) -> V
 
 /// The browsers installed, by name, with their program: those Windows lists for "default
 /// browser" (StartMenuInternet, this user's then everyone's), named by their program
-/// (mdm_ipc::browsers::windows_named: Helium's chrome.exe isn't Chrome) or else by their own
+/// (LDM_ipc::browsers::windows_named: Helium's chrome.exe isn't Chrome) or else by their own
 /// display name; then the known programs registered only under the shell's App Paths (a zip or
 /// portable install). The browser extension's offer (extension.rs) opens its page in each.
 pub fn browsers() -> Vec<(String, std::path::PathBuf)> {
-    use mdm_ipc::browsers::{command_program, windows_can_run_extension, windows_named};
+    use LDM_ipc::browsers::{command_program, windows_can_run_extension, windows_named};
     use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
     const CLIENTS: &str = r"Software\Clients\StartMenuInternet";
     const APP_PATHS: &str = r"Software\Microsoft\Windows\CurrentVersion\App Paths";
@@ -9047,7 +9047,7 @@ pub fn browsers() -> Vec<(String, std::path::PathBuf)> {
             add(name.unwrap_or(sub), std::path::PathBuf::from(program));
         }
     }
-    for (exe, _, _) in mdm_ipc::browsers::WINDOWS_PROGRAMS {
+    for (exe, _, _) in LDM_ipc::browsers::WINDOWS_PROGRAMS {
         let key = format!(r"{APP_PATHS}\{exe}");
         let Some(path) = reg_string_in(HKEY_CURRENT_USER, &key, "")
             .or_else(|| reg_string_in(HKEY_LOCAL_MACHINE, &key, ""))
@@ -9102,7 +9102,7 @@ mod zone_policy_tests {
             Some(10)
         );
         assert_eq!(
-            reg_dword_in(HKEY_LOCAL_MACHINE, key, "NoSuchValueOfMdm"),
+            reg_dword_in(HKEY_LOCAL_MACHINE, key, "NoSuchValueOfLDM"),
             None
         );
         // A string isn't taken for a number.
@@ -9161,8 +9161,8 @@ pub fn rename_no_replace(from: &std::path::Path, to: &std::path::Path) -> std::i
 
 /// The default value of the key at `place` (HKLM or HKCU, in its view: #1688), when it is a
 /// string.
-fn reg_string_at(place: &mdm_ipc::browsers::RegPlace) -> Option<String> {
-    use mdm_ipc::browsers::RegView;
+fn reg_string_at(place: &LDM_ipc::browsers::RegPlace) -> Option<String> {
+    use LDM_ipc::browsers::RegView;
     use windows_sys::Win32::System::Registry::{
         HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RRF_SUBKEY_WOW6432KEY,
         RRF_SUBKEY_WOW6464KEY, RegGetValueW,
@@ -9202,11 +9202,11 @@ fn reg_string_at(place: &mdm_ipc::browsers::RegPlace) -> Option<String> {
 }
 
 /// What each browser's registry entries for the native host lead to, for every key the browsers
-/// read (`mdm_ipc::browsers::WINDOWS_HOST_KEYS`): the user's (HKCU) and the computer's (HKLM)
+/// read (`LDM_ipc::browsers::WINDOWS_HOST_KEYS`): the user's (HKCU) and the computer's (HKLM)
 /// in both its views, 32-bit and 64-bit (#1688), each with its key. Off-screen test copies read
-/// a test registry instead (`mdm_ipc::browsers::test_registry`).
-fn host_holders() -> Vec<(&'static str, mdm_ipc::browsers::HostEntries)> {
-    use mdm_ipc::browsers::{
+/// a test registry instead (`LDM_ipc::browsers::test_registry`).
+fn host_holders() -> Vec<(&'static str, LDM_ipc::browsers::HostEntries)> {
+    use LDM_ipc::browsers::{
         HOST_NAME, Holder, HostEntries, RegView, WINDOWS_HOST_KEYS, reg_place, registered_manifest,
         test_registry,
     };
@@ -9238,7 +9238,7 @@ fn host_holders() -> Vec<(&'static str, mdm_ipc::browsers::HostEntries)> {
 /// one, the one people find, looked right). Options → General → Test browser integration.
 pub fn host_registration() -> crate::extension::Registration {
     use crate::extension::Registration;
-    use mdm_ipc::browsers::{HOST_NAME, Holder, RegView};
+    use LDM_ipc::browsers::{HOST_NAME, Holder, RegView};
     let mut ready = false;
     let mut dead = None;
     let mut in_the_way = None;
@@ -9269,13 +9269,13 @@ pub fn host_registration() -> crate::extension::Registration {
 }
 
 /// At each start, on a thread of its own (#818): when a browser's registration leads nowhere
-/// (`mdm_ipc::browsers::windows_repair`: its manifest or helper gone, such as a copy run from
+/// (`LDM_ipc::browsers::windows_repair`: its manifest or helper gone, such as a copy run from
 /// inside a zip whose temporary folder was deleted; the computer's 32-bit entry too, which the
 /// browsers read first, #1688), the native host's `--repair` points it at this copy, for this
 /// user. Nothing runs while every one works or there is none: one that works naming another copy
 /// is that copy's, and none is the setup's box unticked.
 pub fn repair_browsers() {
-    use mdm_ipc::browsers::{Repair, windows_repair};
+    use LDM_ipc::browsers::{Repair, windows_repair};
     let started = std::thread::Builder::new()
         .name("repair-browsers".into())
         .spawn(|| {
@@ -9289,7 +9289,7 @@ pub fn repair_browsers() {
                 .map_err(|e| e.to_string())
                 .and_then(|exe| {
                     crate::extension::run_host(
-                        &exe.with_file_name("misterdownloadmanager-nmhost.exe"),
+                        &exe.with_file_name("libredownloadmanager-nmhost.exe"),
                         "--repair",
                         crate::extension::SET_UP_LIMIT,
                     )
@@ -9381,7 +9381,7 @@ fn blob_bytes(
 }
 
 // Sign-in secrets in Windows Credential Manager (#44, secrets.rs): generic credentials named
-// `<service>/<account>`, for this Windows user, roaming with the profile as MDM's data folder
+// `<service>/<account>`, for this Windows user, roaming with the profile as LDM's data folder
 // (%APPDATA%) does. Credential Manager (Control Panel → Credential Manager → Windows
 // Credentials) shows them, the label as their user name, and can remove them.
 
@@ -9413,7 +9413,7 @@ fn cred_not_found() -> bool {
     unsafe { GetLastError() == ERROR_NOT_FOUND }
 }
 
-/// Whether Credential Manager answers (listing MDM's own entries).
+/// Whether Credential Manager answers (listing LDM's own entries).
 pub fn keychain_probe(service: &str) -> Result<(), crate::secrets::Fault> {
     keychain_list(service).map(|_| ())
 }
@@ -9504,7 +9504,7 @@ pub fn keychain_delete(service: &str, account: &str) -> Result<(), crate::secret
     Ok(())
 }
 
-/// The accounts of `service`'s generic credentials (the filter `<service>/*`: only MDM's; the
+/// The accounts of `service`'s generic credentials (the filter `<service>/*`: only LDM's; the
 /// others' blobs are never read).
 #[allow(unsafe_code)]
 pub fn keychain_list(service: &str) -> Result<Vec<String>, crate::secrets::Fault> {
@@ -9629,16 +9629,16 @@ struct WakeCmd {
 
 /// Wake the computer at `at` (seconds since 1970, UTC; for the queue named), or cancel the wake
 /// (None). A waitable timer set to resume the computer (SetWaitableTimer, fResume): it lives in
-/// MDM's process (Windows cancels it if the thread that set it ends, so one thread of its own
-/// keeps it), lists in `powercfg /waketimers`, and goes with MDM: nothing is left behind when
-/// MDM quits or is uninstalled.
+/// LDM's process (Windows cancels it if the thread that set it ends, so one thread of its own
+/// keeps it), lists in `powercfg /waketimers`, and goes with LDM: nothing is left behind when
+/// LDM quits or is uninstalled.
 pub fn wake_at(at: Option<(i64, &str)>) -> Result<(), String> {
     use std::sync::{Mutex, OnceLock, mpsc};
     static THREAD: OnceLock<Mutex<mpsc::Sender<WakeCmd>>> = OnceLock::new();
     let tx = THREAD.get_or_init(|| {
         let (tx, rx) = mpsc::channel();
         let _ = std::thread::Builder::new()
-            .name("mdm-wake".into())
+            .name("LDM-wake".into())
             .spawn(move || wake_thread(rx));
         Mutex::new(tx)
     });
@@ -9791,7 +9791,7 @@ pub fn text_rasterizer(
     let glyphs = std::sync::Mutex::new(glyphs);
     Some(
         egui::epaint::text::GlyphRasterizer::new(
-            "mdm::win32::classic_text",
+            "LDM::win32::classic_text",
             move |req: &egui::epaint::text::GlyphRasterizerRequest<'_>| {
                 glyphs.lock().ok()?.glyph(req, rtl, smooth)
             },
@@ -10230,8 +10230,8 @@ mod open_with_tests {
 /// invokes the user's registered file association directly.
 ///
 /// The program starts in the file's folder, as Explorer starts it (#1216): without a folder it
-/// would start in MDM's own working folder, which is `C:\Windows\System32` when Windows started
-/// MDM with the session, and a downloaded program writing beside itself would be refused there.
+/// would start in LDM's own working folder, which is `C:\Windows\System32` when Windows started
+/// LDM with the session, and a downloaded program writing beside itself would be refused there.
 pub fn open_file_shell(path: &std::path::Path) -> Result<(), std::io::Error> {
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::UI::Shell::ShellExecuteW;
@@ -10268,7 +10268,7 @@ pub fn open_file_shell(path: &std::path::Path) -> Result<(), std::io::Error> {
 }
 
 /// [`open_file_shell`] with the program registered for the file type `ext` (".mkv") instead of
-/// `path`'s own: Preview opens a download's `.mdm.part` with the user's video player.
+/// `path`'s own: Preview opens a download's `.LDM.part` with the user's video player.
 pub fn open_file_as(path: &std::path::Path, ext: &str) -> Result<(), std::io::Error> {
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::UI::Shell::{
@@ -10305,21 +10305,21 @@ pub fn open_file_as(path: &std::path::Path, ext: &str) -> Result<(), std::io::Er
 #[cfg(test)]
 mod open_file_as_tests {
     /// Preview: a part file opens in the program for the video's type. Opens a player, so run
-    /// by hand on a partial video: `MDM_PREVIEW_FILE=<x.mkv.mdm.part> cargo test -p mdm-app
+    /// by hand on a partial video: `LDM_PREVIEW_FILE=<x.mkv.LDM.part> cargo test -p LDM-app
     /// a_part_file_opens_as_a_video -- --ignored`.
     #[test]
     #[ignore = "opens the video player"]
     fn a_part_file_opens_as_a_video() {
-        let part = std::path::PathBuf::from(std::env::var("MDM_PREVIEW_FILE").unwrap());
+        let part = std::path::PathBuf::from(std::env::var("LDM_PREVIEW_FILE").unwrap());
         super::open_file_as(&part, ".mkv").unwrap();
     }
 }
 
 #[cfg(test)]
 mod open_file_tests {
-    /// #1216: the program a file opens with starts in the file's folder, not in MDM's own
+    /// #1216: the program a file opens with starts in the file's folder, not in LDM's own
     /// working folder. A batch file writes where it runs; Windows shows its console a moment,
-    /// so it is run by hand: `cargo test -p mdm-app opened_in_its_folder -- --ignored`.
+    /// so it is run by hand: `cargo test -p LDM-app opened_in_its_folder -- --ignored`.
     #[test]
     #[ignore = "opens a console window for a moment"]
     fn a_file_is_opened_in_its_folder() {
@@ -10774,7 +10774,7 @@ impl GlobalHotKeyOs {
         let vk = shortcut.key.win32_vk();
         let mods = shortcut.win32_modifiers();
         let handle = std::thread::Builder::new()
-            .name("mdm-global-hotkey".into())
+            .name("LDM-global-hotkey".into())
             .spawn(move || {
                 // SAFETY: creates the thread's message queue (`PeekMessageW` with `PM_NOREMOVE`)
                 // before publishing `thread_id`, so `PostThreadMessageW(WM_QUIT)` from `Drop`
@@ -10838,20 +10838,20 @@ impl Drop for GlobalHotKeyOs {
 
 // ---- a downloaded file handed to other programs (#1496, fileclip.rs) ---------------------------
 
-/// Let the program MDM starts now come to the front (#1496): the right the browser's native
-/// host passed to MDM (`AllowSetForegroundWindow` on MDM's process) is passed on to any, so a
+/// Let the program LDM starts now come to the front (#1496): the right the browser's native
+/// host passed to LDM (`AllowSetForegroundWindow` on LDM's process) is passed on to any, so a
 /// file opened, Explorer's window or the share sheet asked for from the browser popup's list
 /// doesn't open behind the browser. Explorer's window comes from an Explorer process already
-/// running, not from one MDM starts: hence any, not a process id.
+/// running, not from one LDM starts: hence any, not a process id.
 pub fn pass_foreground() {
     use windows_sys::Win32::UI::WindowsAndMessaging::{ASFW_ANY, AllowSetForegroundWindow};
-    // SAFETY: a plain call; it fails harmlessly when MDM has no right to pass on.
+    // SAFETY: a plain call; it fails harmlessly when LDM has no right to pass on.
     unsafe {
         AllowSetForegroundWindow(ASFW_ANY);
     }
 }
 
-/// Let the process `pid` (the running copy of MDM, from a second launch) come to the front
+/// Let the process `pid` (the running copy of LDM, from a second launch) come to the front
 /// now: this process's right to the foreground, if it has one, passed on.
 pub fn allow_foreground(pid: u32) {
     use windows_sys::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
@@ -10881,7 +10881,7 @@ fn drop_files(paths: &[&std::path::Path]) -> Vec<u8> {
 
 /// Put `paths` on the clipboard as Explorer's Copy does (#1496): `CF_HDROP` with their paths,
 /// and `Preferred DropEffect` = copy, so a paste in a folder copies them (never moves them) and
-/// a chat, a mail or a web page's upload box takes them as files. Called under MDM's clipboard
+/// a chat, a mail or a web page's upload box takes them as files. Called under LDM's clipboard
 /// lock (fileclip.rs).
 pub fn copy_files(paths: &[&std::path::Path]) -> Result<(), String> {
     use windows_sys::Win32::Foundation::GlobalFree;
@@ -10966,7 +10966,7 @@ const SHARE_WAIT_MS: u32 = 5 * 60 * 1000;
 /// Windows' share sheet for the file at `path` (#1496): DataTransferManager through its interop
 /// for desktop programs (`IDataTransferManagerInterop`: `ShowShareUIForWindow` alone fails for
 /// them), the file as a `StorageFile` (any size, nothing copied). The sheet belongs to a window:
-/// one of MDM's own at the pointer, 1×1, all but transparent and clicks going through it,
+/// one of LDM's own at the pointer, 1×1, all but transparent and clicks going through it,
 /// which the browser's right to come to the front ([`pass_foreground`]) brings up. On a thread
 /// of its own, the window's: the sheet asks that thread for the file (`DataRequested`), and
 /// the window stays until the share is done or cancelled ([`SHARE_WAIT_MS`] at most). Returns
@@ -11118,7 +11118,7 @@ impl ShareAnchor {
             RegisterClassW, SW_SHOW, SetLayeredWindowAttributes, ShowWindow, WNDCLASSW,
             WS_EX_LAYERED, WS_EX_TOPMOST, WS_POPUP,
         };
-        let class: Vec<u16> = "MDM share sheet".encode_utf16().chain(Some(0)).collect();
+        let class: Vec<u16> = "LDM share sheet".encode_utf16().chain(Some(0)).collect();
         // SAFETY: a window class of plain defaults, registered once per process (a second
         // registration fails harmlessly); the window is ours, checked before use.
         unsafe {
@@ -11197,7 +11197,7 @@ mod fileclip_tests {
     }
 
     /// The share sheet's preparation, everything but showing it (nothing appears on the screen):
-    /// a downloaded file as a StorageFile from its path, the DataTransferManager of an MDM window
+    /// a downloaded file as a StorageFile from its path, the DataTransferManager of an LDM window
     /// through the desktop interop, and the handler that gives the sheet the file.
     #[test]
     fn the_share_sheet_is_prepared_for_a_file() {
@@ -11311,7 +11311,7 @@ fn windows_naming(file: &str) -> Vec<(HWND, String)> {
 
 /// Bring the window `hwnd` (another program's, or a window of ours that must be active) to the
 /// foreground. Windows refuses it to a program in the background unless the right was passed on
-/// (the browser's native host passes it to MDM) or the caller shares the foreground window's
+/// (the browser's native host passes it to LDM) or the caller shares the foreground window's
 /// input: so, when refused, lifted above the others ([`above_others`]) and asked again while
 /// joined to the foreground window's thread. Whether it is the foreground window now.
 fn bring_forward(hwnd: HWND) -> bool {
@@ -11441,7 +11441,7 @@ pub fn open_file_in_front(path: &std::path::Path) -> Result<(), std::io::Error> 
     Ok(())
 }
 
-/// The file calls MDM's program makes, watched (#1292, diskwatch.rs): their entries in the
+/// The file calls LDM's program makes, watched (#1292, diskwatch.rs): their entries in the
 /// program's import table point at a watch of ours, which hands each call to
 /// [`crate::diskwatch::call`] and then makes it. Rust's own file functions (`File::open`,
 /// `metadata`, `exists`, `read_dir`, `rename`, `remove_file`, `create_dir`) and every crate built
@@ -11618,3 +11618,4 @@ mod watch {
         }
     }
 }
+

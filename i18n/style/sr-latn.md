@@ -1,4 +1,4 @@
-<!-- How Serbian (Latin) writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Serbian (Latin) writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Use the formal second-person plural when addressing the user; omit the pronoun unless it is needed for clarity. Phrase instructions as polite imperatives. (Izaberite fasciklu za preuzimanje.; Unesite adresu veze.)
 - Use the formal imperative for action buttons and menu commands. Keep labels concise and omit terminal punctuation. (Preuzmite; Pauzirajte)
 - Phrase check boxes as short descriptions of an option or state, not as questions. Use a verb only when it makes the option clearer. (Pokretanje aplikacije pri pokretanju sistema; Prikaži obaveštenja)
@@ -15,3 +15,4 @@
 - Use natural Serbian word order; do not reproduce English word order when it makes the message awkward or unclear. (Izaberite fasciklu za preuzimanje.; Preuzimanje je završeno.)
 - Prefer established Serbian terms to unnecessary English loanwords. Use a familiar loanword only when it is standard or the precise Serbian alternative would be unclear; keep product and feature names unchanged. (datoteka, not fajl; veza, not link)
 - Use the Latin script consistently, including in text supplied by the application. Preserve placeholders and their position unless Serbian grammar requires a different order. (Greška pri otvaranju datoteke: {error})
+

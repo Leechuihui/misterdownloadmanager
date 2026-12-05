@@ -1158,19 +1158,19 @@ mod tests {
         let of = |s: &str| Source::of(&url(s));
         let gh = |tag: Option<&str>| Source::GitHub {
             owner: "anefzaoui".into(),
-            repo: "misterdownloadmanager".into(),
+            repo: "libredownloadmanager".into(),
             tag: tag.map(str::to_owned),
         };
         assert_eq!(
-            of("https://github.com/anefzaoui/misterdownloadmanager/releases/tag/v0.5.2"),
+            of("https://github.com/anefzaoui/libredownloadmanager/releases/tag/v0.5.2"),
             Some(gh(Some("v0.5.2")))
         );
         assert_eq!(
-            of("https://github.com/anefzaoui/misterdownloadmanager/releases/latest"),
+            of("https://github.com/anefzaoui/libredownloadmanager/releases/latest"),
             Some(gh(None))
         );
         assert_eq!(
-            of("https://github.com/anefzaoui/misterdownloadmanager/releases/tag/app/v1"),
+            of("https://github.com/anefzaoui/libredownloadmanager/releases/tag/app/v1"),
             Some(gh(Some("app/v1")))
         );
         for s in [
@@ -1512,3 +1512,4 @@ mod tests {
         }
     }
 }
+

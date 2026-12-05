@@ -1,4 +1,4 @@
-<!-- How Swedish writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Swedish writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Use the informal second person, du, when addressing the user. Avoid Ni and unnecessary pronouns; use a natural imperative for instructions. (Välj en mapp.; Du kan ändra inställningen senare.)
 - Phrase commands and action buttons as concise imperatives. Keep the same verb for the same action throughout the app. (Spara; Pausa)
 - Use established menu names for categories and imperative verbs for actions in menus. (Arkiv; Redigera)
@@ -17,3 +17,4 @@
 - Prefer established Swedish terms over English loanwords. Use a loanword only when it is established in Swedish or is a product or technical name; do not invent Swedish spellings of English verbs. (ladda ned; ladda upp)
 - Distinguish stopping an operation from cancelling it. Use the term that matches the actual effect. (Stoppa hämtningen; Avbryt dialogrutan)
 - Use consistent terminology for downloading: ladda ned for the action and hämtning for the process or item. (Ladda ned filen; Hämtningen är klar)
+

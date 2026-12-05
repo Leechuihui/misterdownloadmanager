@@ -1,4 +1,4 @@
-# Builds misterdownloadmanager.com (tools/website/build.py: website/, docs/, CHANGELOG.md and the
+# Builds libredownloadmanager.com (tools/website/build.py: website/, docs/, CHANGELOG.md and the
 # language list, then every page again in each language of i18n/site/, tools/website/sitei18n.py)
 # and publishes it with GitHub Pages, on every push to main that touches them, and
 # once a day so the repository's star, fork and issue counts and its contributors (the home page,
@@ -66,3 +66,4 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+

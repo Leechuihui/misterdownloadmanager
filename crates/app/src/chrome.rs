@@ -797,7 +797,7 @@ struct MenuKeys;
 
 impl egui::Plugin for MenuKeys {
     fn debug_name(&self) -> &'static str {
-        "mdm-menu-keys"
+        "LDM-menu-keys"
     }
 
     fn input_hook(&mut self, ctx: &egui::Context, input: &mut egui::RawInput) {
@@ -1063,7 +1063,7 @@ pub enum MenuKind {
 /// Like a Win32 menu, each level is its own borderless top-level window (an immediate egui
 /// viewport): it can extend past the main window, flips to stay on the monitor, never takes
 /// activation (so Escape still reaches the main window), and clicks on it never reach the
-/// widgets underneath. Where the window system can't place a window of MDM's (native Wayland:
+/// widgets underneath. Where the window system can't place a window of LDM's (native Wayland:
 /// [`wayland_menus`]) and on a phone, each level is drawn in the calling window instead, over
 /// everything in it. Call every frame while open, from the main window's `ui`.
 pub fn popup<C: Clone>(
@@ -1292,12 +1292,12 @@ fn popup_all<C: Clone>(
 const FOCUS_GRACE: f64 = 0.4;
 
 /// Whether the system says another program's window is in front now: the click that took the
-/// focus away landed outside MDM (the desktop, the taskbar, another program's window), and an
+/// focus away landed outside LDM (the desktop, the taskbar, another program's window), and an
 /// open menu closes on this pass, as Win32's own menus do. Waiting FOCUS_GRACE for it kept a
 /// menu on the screen 0.4 s after such a click (#859): a menu's window never takes the focus on
 /// Windows (WS_EX_NOACTIVATE), so there the grace only ever delayed the close. On Linux the
 /// window manager's active window is asked in popup() itself, whether or not the focus still
-/// says ours (XWayland can leave it with MDM); on macOS nothing knows whose window has it, so
+/// says ours (XWayland can leave it with LDM); on macOS nothing knows whose window has it, so
 /// FOCUS_GRACE decides there, as before. On Windows: the foreground window.
 #[cfg(not(target_os = "linux"))]
 fn another_program_in_front() -> bool {
@@ -1602,7 +1602,7 @@ pub fn hide_menu_windows(ctx: &egui::Context) {
 /// work area too (it was taken in pixels, which differ at a display or interface scale other
 /// than 100 %, #262).
 fn place_menu(ctx: &egui::Context, at: Pos2, size: egui::Vec2, parent: Option<Rect>) -> Pos2 {
-    // An off-screen test copy (MDM_OFFSCREEN) keeps its menus beside its window, off the
+    // An off-screen test copy (LDM_OFFSCREEN) keeps its menus beside its window, off the
     // screens too (scale::work_area has none there): the nearest monitor's work area brought
     // them onto the screen, over the user's work.
     if let Some(area) = crate::scale::work_area(ctx, at) {
@@ -1616,7 +1616,7 @@ fn place_menu(ctx: &egui::Context, at: Pos2, size: egui::Vec2, parent: Option<Re
 }
 
 /// [`place_menu`] for a menu kept inside `area`: the monitor's work area, or the window's own
-/// rect for a menu drawn in the window ([`wayland_menus`], whose window system tells MDM no work
+/// rect for a menu drawn in the window ([`wayland_menus`], whose window system tells LDM no work
 /// area). Flipped up (or left) of `at` to fit, or for a submenu (`parent`) to the parent's left
 /// side (right, in a right-to-left interface, where `at` is the top-right), and clamped to
 /// `area`.
@@ -1656,7 +1656,7 @@ fn menus_in_window(ctx: &egui::Context) -> bool {
     crate::app::phone::active(ctx) || wayland_menus()
 }
 
-/// Native Wayland (MDM_WAYLAND=1, View → Window system → Wayland): no program may place a
+/// Native Wayland (LDM_WAYLAND=1, View → Window system → Wayland): no program may place a
 /// window there, and the window library has no popup windows (xdg_popup) yet (winit 0.30), so a
 /// menu in a window of its own came up wherever the compositor put it — over the middle of the
 /// main window, not where it was clicked (#1509). Drawn in the window instead, a menu opens
@@ -1677,7 +1677,7 @@ fn wayland_menus() -> bool {
 }
 
 /// Whether the menu bar's menus share one window per level ([`menu_viewport`]): on X11 and
-/// XWayland, where MDM places its menus itself.
+/// XWayland, where LDM places its menus itself.
 fn bar_shares_window() -> bool {
     #[cfg(target_os = "linux")]
     {
@@ -1810,7 +1810,7 @@ fn popup_level_in<C: Clone>(
     let screen = Rect::from_min_size(
         if wayland_menus() {
             // Drawn in the window, at a point of it: kept inside the window's own rect (Wayland
-            // tells MDM no work area, and the menu must not leave the window it is drawn in).
+            // tells LDM no work area, and the menu must not leave the window it is drawn in).
             place_within(
                 Rect::from_min_size(Pos2::ZERO, ctx.content_rect().size()),
                 at,
@@ -1830,7 +1830,7 @@ fn popup_level_in<C: Clone>(
         // Where the submenu is, for its menu's next pass (`heading_into`, #579).
         ctx.data_mut(|d| d.insert_temp(sub_key.with("sub-rect"), screen));
     }
-    let title = format!("misterdownloadmanager menu {depth}"); // not translated: an id
+    let title = format!("libredownloadmanager menu {depth}"); // not translated: an id
     let builder = popup_viewport(&title)
         .with_active(false)
         .with_position(screen.min)
@@ -2226,7 +2226,7 @@ fn popup_level_in<C: Clone>(
     if in_window {
         // In the window, over everything in it, where it was placed (egui places a window of its
         // own itself, and frames it): a phone (phone.rs), and native Wayland, whose window
-        // system can place no window of MDM's ([`wayland_menus`]).
+        // system can place no window of LDM's ([`wayland_menus`]).
         egui::Area::new(egui::Id::unique(vid))
             .order(egui::Order::Tooltip)
             .fixed_pos(screen.min)
@@ -3556,7 +3556,7 @@ mod tests {
         assert_eq!(f.pass(true, false, 0.0), FocusVerdict::Here);
         assert_eq!(f.pass(true, false, 0.5), FocusVerdict::Here);
         assert_eq!(f.pass(false, true, 1.0), FocusVerdict::Left);
-        // XWayland can leave the input focus with MDM's window while the window manager's active
+        // XWayland can leave the input focus with LDM's window while the window manager's active
         // window is another program's: asked before the focus, so the menu still closes.
         let mut f = MenuFocus::default();
         assert_eq!(f.pass(true, false, 0.0), FocusVerdict::Here);
@@ -3915,7 +3915,7 @@ mod tests {
     /// #615: a menu item that opens a system dialog (View → Theme → Add a theme file) is chosen
     /// in a frame that still draws its menu; the dialog starts only once a frame has gone by
     /// without the menu (whose end closed its window): on macOS, started earlier, the menu's
-    /// window stayed on top of every window until MDM quit.
+    /// window stayed on top of every window until LDM quit.
     #[test]
     fn a_system_dialog_waits_for_the_menu_to_close() {
         let [a, b] = ["a", "b"]; // not texts to translate (tools/i18n/extract.py)
@@ -4447,3 +4447,4 @@ mod tests {
         ));
     }
 }
+

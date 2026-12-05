@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "自由高速下载器"
   },
   "description": {
-    "message": "ማውረዶችን ከብሮውዘር ወደ Mister Download Manager ያስተላልፋል።"
+    "message": "ማውረዶችን ከብሮውዘር ወደ 自由高速下载器 ያስተላልፋል።"
   },
   "menu": {
-    "message": "በMister Download Manager ያውርዱ"
+    "message": "በ自由高速下载器 ያውርዱ"
   },
   "video_download": {
     "message": "ቪዲዮ አውርድ"
@@ -30,19 +30,19 @@
     "message": "የአዝራር ቅንብሮች..."
   },
   "video_sent": {
-    "message": "ወደ Mister Download Manager ተልኳል"
+    "message": "ወደ 自由高速下载器 ተልኳል"
   },
   "menu_selected": {
-    "message": "የተመረጡ አገናኞችን በMister Download Manager ያውርዱ"
+    "message": "የተመረጡ አገናኞችን በ自由高速下载器 ያውርዱ"
   },
   "menu_all": {
-    "message": "ሁሉንም አገናኞች በMister Download Manager ያውርዱ"
+    "message": "ሁሉንም አገናኞች በ自由高速下载器 ያውርዱ"
   },
   "status_connected": {
-    "message": "ከMister Download Manager ጋር ተገናኝቷል"
+    "message": "ከ自由高速下载器 ጋር ተገናኝቷል"
   },
   "status_connected_version": {
-    "message": "ከMister Download Manager $version$ ጋር ተገናኝቷል",
+    "message": "ከ自由高速下载器 $version$ ጋር ተገናኝቷል",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -54,22 +54,22 @@
     "message": "ባለበት ቆሟል፦ ውርዶች በአሳሹ ይቀራሉ"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager አልተጫነም፣ ወይም የአሳሽ ውህደቱ አልተዘጋጀም"
+    "message": "自由高速下载器 አልተጫነም፣ ወይም የአሳሽ ውህደቱ አልተዘጋጀም"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager የዚህን ቅጥያ ቅጂ አይቀበልም"
+    "message": "自由高速下载器 የዚህን ቅጥያ ቅጂ አይቀበልም"
   },
   "status_not_running": {
-    "message": "Mister Download Manager በጊዜ አልጀመረም"
+    "message": "自由高速下载器 በጊዜ አልጀመረም"
   },
   "status_host_failed": {
-    "message": "ከMister Download Manager ጋር ያለው ግንኙነት አልተሳካም"
+    "message": "ከ自由高速下载器 ጋር ያለው ግንኙነት አልተሳካም"
   },
   "status_too_large": {
     "message": "የዚህ ውርድ ዝርዝሮች ለማስተላለፍ በጣም ትልቅ ነበሩ"
   },
   "status_update_app": {
-    "message": "ይህ ቅጥያ የሚያቀርበውን ሁሉ ለመጠቀም Mister Download Managerን ያዘምኑ"
+    "message": "ይህ ቅጥያ የሚያቀርበውን ሁሉ ለመጠቀም 自由高速下载器ን ያዘምኑ"
   },
   "popup_take": {
     "message": "ውርዶችን ከዚህ አሳሽ ይውሰዱ"
@@ -78,10 +78,10 @@
     "message": "ውርዶችን በዚህ አሳሽ ፕሮክሲ ወይም ቪፒኤን ቅጥያ በኩል ይላኩ"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager ከዚያ በዚህ አሳሽ ከሚጠቀምበት ፕሮክሲ በኩል ያወርዳል። አሳሹ አንድ ጊዜ እንዲፈቅዱ ይጠይቅዎታል፤ ይህን ማጥፋት ፈቃዱን ይሽራል።"
+    "message": "自由高速下载器 ከዚያ በዚህ አሳሽ ከሚጠቀምበት ፕሮክሲ በኩል ያወርዳል። አሳሹ አንድ ጊዜ እንዲፈቅዱ ይጠይቅዎታል፤ ይህን ማጥፋት ፈቃዱን ይሽራል።"
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager ከዚያም በዚህ አሳሽ በኩል በተመሳሳይ ፕሮክሲ ያወርዳል። ይህ ሲጠፋ፣ ቅጥያው የአሳሹን ፕሮክሲ አያነብም።"
+    "message": "自由高速下载器 ከዚያም በዚህ አሳሽ በኩል በተመሳሳይ ፕሮክሲ ያወርዳል። ይህ ሲጠፋ፣ ቅጥያው የአሳሹን ፕሮክሲ አያነብም።"
   },
   "popup_exclude_site": {
     "message": "ከ$site$ የሚመጡ ውርዶችን ዳግም አትውሰዱ",
@@ -102,7 +102,7 @@
     }
   },
   "popup_open": {
-    "message": "Mister Download Managerን ይክፈቱ"
+    "message": "自由高速下载器ን ይክፈቱ"
   },
   "popup_options": {
     "message": "አማራጮች..."
@@ -111,7 +111,7 @@
     "message": "እርዳታ"
   },
   "popup_support": {
-    "message": "MDMን ይደግፉ"
+    "message": "LDMን ይደግፉ"
   },
   "popup_fix": {
     "message": "እንዴት ማስተካከል ይቻላል"
@@ -159,7 +159,7 @@
     "message": "የላቀ የአሳሽ ውህደትን ተጠቀም በአማራጮች → አጠቃላይ ውስጥ ጠፍቷል።"
   },
   "declined_torrents": {
-    "message": "ቶረንት ነው፣ እና በቶረንት ቅንብሮች ውስጥ Open magnet links and .torrent files with Mister Download Manager ተሰናክሏል።"
+    "message": "ቶረንት ነው፣ እና በቶረንት ቅንብሮች ውስጥ Open magnet links and .torrent files with 自由高速下载器 ተሰናክሏል።"
   },
   "declined_site_access": {
     "message": "ቅጥያው ይህንን ጣቢያ ለማንበብ አልተፈቀደለትም (የአሳሹ የጣቢያ መዳረሻ)።"
@@ -204,16 +204,16 @@
     "message": "እዚህ የሚወርድ ቪዲዮ የለም"
   },
   "video_playlist": {
-    "message": "የቪዲዮዎች ዝርዝር፦ በMister Download Manager ውስጥ ይምረጧቸው"
+    "message": "የቪዲዮዎች ዝርዝር፦ በ自由高速下载器 ውስጥ ይምረጧቸው"
   },
   "video_no_ytdlp": {
-    "message": "Mister Download Manager ለዚህ ቪዲዮ yt-dlp ይፈልጋል"
+    "message": "自由高速下载器 ለዚህ ቪዲዮ yt-dlp ይፈልጋል"
   },
   "video_too_long": {
     "message": "መፈለጉ በጣም ረጅም ጊዜ ወሰደ"
   },
   "video_busy": {
-    "message": "Mister Download Manager በሌሎች ቪዲዮዎች ተጠምዷል"
+    "message": "自由高速下载器 በሌሎች ቪዲዮዎች ተጠምዷል"
   },
   "video_queued": {
     "message": "ወደ ወረፋው ታክሏል"
@@ -237,7 +237,7 @@
     "message": "ይህ ኮምፒውተር"
   },
   "popup_send_remote": {
-    "message": "ሌላ Mister Download Manager (አገልጋይ)"
+    "message": "ሌላ 自由高速下载器 (አገልጋይ)"
   },
   "popup_remote_code": {
     "message": "የማጣመሪያ ኮድ"
@@ -249,7 +249,7 @@
     "message": "ያጣምሩ"
   },
   "popup_remote_help": {
-    "message": "አድራሻውን አንድ ጊዜ ይክፈቱ እና የምስክር ወረቀቱን ይቀበሉ፣ ከዚያ ከ Options, Remote, Pair a device (ወይም misterdownloadmanager-cli pair) ኮድ ያስገቡ።"
+    "message": "አድራሻውን አንድ ጊዜ ይክፈቱ እና የምስክር ወረቀቱን ይቀበሉ፣ ከዚያ ከ Options, Remote, Pair a device (ወይም libredownloadmanager-cli pair) ኮድ ያስገቡ።"
   },
   "status_remote": {
     "message": "ውርዶች ወደ $address$ ይሄዳሉ",
@@ -364,19 +364,19 @@
     "message": "ምርጡን ጥራት ያውርዱ"
   },
   "video_sending": {
-    "message": "ወደ MDM በመላክ ላይ..."
+    "message": "ወደ LDM በመላክ ላይ..."
   },
   "video_added": {
-    "message": "ወደ MDM ታክሏል"
+    "message": "ወደ LDM ታክሏል"
   },
   "video_show": {
     "message": "አሳይ"
   },
   "video_no_answer": {
-    "message": "MDM ምላሽ አልሰጠም"
+    "message": "LDM ምላሽ አልሰጠም"
   },
-  "video_get_mdm": {
-    "message": "MDM ያግኙ"
+  "video_get_LDM": {
+    "message": "LDM ያግኙ"
   },
   "video_retry": {
     "message": "እንደገና ይሞክሩ"
@@ -394,7 +394,7 @@
     "message": "ከዚህ ከፊሉን ያውርዱ..."
   },
   "video_failed": {
-    "message": "Mister Download Manager አልተጫነም ወይም አልጀመረም"
+    "message": "自由高速下载器 አልተጫነም ወይም አልጀመረም"
   },
   "video_download_best": {
     "message": "ምርጡን አውርድ"
@@ -418,7 +418,7 @@
     "message": "እርሳ"
   },
   "popup_gear": {
-    "message": "በMister Download Manager ውስጥ ያሉ አማራጮች"
+    "message": "በ自由高速下载器 ውስጥ ያሉ አማራጮች"
   },
   "popup_tabs": {
     "message": "ብቅ-ባይ ክፍሎች"
@@ -451,7 +451,7 @@
     "message": "ለአፍታ ቆሟል"
   },
   "popup_conn_update": {
-    "message": "Mister Download Manager ያዘምኑ"
+    "message": "自由高速下载器 ያዘምኑ"
   },
   "popup_conn_remote": {
     "message": "ወደ $server$ በመላክ ላይ",
@@ -502,7 +502,7 @@
     }
   },
   "popup_dl_remote": {
-    "message": "እነዚህ በ$server$ ላይ ያሉት የMister Download Manager ውርዶች ናቸው። ፋይሎቻቸውን እዚያ ይክፈቱ።",
+    "message": "እነዚህ በ$server$ ላይ ያሉት የ自由高速下载器 ውርዶች ናቸው። ፋይሎቻቸውን እዚያ ይክፈቱ።",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -511,7 +511,7 @@
     }
   },
   "popup_dl_more": {
-    "message": "ከ$total$ ውስጥ $shown$ አዳዲሶቹ። Mister Download Manager ሁሉንም ይዘረዝራል።",
+    "message": "ከ$total$ ውስጥ $shown$ አዳዲሶቹ። 自由高速下载器 ሁሉንም ይዘረዝራል።",
     "placeholders": {
       "shown": {
         "content": "$1",
@@ -582,7 +582,7 @@
     "message": "እስካሁን ምንም ማውረዶች የሉም"
   },
   "popup_dl_none_text": {
-    "message": "በMister Download Manager የሚያወርዱት እዚህ ይታያል።"
+    "message": "በ自由高速下载器 የሚያወርዱት እዚህ ይታያል።"
   },
   "popup_dl_no_match": {
     "message": "ምንም አይዛመድም"
@@ -600,28 +600,28 @@
     "message": "ሁሉንም ውርዶች አሳይ"
   },
   "popup_list_off": {
-    "message": "Mister Download Manager እየሰራ አይደለም"
+    "message": "自由高速下载器 እየሰራ አይደለም"
   },
   "popup_list_off_text": {
     "message": "ውርዶችዎን እዚህ ለማየት ያስጀምሩት።"
   },
   "popup_list_start": {
-    "message": "Mister Download Manager ያስጀምሩ"
+    "message": "自由高速下载器 ያስጀምሩ"
   },
   "popup_list_old": {
-    "message": "Mister Download Manager ያዘምኑ"
+    "message": "自由高速下载器 ያዘምኑ"
   },
   "popup_list_old_text": {
     "message": "ይህ ስሪት ውርዶቹን እዚህ መዘርዘር አይችልም።"
   },
   "popup_list_busy": {
-    "message": "Mister Download Manager ስራ በዝቶበታል። እንደገና በመሞከር ላይ..."
+    "message": "自由高速下载器 ስራ በዝቶበታል። እንደገና በመሞከር ላይ..."
   },
   "popup_list_unreached": {
-    "message": "Mister Download Managerን ማግኘት አልተቻለም"
+    "message": "自由高速下载器ን ማግኘት አልተቻለም"
   },
   "popup_list_remote_unreachable": {
-    "message": "Mister Download Managerን ከ$server$ ማግኘት አልተቻለም",
+    "message": "自由高速下载器ን ከ$server$ ማግኘት አልተቻለም",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -804,10 +804,10 @@
     "message": "ይህ ስርዓት ያንን ማድረግ አይችልም።"
   },
   "popup_act_off": {
-    "message": "Mister Download Manager እየሰራ አይደለም።"
+    "message": "自由高速下载器 እየሰራ አይደለም።"
   },
   "popup_act_busy": {
-    "message": "Mister Download Manager በጊዜው ምላሽ አልሰጠም። እንደገና ይሞክሩ።"
+    "message": "自由高速下载器 በጊዜው ምላሽ አልሰጠም። እንደገና ይሞክሩ።"
   },
   "popup_act_failed": {
     "message": "ይህ አልሰራም። እንደገና ይሞክሩ።"
@@ -934,3 +934,4 @@
     "message": "ምንም"
   }
 }
+

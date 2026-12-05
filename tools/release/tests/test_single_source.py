@@ -1,5 +1,5 @@
 """One version source: Cargo.toml's `[workspace.package] version`, read through
-tools/release/version.py (scripts) or env!("CARGO_PKG_VERSION") / mdm-version (Rust).
+tools/release/version.py (scripts) or env!("CARGO_PKG_VERSION") / LDM-version (Rust).
 
 Fails when a script reads Cargo.toml's version with its own pattern, a file writes the running
 version down by hand (an installer default, a manifest, the website's "upcoming"), or Rust code
@@ -68,8 +68,8 @@ class OneSource(unittest.TestCase):
 
     def test_no_file_writes_it_down(self):
         cur = version.current()
-        iss = text("tools/installer/mdm.iss")
-        self.assertNotRegex(iss, r'#define\s+AppVersion\s+"', "mdm.iss: build.ps1 passes it")
+        iss = text("tools/installer/LDM.iss")
+        self.assertNotRegex(iss, r'#define\s+AppVersion\s+"', "LDM.iss: build.ps1 passes it")
         self.assertIn("VersionInfoVersion={#FileVersion}", iss)
         for m in ("manifest.json", "manifest.firefox.json", "manifest.safari.json"):
             manifest = json.loads(text(f"extension/{m}"))
@@ -80,7 +80,7 @@ class OneSource(unittest.TestCase):
         self.assertIn("Version: $version_deb\n", linux)
         self.assertIn("Version: $version_rpm\n", linux)
         self.assertIn("/DFileVersion=$($forms.win4)", text("tools/installer/build.ps1"))
-        # Rust: the running version only through env!("CARGO_PKG_VERSION") or mdm-version.
+        # Rust: the running version only through env!("CARGO_PKG_VERSION") or LDM-version.
         spelled = []
         for path in tracked():
             if not re.match(r"crates/[^/]+/(src|build\.rs)", path) or not path.endswith(".rs"):
@@ -89,7 +89,7 @@ class OneSource(unittest.TestCase):
             for v in {cur.display, cur.base}:
                 if f'"{v}"' in code or f'"v{v}"' in code:
                     spelled.append(f"{path}: {v}")
-        self.assertEqual(spelled, [], "use mdm_version::VERSION (or env!(\"CARGO_PKG_VERSION\"))")
+        self.assertEqual(spelled, [], "use LDM_version::VERSION (or env!(\"CARGO_PKG_VERSION\"))")
 
     def test_the_other_readers_agree(self):
         display = version.current().display
@@ -108,3 +108,4 @@ class OneSource(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

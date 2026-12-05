@@ -7,9 +7,9 @@ the languages that use them (sitei18n.localize puts the language's stylesheet in
     python tools/website/fonts.py sizes     # what a page in each language may download
 
 All of them are under the SIL Open Font License 1.1; each family's OFL.txt (from google/fonts)
-sits beside its files. Each script's faces share one family name, "MDM Script", told apart by
+sits beside its files. Each script's faces share one family name, "LDM Script", told apart by
 weight: a reading weight (up to 749: text, bold in text, buttons) and a title weight (750 and up:
-headings, field names, the big figures). styles.css puts "MDM Script" right after Archivo, so
+headings, field names, the big figures). styles.css puts "LDM Script" right after Archivo, so
 Latin letters and digits stay Archivo's in every language and only the script's own letters come
 from here. Each file is Google's own slice of the font (`unicode-range`): a browser downloads a
 file only when the page has a character in it, so a Chinese, Japanese or Korean page loads only
@@ -163,7 +163,7 @@ def css() -> None:
         for family, axes, _keep, weights, _title, adjust in s["faces"]:
             for file, rng in manifest[f"{family}:{axes}"]:
                 rules.append(
-                    '@font-face { font-family: "MDM Script"; '
+                    '@font-face { font-family: "LDM Script"; '
                     f'src: url("/vendor/fonts/{slug(family)}/{file}") format("woff2"); '
                     f"font-weight: {weights}; font-style: normal; font-display: swap; "
                     + (f"size-adjust: {adjust}; " if adjust != "100%" else "")
@@ -213,3 +213,4 @@ if __name__ == "__main__":
         sizes()
     else:
         sys.exit(__doc__)
+

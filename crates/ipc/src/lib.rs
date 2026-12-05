@@ -1,6 +1,6 @@
-//! Mister Download Manager's command channel (shared by the app, its command line and the browser host).
+//! 自由高速下载器's command channel (shared by the app, its command line and the browser host).
 //! Single-instance command channel. The running app listens on a localhost port and writes
-//! `{port, token}` to `%APPDATA%\misterdownloadmanager\ipc.json`; a second launch (IDM-style command line)
+//! `{port, token}` to `%APPDATA%\libredownloadmanager\ipc.json`; a second launch (IDM-style command line)
 //! or the browser's native messaging host sends one JSON line per command, carrying the token.
 //! Only connections from 127.0.0.1 with the right token are accepted.
 
@@ -29,7 +29,7 @@ pub struct Command {
     pub dir: Option<String>,
     pub name: Option<String>,
     /// The checksum the finished file must have, as the command line takes it (`sha256:…`, a
-    /// bare hex value, …): `mdm_engine::verify::Hash` reads it.
+    /// bare hex value, …): `LDM_engine::verify::Hash` reads it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub checksum: Option<String>,
     /// `/a`: add to the main queue, don't start.
@@ -117,7 +117,7 @@ pub struct Command {
     /// The remote control: an uploaded .torrent file's bytes (never read from a request line).
     #[serde(skip)]
     pub torrent_file: Option<Vec<u8>>,
-    /// The remote control (#2141): a file a paired MDM hands over (never read from a request
+    /// The remote control (#2141): a file a paired LDM hands over (never read from a request
     /// line): where it goes, then the file placed there, for the list.
     #[serde(skip)]
     #[schemars(skip)]
@@ -127,19 +127,19 @@ pub struct Command {
     #[serde(skip)]
     #[schemars(skip)]
     pub aria2: Option<aria2::Ask>,
-    /// Send to device (#2141, `misterdownloadmanager-cli devices`, `pair-with`, `send`,
-    /// `unpair`; automation API): the MDMs this one sends to, pairing with one, sending
+    /// Send to device (#2141, `libredownloadmanager-cli devices`, `pair-with`, `send`,
+    /// `unpair`; automation API): the LDMs this one sends to, pairing with one, sending
     /// downloads to one, unpairing ([`api::DevicesAnswer`]).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub send_to: Option<SendTo>,
-    /// The remote control (#157, `misterdownloadmanager-cli pair`): show a new pairing code;
+    /// The remote control (#157, `libredownloadmanager-cli pair`): show a new pairing code;
     /// answered with it, the page's addresses and a QR code to scan ([`api::PairAnswer`]).
     pub pair: bool,
     /// `/exit` (beyond IDM): the running app saves and quits (the installer, before an upgrade
     /// or an uninstall). Starts nothing when no app runs.
     pub exit: bool,
     /// `/startup` (beyond IDM): started with the session (Options → General → Launch on
-    /// startup, or the installer's "Start when Windows starts", #226): MDM starts in the
+    /// startup, or the installer's "Start when Windows starts", #226): LDM starts in the
     /// notification area, its window hidden. Changes nothing in a running app.
     pub startup: bool,
     /// `/fromhost` (beyond IDM, #1333): started by the browser native messaging host:
@@ -423,12 +423,12 @@ impl Command {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(tag = "do", rename_all = "snake_case")]
 pub enum SendTo {
-    /// The paired MDMs, those found on the network, and the last pairing's outcome.
+    /// The paired LDMs, those found on the network, and the last pairing's outcome.
     Devices,
-    /// Pair with the MDM at `address` (`192.168.1.20`, `https://…:8463/`) with the code it
+    /// Pair with the LDM at `address` (`192.168.1.20`, `https://…:8463/`) with the code it
     /// shows; done in the background: `Devices` says how it went.
     Pair { address: String, code: String },
-    /// Send the downloads `ids`, or the address `url`, to the paired MDM `device` (its id or
+    /// Send the downloads `ids`, or the address `url`, to the paired LDM `device` (its id or
     /// name): in the background, as the list's Send to does.
     Send {
         device: String,
@@ -441,7 +441,7 @@ pub enum SendTo {
     Forget { device: String },
 }
 
-/// A file a paired MDM hands over (#2141, crates/remote's files.rs), as the app is asked about it.
+/// A file a paired LDM hands over (#2141, crates/remote's files.rs), as the app is asked about it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Received {
     /// Which folder a file of this name goes in (its category's): answered `{"dir": …}`.
@@ -572,21 +572,21 @@ impl Handover {
 /// The data folder a headless run was given (`--data`, #157), before anything reads it.
 static DATA_DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
-/// Use `dir` as the data folder from now on (over `MDM_DATA_DIR`): `--headless --data <dir>`.
+/// Use `dir` as the data folder from now on (over `LDM_DATA_DIR`): `--headless --data <dir>`.
 pub fn set_data_dir(dir: PathBuf) {
     let _ = DATA_DIR.set(full(dir));
 }
 
 /// `dir` as a full path (#834): the helpers run in a folder of their own, and are given paths in
-/// the data folder (their programs, ffmpeg's place, the files MDM writes for them).
+/// the data folder (their programs, ffmpeg's place, the files LDM writes for them).
 fn full(dir: PathBuf) -> PathBuf {
     std::path::absolute(&dir).unwrap_or(dir)
 }
 
-/// The app's data folder, `%APPDATA%\misterdownloadmanager` (list, settings, channel, crash
+/// The app's data folder, `%APPDATA%\libredownloadmanager` (list, settings, channel, crash
 /// log). The folder of the app's former codename, `idmnext`, is moved here once.
 ///
-/// `MDM_DATA_DIR` overrides it (a separate instance with its own list and channel: tests,
+/// `LDM_DATA_DIR` overrides it (a separate instance with its own list and channel: tests,
 /// screenshots). Portable mode: a writable `data` folder next to the program holds it all.
 ///
 /// Worked out once per run and kept (#565): the window asks for it on every tick (torrents'
@@ -598,14 +598,14 @@ pub fn data_dir() -> Option<PathBuf> {
     }
     static RESOLVED: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
     once(&RESOLVED, || {
-        if let Some(dir) = std::env::var_os("MDM_DATA_DIR") {
+        if let Some(dir) = std::env::var_os("LDM_DATA_DIR") {
             return Some(full(PathBuf::from(dir)));
         }
         if let Some(dir) = portable_dir() {
             return Some(dir);
         }
         let base = dirs::data_dir()?;
-        let dir = base.join("misterdownloadmanager");
+        let dir = base.join("libredownloadmanager");
         let legacy = base.join("idmnext");
         if !dir.exists() && legacy.is_dir() {
             let _ = std::fs::rename(&legacy, &dir);
@@ -718,7 +718,7 @@ impl std::fmt::Display for SendError {
     }
 }
 
-/// Send `cmd` to a running Mister Download Manager, once (its own id: a [`Handover`] sent once).
+/// Send `cmd` to a running 自由高速下载器, once (its own id: a [`Handover`] sent once).
 pub fn send(cmd: &Command) -> Result<(), SendError> {
     Handover::new(cmd.clone()).send()
 }
@@ -793,7 +793,7 @@ pub fn serve(tx: Sender<Incoming>, wake: impl Fn() + Send + Sync + 'static) -> s
         private_write(&path, &json)?;
     }
     std::thread::Builder::new()
-        .name("mdm-ipc".into())
+        .name("LDM-ipc".into())
         .spawn(move || accept_loop(listener, token, tx, wake))?;
     Ok(())
 }
@@ -863,7 +863,7 @@ fn accept_loop(
         let (token, wake, tx, slot) = (token.clone(), wake.clone(), tx.clone(), in_flight.clone());
         let delivered = delivered.clone();
         let spawned = std::thread::Builder::new()
-            .name("mdm-ipc-conn".into())
+            .name("LDM-ipc-conn".into())
             .spawn(move || {
                 handle(&conn, &token, &tx, &delivered, &*wake);
                 slot.fetch_sub(1, Ordering::SeqCst);
@@ -1085,10 +1085,10 @@ pub fn random_token() -> String {
 }
 
 /// The argument every startup entry passes (the Run key, the XDG autostart entry, the
-/// LaunchAgent, the installer's): MDM starts in the notification area ([`Command::startup`]).
+/// LaunchAgent, the installer's): LDM starts in the notification area ([`Command::startup`]).
 pub const STARTUP: &str = "/startup";
 
-/// The argument passed when the browser native messaging host starts MDM (#1333): MDM starts
+/// The argument passed when the browser native messaging host starts LDM (#1333): LDM starts
 /// in the notification area with its main window hidden, without marking an OS session login.
 pub const FROM_HOST: &str = "/fromhost";
 
@@ -1727,3 +1727,4 @@ mod handoff_tests {
         assert!(back.browser_handoff);
     }
 }
+

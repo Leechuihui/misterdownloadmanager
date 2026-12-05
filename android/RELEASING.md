@@ -1,17 +1,17 @@
 # Releasing the Android app
 
-How the maintainer builds, signs and checks a release of Mister Download Manager for Android.
+How the maintainer builds, signs and checks a release of 自由高速下载器 for Android.
 Building from source for yourself needs none of this: see [README.md](README.md).
 
 ## What a release is
 
 | File | Edition | For |
 |---|---|---|
-| `MisterDownloadManager-<version>-android-play.aab` | `play` | Google Play (an app bundle: Play makes each phone's APK from it) |
-| `MisterDownloadManager-<version>-android-arm64-v8a.apk` | `full` | most phones (64-bit ARM) |
-| `MisterDownloadManager-<version>-android-armeabi-v7a.apk` | `full` | older 32-bit ARM phones |
-| `MisterDownloadManager-<version>-android-x86_64.apk` | `full` | the emulator, x86 Chromebooks and tablets |
-| `MisterDownloadManager-<version>-android-universal.apk` | `full` | any of them (all three, the largest) |
+| `libredownloadmanager-<version>-android-play.aab` | `play` | Google Play (an app bundle: Play makes each phone's APK from it) |
+| `libredownloadmanager-<version>-android-arm64-v8a.apk` | `full` | most phones (64-bit ARM) |
+| `libredownloadmanager-<version>-android-armeabi-v7a.apk` | `full` | older 32-bit ARM phones |
+| `libredownloadmanager-<version>-android-x86_64.apk` | `full` | the emulator, x86 Chromebooks and tablets |
+| `libredownloadmanager-<version>-android-universal.apk` | `full` | any of them (all three, the largest) |
 | `release-name.txt`, `release-notes.txt` | | the Play Console's release name and notes |
 | `SHA256SUMS.txt` | | every file's SHA-256 |
 
@@ -27,7 +27,7 @@ All in `tools/android/`, plain Node (20.12 or later) with no packages to install
   `app/build.gradle.kts` names, Gradle 8.14.3, Rust's Android targets and cargo-ndk 4, and on
   Windows the SDK's CMake with Ninja (BoringSSL) and Git's `sh` (7-Zip's makefile).
   `--release` checks the signing key too; `--fix` downloads Gradle (checked against its
-  published SHA-256) into `~/.gradle/mdm` and, on Linux and macOS, installs the NDK with
+  published SHA-256) into `~/.gradle/LDM` and, on Linux and macOS, installs the NDK with
   `sdkmanager` (on Windows it says the command to type).
 - **`build-android.mjs`**: runs Gradle in `android/` with that JDK and SDK, the same way on
   Windows, macOS, Linux and CI. `node tools/android/build-android.mjs assembleFullDebug` runs
@@ -51,13 +51,13 @@ All in `tools/android/`, plain Node (20.12 or later) with no packages to install
   its commits and its squash merge on `main` only one, so a build from a branch could
   outnumber `main`'s next builds, and Google Play refuses a code lower than one it already
   has. Build releases from `main` (or its tag). A release build without git history refuses
-  to guess (`-Pmdm.versionCode=<n>` overrides).
+  to guess (`-PLDM.versionCode=<n>` overrides).
 
 ## The signing key
 
 One key signs every release: the full edition's APKs, and the Play edition's app bundle as
 Google Play's **upload key** (Play App Signing keeps the key that signs what phones install).
-It is an RSA 4096 key, alias `mdm-release`, valid 30 years, in a PKCS12 keystore.
+It is an RSA 4096 key, alias `LDM-release`, valid 30 years, in a PKCS12 keystore.
 
 - It lives on the maintainer's computer only, in the keys folder git ignores (`k/` at the
   repository's root), beside a properties file:
@@ -65,11 +65,11 @@ It is an RSA 4096 key, alias `mdm-release`, valid 30 years, in a PKCS12 keystore
   ```properties
   storeFile=<the keystore, absolute or relative to this file>
   storePassword=...
-  keyAlias=mdm-release
+  keyAlias=LDM-release
   keyPassword=...
   ```
 
-- The build reads that file only through the `MDM_ANDROID_KEYSTORE_PROPS` environment variable,
+- The build reads that file only through the `LDM_ANDROID_KEYSTORE_PROPS` environment variable,
   never from the repository. `preflight.mjs --release` refuses a properties file or keystore
   inside the repository that git doesn't ignore.
 - It never goes to CI: no secret holds it or its password. CI builds unsigned releases, to
@@ -86,7 +86,7 @@ must print this certificate SHA-256 digest.
 ```
 SHA-256: C6:E3:0C:28:EF:5A:F7:5F:9B:DE:5B:73:43:76:93:7C:69:65:15:5E:EC:E7:B5:AD:0F:49:C6:3B:6E:91:C3:62
 SHA-1:   D8:FD:CF:B5:19:25:80:D2:52:E1:88:E0:59:D5:9B:1D:46:CF:2F:3D
-Owner:   CN=Ahmed Nefzaoui, O=Mister Download Manager, C=AE
+Owner:   CN=Ahmed Nefzaoui, O=自由高速下载器, C=AE
 ```
 
 ```
@@ -128,7 +128,7 @@ instead (shown in the Play Console under **Test and release → App integrity**)
 ## A test build for a phone
 
 To try a change on a phone, build only what it needs: the Play edition, for arm64-v8a (most
-phones), with `libmdm.so` in the `android-dev` profile (the CI build's optimisation without the
+phones), with `libLDM.so` in the `android-dev` profile (the CI build's optimisation without the
 release's whole-program pass, built incrementally), the debug build type, signed with the
 computer's own debug key:
 
@@ -136,7 +136,7 @@ computer's own debug key:
 node tools/android/build-android.mjs dev --install
 ```
 
-It writes `target/android-dev/MisterDownloadManager-<version>-android-play-arm64-v8a-dev.apk`
+It writes `target/android-dev/libredownloadmanager-<version>-android-play-arm64-v8a-dev.apk`
 and, with `--install`, puts it on the phone `adb` sees (USB debugging on; `--device <serial>`
 picks one of several). Its app id ends in `.debug`, so it installs beside a release, never over
 it. `--edition full`, `--abi x86_64` (the emulator) and `--cargo-profile` change what it builds;
@@ -152,13 +152,13 @@ There are two ways, with the same result: GitHub's runners build it and the main
 ### Built by GitHub, signed here
 
 1. Start **Actions → Android release → Run workflow** on `main` (a `v*` tag starts it too):
-   `.github/workflows/android-release.yml` builds `libmdm.so` with the release profile for each
+   `.github/workflows/android-release.yml` builds `libLDM.so` with the release profile for each
    edition and ABI in six parallel jobs, then the AAB and the APKs from them with
    `build-android.mjs release --unsigned --native` (the same Gradle runs, versionCode and file
    names as a release built here), checks them with `verify-release.mjs --unsigned`, and records
    each file's build provenance. Its artifact `android-release-unsigned` holds the unsigned
    release and `build-info.json` (the commit, version and profile). With no cache, a run took
-   23 minutes: the six `libmdm.so` jobs 13 to 17 minutes side by side, then 5 minutes for the
+   23 minutes: the six `libLDM.so` jobs 13 to 17 minutes side by side, then 5 minutes for the
    AAB and APKs (the maintainer's computer takes hours for the same at two build jobs). Runs on
    `main` keep the dependencies' build in a cache per ABI, which a tag's run reads.
 
@@ -171,12 +171,12 @@ There are two ways, with the same result: GitHub's runners build it and the main
    published, signed in that job with a throwaway key it makes (a phone installs only a signed
    APK; the release key never comes there). Its screenshots and logs are the artifact
    `android-release-smoke`. It adds about 3 minutes to the run (2 min 47 s in its first run,
-   after the AAB and APKs; the lab server it downloads from is built beside `libmdm.so`). A run
+   after the AAB and APKs; the lab server it downloads from is built beside `libLDM.so`). A run
    whose smoke test failed can't be signed: `sign-release.mjs` takes only a successful run.
 2. On the maintainer's computer, with the same commit checked out:
 
    ```sh
-   MDM_ANDROID_KEYSTORE_PROPS=<the properties file> node tools/android/sign-release.mjs --run latest
+   LDM_ANDROID_KEYSTORE_PROPS=<the properties file> node tools/android/sign-release.mjs --run latest
    ```
 
    (`--run <id>` for another run of this commit; `--out <dir>`, `target/android-release` by
@@ -199,10 +199,10 @@ signs such a run (to test, never to publish).
 
 ### Why the release keeps fat LTO
 
-`libmdm.so` for arm64-v8a (the Play edition), each built once from nothing on a GitHub runner
+`libLDM.so` for arm64-v8a (the Play edition), each built once from nothing on a GitHub runner
 (4 processors), with the release profile's `lto` and `codegen-units` changed:
 
-| lto, codegen-units | build | libmdm.so | stripped (as packed) | stripped, compressed |
+| lto, codegen-units | build | libLDM.so | stripped (as packed) | stripped, compressed |
 |---|---|---|---|---|
 | fat, 1 (the release) | 11 min | 177 MiB | **36.6 MiB** | **19.1 MiB** |
 | thin, 1 | 8 min | 193 MiB | 40.2 MiB | 19.2 MiB |
@@ -221,21 +221,21 @@ From a clean checkout of the commit to release:
 
 ```sh
 node tools/android/preflight.mjs --release --fix
-MDM_ANDROID_KEYSTORE_PROPS=<the properties file> \
+LDM_ANDROID_KEYSTORE_PROPS=<the properties file> \
   node tools/android/build-android.mjs release --out <folder> --version-name 0.6.0
 node tools/android/verify-release.mjs <folder> --expect-cert c6e30c28ef5af75f9bde5b734376937c6965155eece7b5ad0f49c63b6e91c362
 ```
 
-PowerShell: `$env:MDM_ANDROID_KEYSTORE_PROPS = "<the properties file>"` first. `release` takes
+PowerShell: `$env:LDM_ANDROID_KEYSTORE_PROPS = "<the properties file>"` first. `release` takes
 `--abis` (all three by default), `--cargo-profile` (`release`: fat LTO, the smallest and
-fastest `libmdm.so`), `--unsigned` (no key: CI's; it adds `build-info.json`), `--native <dir>`
-(each edition's `libmdm.so` already built, as `<dir>/<edition>/<abi>/`: CI's) and, after `--`,
+fastest `libLDM.so`), `--unsigned` (no key: CI's; it adds `build-info.json`), `--native <dir>`
+(each edition's `libLDM.so` already built, as `<dir>/<edition>/<abi>/`: CI's) and, after `--`,
 more Gradle options
 (`-- --max-workers=2`). It runs Gradle twice with the same version, `bundlePlayRelease` then
 `assembleFullRelease` (AGP builds no app bundle while the APKs are split per ABI, so a run
 that builds a bundle splits nothing); each edition's Rust is built into its own folder
 under `CARGO_TARGET_DIR` (else the repository's `target/`). A release build of all three ABIs
-takes a few hours with two build jobs, as `libmdm.so` is optimised as one unit for each ABI
+takes a few hours with two build jobs, as `libLDM.so` is optimised as one unit for each ABI
 and edition. When it is done, it checks every file's signature (`apksigner`, `jarsigner`) and
 that all carry one certificate, and writes the release's name, notes and `SHA256SUMS.txt`.
 
@@ -243,7 +243,7 @@ that all carry one certificate, and writes the release's name, notes and `SHA256
 
 - the AAB: `bundletool validate`; its manifest (as bundletool reads it) targets API 36, asks
   for no `REQUEST_INSTALL_PACKAGES` or `INSTALL_PACKAGES`, locks no orientation and refuses no
-  resizing; its code has no package installer (no updater); every ABI has `libmdm.so` and the
+  resizing; its code has no package installer (no updater); every ABI has `libLDM.so` and the
   frozen yt-dlp;
 - the APKs: each ABI's has its own libraries, the universal one all three, none a frozen
   yt-dlp; API 36 and the AAB's version;
@@ -279,3 +279,4 @@ Each release then: upload the `-play.aab`, paste `release-name.txt` as the relea
 The full edition's APKs go to the GitHub release with `SHA256SUMS.txt`; their signing
 certificate is the one above, not Play's, so an APK from GitHub and the app from Play can't
 update each other (Android asks to uninstall one first).
+

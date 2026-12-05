@@ -1,17 +1,17 @@
-//! ffmpeg for merging video and audio (D-011, user 2026-10-30), on Windows: MDM's own build
-//! (#2316), ffmpeg made from its source with only what MDM uses (tools/ffmpeg/build.sh, about a
+//! ffmpeg for merging video and audio (D-011, user 2026-10-30), on Windows: LDM's own build
+//! (#2316), ffmpeg made from its source with only what LDM uses (tools/ffmpeg/build.sh, about a
 //! tenth of a general-purpose build) for x64, ARM64 and 32-bit Windows
-//! (`mdm-ffmpeg-<ffmpeg version>-<MDM build>-<win64|winarm64|win32>.zip`, published with each
-//! release of MDM); where the list names none, BtbN's LGPL "shared" build of a stable line
-//! (`…-win64-lgpl-shared-X.Y.zip`, `…-winarm64-…`; none for 32-bit Windows), which MDMs from before
+//! (`LDM-ffmpeg-<ffmpeg version>-<LDM build>-<win64|winarm64|win32>.zip`, published with each
+//! release of LDM); where the list names none, BtbN's LGPL "shared" build of a stable line
+//! (`…-win64-lgpl-shared-X.Y.zip`, `…-winarm64-…`; none for 32-bit Windows), which LDMs from before
 //! #2316 keep taking. Downloaded on first need, its `bin/` unpacked into `tools/ffmpeg/<version>/`,
 //! switched to atomically, the previous version kept.
 //!
-//! Which build, and the SHA-256 it must have, come from MDM's own list of the builds its
+//! Which build, and the SHA-256 it must have, come from LDM's own list of the builds its
 //! maintainers checked (`ffmpeg-builds.txt`, made by `tools/release/ffmpeg_list.py`), signed with
-//! MDM's release key ([`crate::signed_by_mdm`]) and published with each release of MDM
+//! LDM's release key ([`crate::signed_by_LDM`]) and published with each release of LDM
 //! (release.yml), as its `SHA256SUMS.txt` is. The list must carry that signature, must be no older
-//! than the newest one this copy of MDM has seen (its sequence number, kept in
+//! than the newest one this copy of LDM has seen (its sequence number, kept in
 //! `tools/ffmpeg/builds-list.json`), and the zip is installed only when its SHA-256 is the one the
 //! list gives. Nothing a release says is trusted on its own (BtbN's checksum file, GitHub's
 //! digest): a list that can't be fetched or checked means no ffmpeg is installed.
@@ -23,28 +23,28 @@ use serde::{Deserialize, Serialize};
 use crate::autoupdate::Got;
 use crate::{Error, Installed, mark_downloaded, newer};
 
-/// MDM's signed list of the ffmpeg builds it installs, a file of its latest release; its
+/// LDM's signed list of the ffmpeg builds it installs, a file of its latest release; its
 /// signature is the same address with `.sig`.
 const LIST: &str =
-    "https://github.com/anefzaoui/misterdownloadmanager/releases/latest/download/ffmpeg-builds.txt";
+    "https://github.com/anefzaoui/libredownloadmanager/releases/latest/download/ffmpeg-builds.txt";
 /// The list's first line: what it is, and its format.
-const FORMAT: &str = "mdm-ffmpeg-builds 1";
-/// The newest list's sequence number this copy of MDM has seen, in `tools/ffmpeg/`.
+const FORMAT: &str = "LDM-ffmpeg-builds 1";
+/// The newest list's sequence number this copy of LDM has seen, in `tools/ffmpeg/`.
 const SEEN: &str = "builds-list.json";
 
-/// Why MDM's signed list of ffmpeg builds let no build in.
+/// Why LDM's signed list of ffmpeg builds let no build in.
 #[derive(Debug, thiserror::Error)]
 pub enum ListError {
     /// It couldn't be fetched (why).
     #[error("it couldn't be downloaded ({0})")]
     Unavailable(Box<Error>),
-    /// Its signature isn't by MDM's release key, or it has none.
-    #[error("it isn't signed by MDM's release key")]
+    /// Its signature isn't by LDM's release key, or it has none.
+    #[error("it isn't signed by LDM's release key")]
     Unsigned,
     /// An older list than one already seen: never gone back to.
     #[error("it is older than one already seen (number {got}, {seen} before)")]
     Older { got: u64, seen: u64 },
-    /// Not a list this MDM can read (what is wrong).
+    /// Not a list this LDM can read (what is wrong).
     #[error("it can't be read: {0}")]
     Unreadable(String),
     /// It names no build for this system and processor.
@@ -55,13 +55,13 @@ pub enum ListError {
     NotListed,
 }
 
-/// The name of MDM's own Windows build for this processor (`win64`, `winarm64`, `win32`; BtbN's
+/// The name of LDM's own Windows build for this processor (`win64`, `winarm64`, `win32`; BtbN's
 /// names for the first two); None off Windows, where the system's ffmpeg is used.
 pub fn build() -> Option<&'static str> {
     build_for(std::env::consts::OS, std::env::consts::ARCH)
 }
 
-/// Whether MDM downloads an ffmpeg of its own on this system ([`build`]). Where it doesn't, the
+/// Whether LDM downloads an ffmpeg of its own on this system ([`build`]). Where it doesn't, the
 /// person's own (chosen in Helpers) or the system's is used.
 pub fn available() -> bool {
     build().is_some()
@@ -77,13 +77,13 @@ fn build_for(os: &str, arch: &str) -> Option<&'static str> {
     }
 }
 
-/// The version MDM gives its own build named `name` for `build` (`win64`):
-/// `mdm-ffmpeg-9.1-20261203-win64.zip` → `9.1.20261203`, ffmpeg's stable line then the build's
-/// date (tools/ffmpeg/build.sh's `MDM_BUILD`), as BtbN's are numbered. None for another name or
+/// The version LDM gives its own build named `name` for `build` (`win64`):
+/// `LDM-ffmpeg-9.1-20261203-win64.zip` → `9.1.20261203`, ffmpeg's stable line then the build's
+/// date (tools/ffmpeg/build.sh's `LDM_BUILD`), as BtbN's are numbered. None for another name or
 /// another processor's.
 fn own_version(name: &str, build: &str) -> Option<String> {
     let rest = name
-        .strip_prefix("mdm-ffmpeg-")?
+        .strip_prefix("LDM-ffmpeg-")?
         .strip_suffix(&format!("-{build}.zip"))?;
     let (version, date) = rest.rsplit_once('-')?;
     let parts: Vec<&str> = version.split('.').collect();
@@ -118,7 +118,7 @@ struct Build {
     /// The system and the processor, as Rust names them (`windows`, `x86_64`).
     os: String,
     arch: String,
-    /// MDM's version for it: its stable line, then its build's date (`9.0.20261031`).
+    /// LDM's version for it: its stable line, then its build's date (`9.0.20261031`).
     version: String,
     sha256: [u8; 32],
     /// Where it is downloaded from, and its file name (the address's last part).
@@ -126,26 +126,26 @@ struct Build {
     name: String,
 }
 
-/// MDM's list of the ffmpeg builds it installs, and of Mesa's software renderer (`mesa` lines,
+/// LDM's list of the ffmpeg builds it installs, and of Mesa's software renderer (`mesa` lines,
 /// [`crate::mesa`], #476): one list, signed once.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct List {
     /// Each new list's is higher than the one before.
     pub(crate) sequence: u64,
-    /// BtbN's builds (`build` lines): what MDMs from before #2316 install.
+    /// BtbN's builds (`build` lines): what LDMs from before #2316 install.
     builds: Vec<Build>,
-    /// MDM's own builds (`own` lines, #2316), taken first.
+    /// LDM's own builds (`own` lines, #2316), taken first.
     own: Vec<Build>,
     pub(crate) mesa: Vec<crate::mesa::Build>,
 }
 
 /// The list in `text`: [`FORMAT`] first, then `sequence <number>` and a line
 /// `build <os> <arch> <version> <sha256> <address>` for each system BtbN builds for, a line
-/// `own <os> <arch> <version> <sha256> <address>` for each of MDM's own builds (an MDM from
+/// `own <os> <arch> <version> <sha256> <address>` for each of LDM's own builds (an LDM from
 /// before them passes over these lines and keeps taking BtbN's), and a line
 /// `mesa <os> <arch> <version> <sha256> <size> <address> <file>=<sha256>…` for each system Mesa's
 /// software renderer is offered on ([`crate::mesa::Build`]). Blank lines and `#` comments are
-/// skipped, and lines of another kind left for a later MDM (an MDM from before the `mesa` lines
+/// skipped, and lines of another kind left for a later LDM (an LDM from before the `mesa` lines
 /// passes over them); a line of these kinds that isn't as it should be makes the whole list
 /// unreadable.
 pub(crate) fn parse(text: &str) -> Result<List, ListError> {
@@ -156,7 +156,7 @@ pub(crate) fn parse(text: &str) -> Result<List, ListError> {
         .filter(|l| !l.is_empty() && !l.starts_with('#'));
     let head = lines.next().unwrap_or_default();
     if head.split_whitespace().ne(FORMAT.split_whitespace()) {
-        return Err(bad("not a list of ffmpeg builds this MDM reads".into()));
+        return Err(bad("not a list of ffmpeg builds this LDM reads".into()));
     }
     let mut sequence = None;
     let mut builds: Vec<Build> = Vec::new();
@@ -232,15 +232,15 @@ pub(crate) fn parse(text: &str) -> Result<List, ListError> {
 }
 
 impl List {
-    /// Its build for `os` and `arch` (as Rust names them): MDM's own when it names one, which
-    /// must be named as MDM's build for that processor and carry that name's version; else
+    /// Its build for `os` and `arch` (as Rust names them): LDM's own when it names one, which
+    /// must be named as LDM's build for that processor and carry that name's version; else
     /// BtbN's LGPL shared build for that processor, its version of that build's stable line.
     fn build_for(&self, os: &str, arch: &str) -> Result<&Build, ListError> {
         let none = || ListError::NoBuild(format!("{os} {arch}"));
         let btbn = build_for(os, arch).ok_or_else(none)?;
         if let Some(own) = self.own.iter().find(|b| b.os == os && b.arch == arch) {
             let version = own_version(&own.name, btbn).ok_or_else(|| {
-                ListError::Unreadable(format!("{} isn't MDM's build for {btbn}", own.name))
+                ListError::Unreadable(format!("{} isn't LDM's build for {btbn}", own.name))
             })?;
             if own.version != version {
                 return Err(ListError::Unreadable(format!(
@@ -295,7 +295,7 @@ fn seen(root: &Path) -> u64 {
 /// Mesa's lines: each keeps its own).
 pub(crate) async fn checked_list(
     root: &Path,
-    net: &mdm_engine::Options,
+    net: &LDM_engine::Options,
     source: &Source<'_>,
 ) -> Result<List, ListError> {
     let fetched = async {
@@ -333,18 +333,18 @@ pub(crate) async fn checked_list(
     Ok(list)
 }
 
-/// The list's address: MDM's latest release's.
+/// The list's address: LDM's latest release's.
 pub(crate) fn list_url() -> String {
     // The real app's tests only (feature `test-update`, never in a release): a list on a lab
-    // server, signed with the test key MDM_TEST_UPDATE_KEY names (`signed_by_mdm`).
+    // server, signed with the test key LDM_TEST_UPDATE_KEY names (`signed_by_LDM`).
     #[cfg(feature = "test-update")]
-    if let Ok(url) = std::env::var("MDM_TEST_FFMPEG_LIST") {
+    if let Ok(url) = std::env::var("LDM_TEST_FFMPEG_LIST") {
         return url;
     }
     LIST.to_owned()
 }
 
-/// The ffmpeg to use: the person's own (`chosen`, #51), else MDM's install in `dir`
+/// The ffmpeg to use: the person's own (`chosen`, #51), else LDM's install in `dir`
 /// (`dir/ffmpeg/current.json`), if any and still there; else the system's own. Its `exe` is
 /// `ffmpeg(.exe)`; yt-dlp is given its folder.
 pub fn installed(dir: &Path) -> Option<Installed> {
@@ -356,7 +356,7 @@ pub fn installed(dir: &Path) -> Option<Installed> {
     own.or_else(|| crate::system::installed("ffmpeg"))
 }
 
-/// MDM's own install in `dir`.
+/// LDM's own install in `dir`.
 fn own(dir: &Path) -> Option<Installed> {
     std::fs::read(dir.join("ffmpeg").join("current.json"))
         .ok()
@@ -364,11 +364,11 @@ fn own(dir: &Path) -> Option<Installed> {
         .filter(|i| i.exe.is_file())
 }
 
-/// Install the build MDM's signed list names into `dir` unless the installed one is as new, the
-/// zip downloaded with MDM's engine (`net`), counted into `progress`.
+/// Install the build LDM's signed list names into `dir` unless the installed one is as new, the
+/// zip downloaded with LDM's engine (`net`), counted into `progress`.
 pub async fn install_latest(
     dir: &Path,
-    net: &mdm_engine::Options,
+    net: &LDM_engine::Options,
     progress: Option<&crate::update::Progress>,
 ) -> Result<Installed, Error> {
     // The person's own copy: theirs to update (#51).
@@ -384,14 +384,14 @@ pub async fn install_latest(
 /// once the runs using ffmpeg end.
 pub(crate) async fn install_with(
     dir: &Path,
-    net: &mdm_engine::Options,
+    net: &LDM_engine::Options,
     progress: Option<&crate::update::Progress>,
     floor: Option<&str>,
 ) -> Result<Got, Error> {
     let list = list_url();
     let source = Source {
         list: &list,
-        signed: &crate::signed_by_mdm,
+        signed: &crate::signed_by_LDM,
     };
     let system = (std::env::consts::OS, std::env::consts::ARCH);
     install_from(dir, net, progress, floor, &source, system).await
@@ -401,7 +401,7 @@ pub(crate) async fn install_with(
 /// them).
 async fn install_from(
     dir: &Path,
-    net: &mdm_engine::Options,
+    net: &LDM_engine::Options,
     progress: Option<&crate::update::Progress>,
     floor: Option<&str>,
     source: &Source<'_>,
@@ -438,7 +438,7 @@ async fn install_from(
             settled,
         });
     }
-    // Download to a file beside the install (MDM's own build: about 7 MB; BtbN's: 80), checked
+    // Download to a file beside the install (LDM's own build: about 7 MB; BtbN's: 80), checked
     // against the list's SHA-256.
     std::fs::create_dir_all(&root)?;
     // Named by its checksum: one build's cut-off download resumes, never another's.
@@ -450,7 +450,7 @@ async fn install_from(
     let res = unpack(&zip_path, &root, &version, &build.url);
     let _ = std::fs::remove_file(&zip_path);
     let exe = res?;
-    tracing::info!("ffmpeg {version} verified against MDM's signed list and installed");
+    tracing::info!("ffmpeg {version} verified against LDM's signed list and installed");
     let settled = Some(crate::autoupdate::settle(
         &root,
         Installed {
@@ -574,7 +574,7 @@ mod tests {
     }
 
     /// Each processor takes BtbN's build for it, never another's: x64's on x64, ARM64's on
-    /// Windows on ARM; 32-bit Windows (BtbN builds none for it) only MDM's own, other systems
+    /// Windows on ARM; 32-bit Windows (BtbN builds none for it) only LDM's own, other systems
     /// none.
     #[test]
     fn each_processor_takes_its_own_build() {
@@ -620,30 +620,30 @@ mod tests {
         ));
     }
 
-    /// MDM's own build (#2316) is taken before BtbN's for its processor, named as that
+    /// LDM's own build (#2316) is taken before BtbN's for its processor, named as that
     /// processor's and versioned as its name says; a processor it names none for keeps BtbN's,
-    /// and 32-bit Windows, which BtbN builds none for, has MDM's. A line of it that isn't as it
-    /// should be makes the list unreadable (an MDM from before #2316 passes over these lines).
+    /// and 32-bit Windows, which BtbN builds none for, has LDM's. A line of it that isn't as it
+    /// should be makes the list unreadable (an LDM from before #2316 passes over these lines).
     #[test]
-    fn takes_mdms_own_build_first() {
+    fn takes_LDMs_own_build_first() {
         let v = |name: &str, build: &str| own_version(name, build);
         assert_eq!(
-            v("mdm-ffmpeg-9.1-20261203-win64.zip", "win64").as_deref(),
+            v("LDM-ffmpeg-9.1-20261203-win64.zip", "win64").as_deref(),
             Some("9.1.20261203")
         );
         assert_eq!(
-            v("mdm-ffmpeg-9.0.3-20261203-win32.zip", "win32").as_deref(),
+            v("LDM-ffmpeg-9.0.3-20261203-win32.zip", "win32").as_deref(),
             Some("9.0.20261203")
         );
         for other in [
-            "mdm-ffmpeg-9.1-20261203-win32.zip",
-            "mdm-ffmpeg-9.1-20261203-winarm64.zip",
-            "mdm-ffmpeg-9.1-2026120-win64.zip",
-            "mdm-ffmpeg-9-20261203-win64.zip",
-            "mdm-ffmpeg-9.x-20261203-win64.zip",
-            "mdm-ffmpeg-9.1.2.3-20261203-win64.zip",
+            "LDM-ffmpeg-9.1-20261203-win32.zip",
+            "LDM-ffmpeg-9.1-20261203-winarm64.zip",
+            "LDM-ffmpeg-9.1-2026120-win64.zip",
+            "LDM-ffmpeg-9-20261203-win64.zip",
+            "LDM-ffmpeg-9.x-20261203-win64.zip",
+            "LDM-ffmpeg-9.1.2.3-20261203-win64.zip",
             "ffmpeg-9.1-20261203-win64.zip",
-            "mdm-ffmpeg-9.1-20261203-win64.7z",
+            "LDM-ffmpeg-9.1-20261203-win64.7z",
         ] {
             assert_eq!(v(other, "win64"), None, "{other}");
         }
@@ -671,15 +671,15 @@ mod tests {
             own(
                 "x86_64",
                 "9.1.20261203",
-                "mdm-ffmpeg-9.1-20261203-win64.zip"
+                "LDM-ffmpeg-9.1-20261203-win64.zip"
             ),
-            own("x86", "9.1.20261203", "mdm-ffmpeg-9.1-20261203-win32.zip")
+            own("x86", "9.1.20261203", "LDM-ffmpeg-9.1-20261203-win32.zip")
         ))
         .unwrap();
         let x64 = list.build_for("windows", "x86_64").unwrap();
         assert_eq!(
             (x64.name.as_str(), x64.sha256),
-            ("mdm-ffmpeg-9.1-20261203-win64.zip", [3; 32])
+            ("LDM-ffmpeg-9.1-20261203-win64.zip", [3; 32])
         );
         assert_eq!(
             list.build_for("windows", "x86").unwrap().version,
@@ -696,12 +696,12 @@ mod tests {
             own(
                 "x86_64",
                 "9.1.20261203",
-                "mdm-ffmpeg-9.1-20261203-winarm64.zip",
+                "LDM-ffmpeg-9.1-20261203-winarm64.zip",
             ),
             own(
                 "x86_64",
                 "9.1.20261204",
-                "mdm-ffmpeg-9.1-20261203-win64.zip",
+                "LDM-ffmpeg-9.1-20261203-win64.zip",
             ),
             own(
                 "x86_64",
@@ -722,7 +722,7 @@ mod tests {
             format!("{btbn}own windows x86_64 9.1.20261203 {sum}\n"),
             format!(
                 "{btbn}{}",
-                own("x86_64", "9.x.1", "mdm-ffmpeg-9.1-20261203-win64.zip")
+                own("x86_64", "9.x.1", "LDM-ffmpeg-9.1-20261203-win64.zip")
             ),
             format!(
                 "{btbn}{}{}",
@@ -751,7 +751,7 @@ mod tests {
     }
 
     /// The list release.yml signs and publishes with each release reads, and names an LGPL
-    /// shared build for each processor MDM installs ffmpeg on, from a dated release of BtbN's
+    /// shared build for each processor LDM installs ffmpeg on, from a dated release of BtbN's
     /// (whose files stay; its `latest` release's change each day), at an address of GitHub's.
     #[test]
     fn the_list_a_release_publishes_reads() {
@@ -771,7 +771,7 @@ mod tests {
     }
 
     /// What isn't a list of this format, or a line of it that isn't as it should be, is
-    /// refused whole; comments, blank lines and lines of a kind a later MDM adds are passed over.
+    /// refused whole; comments, blank lines and lines of a kind a later LDM adds are passed over.
     #[test]
     fn lists_that_cant_be_read() {
         let good = list_text(7, &[("x86_64", &[1; 32], "https://x/a.zip")]);
@@ -781,7 +781,7 @@ mod tests {
         let sum = hex::encode([1; 32]);
         for bad in [
             String::new(),
-            "mdm-ffmpeg-builds 2\nsequence 1\n".into(),
+            "LDM-ffmpeg-builds 2\nsequence 1\n".into(),
             format!("sequence 1\n{FORMAT}\n"),
             format!("{FORMAT}\n"),
             format!("{FORMAT}\nsequence x\n"),
@@ -823,15 +823,15 @@ mod tests {
         w.finish().unwrap();
     }
 
-    /// MDM's own build end to end (#2316): the list's `own` line for 32-bit Windows, which BtbN
+    /// LDM's own build end to end (#2316): the list's `own` line for 32-bit Windows, which BtbN
     /// builds none for, is installed under the version its name gives.
     #[tokio::test]
-    async fn installs_mdms_own_build() {
+    async fn installs_LDMs_own_build() {
         let files = tempfile::tempdir().unwrap();
         let f = files.path();
-        let name = "mdm-ffmpeg-9.1-20261203-win32.zip";
-        zip_of(&f.join(name), "MDM's own build");
-        let lab = mdm_labserver::LabServer::start(mdm_labserver::Config {
+        let name = "LDM-ffmpeg-9.1-20261203-win32.zip";
+        zip_of(&f.join(name), "LDM's own build");
+        let lab = LDM_labserver::LabServer::start(LDM_labserver::Config {
             files: Some(f.to_owned()),
             ..Default::default()
         })
@@ -859,7 +859,7 @@ mod tests {
         assert_eq!(now.version, "9.1.20261203");
         assert_eq!(
             std::fs::read_to_string(&now.exe).unwrap(),
-            "MDM's own build"
+            "LDM's own build"
         );
     }
 
@@ -870,12 +870,12 @@ mod tests {
         arch: &str,
         signed: &(dyn Fn(&[u8], &[u8]) -> bool + Sync),
     ) -> Result<Got, Error> {
-        let net = crate::net(mdm_engine::Proxy::None);
+        let net = crate::net(LDM_engine::Proxy::None);
         let source = Source { list, signed };
         install_from(dir, &net, None, None, &source, ("windows", arch)).await
     }
 
-    /// End to end against a lab server: a list signed by a key made here (as MDM's release key
+    /// End to end against a lab server: a list signed by a key made here (as LDM's release key
     /// signs the real one) and a zip it names are installed; a zip that isn't the one the list
     /// names, a list signed by another key, an older list than one already seen and no list at
     /// all are refused, and nothing of them is installed.
@@ -888,7 +888,7 @@ mod tests {
         let arm = "ffmpeg-n9.0.2-39-g7adfbe40dc-winarm64-lgpl-shared-9.0.zip";
         zip_of(&f.join(x64), "the checked build");
         zip_of(&f.join(arm), "a build nobody checked");
-        let lab = mdm_labserver::LabServer::start(mdm_labserver::Config {
+        let lab = LDM_labserver::LabServer::start(LDM_labserver::Config {
             files: Some(f.to_owned()),
             ..Default::default()
         })
@@ -1002,3 +1002,4 @@ mod tests {
         assert!(own(fresh.path()).is_none());
     }
 }
+

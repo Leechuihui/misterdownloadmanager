@@ -6,7 +6,7 @@
 //! plugin, which either calls a local HTTP server on `127.0.0.1:4416` or a standalone CLI binary
 //! (`bgutil-pot` or `bgutil`).
 //!
-//! MDM only reports what is already here — a running provider server, a `bgutil-pot` binary on
+//! LDM only reports what is already here — a running provider server, a `bgutil-pot` binary on
 //! the system, or an installed yt-dlp plugin. It never downloads or starts one itself: unlike
 //! yt-dlp (verified against its developers' signing key) and ffmpeg (against its published
 //! checksums), a third-party provider has nothing to verify it against.
@@ -117,3 +117,4 @@ mod tests {
         assert_eq!(check_dir_for_bgutil(temp.path()), None);
     }
 }
+

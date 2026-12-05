@@ -166,9 +166,9 @@ def tree(root: Path, cargo: str, locked: str) -> None:
         f'version = "{cargo}"\nedition = "2024"\n\n[workspace.dependencies]\n'
         'x = { version = "1.0.0" }\n', "utf-8", newline="\n")
     (root / "crates" / "a" / "Cargo.toml").write_text(
-        '[package]\nname = "mdm-a"\nversion.workspace = true\n', "utf-8", newline="\n")
+        '[package]\nname = "LDM-a"\nversion.workspace = true\n', "utf-8", newline="\n")
     (root / "Cargo.lock").write_text(
-        f'[[package]]\nname = "mdm-a"\nversion = "{locked}"\n\n'
+        f'[[package]]\nname = "LDM-a"\nversion = "{locked}"\n\n'
         '[[package]]\nname = "x"\nversion = "1.0.0"\n', "utf-8", newline="\n")
 
 
@@ -212,8 +212,9 @@ class SetAndCheck(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             tree(root, "0.6.0-rc.1", "0.6.0-rc.1")
-            self.assertIn("Cargo.toml", " ".join(version.check(root, None)), "a format MDM doesn't use")
+            self.assertIn("Cargo.toml", " ".join(version.check(root, None)), "a format LDM doesn't use")
 
 
 if __name__ == "__main__":
     unittest.main()
+

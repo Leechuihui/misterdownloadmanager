@@ -1,4 +1,4 @@
-<!-- How German writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How German writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Formulieren Sie Befehle und Menüeinträge als kurze Aktionsbezeichnungen im Infinitiv. Verwenden Sie keine englischen Imperativformen. (Download starten; Herunterladen)
 - Beschriften Sie Schaltflächen ebenfalls knapp mit der Aktion. Behalten Sie etablierte Schaltflächen wie „OK“ und „Abbrechen“ bei. (Fortsetzen; Abbrechen)
 - Formulieren Sie Kontrollkästchen als kurze Optionen oder Bedingungen, ohne Punkt am Ende. (Beim Start ausführen; Dateien nach dem Download überprüfen)
@@ -17,3 +17,4 @@
 - Achten Sie auf die deutsche Satzstellung: Im Hauptsatz steht das finite Verb gewöhnlich an zweiter Stelle; im Nebensatz steht es am Ende. (Der Download wird fortgesetzt.; Wenn die Verbindung getrennt wird, pausiert der Download.)
 - Stimmen Sie das Verb mit dem ausdrücklich genannten oder eindeutig mitgedachten Subjekt ab. Wenn das Subjekt nicht eindeutig ist, formulieren Sie die Meldung um. (Dateien werden heruntergeladen.; Überprüfung läuft)
 - Verwenden Sie etablierte deutsche Begriffe statt unnötiger englischer Ausdrücke. Gebräuchliche Lehnwörter wie „Download“ und „Link“ sind zulässig; Verben werden vorzugsweise eingedeutscht. (Download starten; Datei herunterladen)
+

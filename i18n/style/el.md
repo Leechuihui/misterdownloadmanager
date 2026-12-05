@@ -1,4 +1,4 @@
-<!-- How Greek writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Greek writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Use concise action nouns for standalone commands and button labels, as in Windows UI; use the polite plural imperative when instructing the user in text. (Κουμπί: «Έναρξη λήψης»; Οδηγία: «Επιλέξτε έναν φάκελο.»)
 - Phrase menu items as concise action nouns or established command names; do not add a full stop. («Αρχείο» > «Προσθήκη συνδέσμου»)
 - Write check box labels as short noun phrases or clear, concise statements. Do not end them with a full stop. (☐ Αυτόματη εκκίνηση λήψεων)
@@ -18,3 +18,4 @@
 - Use an ellipsis only to indicate that an operation is in progress or that more input is expected; do not use it as a substitute for a full stop. (Γίνεται σύνδεση…)
 - Use numerals for counts and progress values in compact status text. Keep placeholders in their supplied position and handle plural forms naturally. (Λήψη: {percent}%)
 - Do not force English-style capitalization, articles, or sentence structure into Greek labels; favor clear, idiomatic Greek even when the English source is terse. («Ταχύτητα λήψης», όχι «Η Ταχύτητα της Λήψης»)
+

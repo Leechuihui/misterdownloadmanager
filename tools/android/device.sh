@@ -1,11 +1,11 @@
 # What the emulator's scripts share (tools/android/smoke.sh, tools/shots/android.sh), sourced by
-# them: every adb call bounded, waits that say what they waited for, and MDM's transfer job.
+# them: every adb call bounded, waits that say what they waited for, and LDM's transfer job.
 #
 # Every adb call has its own bound (#2547): an emulator whose system stops answering once made a
 # step wait until its 40 minutes ran out, with nothing said of where. A call that runs past its
 # bound now fails the run at once, naming the call, and keeps what the device was doing then in
 # $OUT/hung-*.txt: its processes with their state (`D`, waiting in the kernel), the activities,
-# MDM's jobs, and the end of its log.
+# LDM's jobs, and the end of its log.
 #
 # Needs $PKG (the app's package) and $OUT (the evidence folder) set by the script.
 
@@ -73,7 +73,7 @@ wait_for() { # seconds, then a command that must succeed
   done
 }
 
-# MDM's transfer job (a user-initiated data transfer job, TransferJob) runs while a download
+# LDM's transfer job (a user-initiated data transfer job, TransferJob) runs while a download
 # does and stays for a few seconds after the last one (IDLE_AFTER in
 # crates/app/src/android/notices.rs). Only a registered job's own line counts
 # (`JOB #u0a192/1: 3e8d627 <package>/<service>`): the same dump lists the job's history too, which
@@ -82,6 +82,7 @@ wait_for() { # seconds, then a command that must succeed
 transfer_job() {
   local jobs
   jobs=$(adb shell dumpsys jobscheduler "$PKG")
-  grep -qE "^ *JOB #[^ ]+: [0-9a-f]+ ${PKG//./\\.}/com\\.misterdownloadmanager\\.android\\.TransferJob" <<< "$jobs"
+  grep -qE "^ *JOB #[^ ]+: [0-9a-f]+ ${PKG//./\\.}/com\\.libredownloadmanager\\.android\\.TransferJob" <<< "$jobs"
 }
 no_transfer_job() { ! transfer_job; }
+

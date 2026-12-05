@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "自由高速下载器"
   },
   "description": {
-    "message": "Предаје преузимања из прегледача програму Mister Download Manager."
+    "message": "Предаје преузимања из прегледача програму 自由高速下载器."
   },
   "menu": {
-    "message": "Преузми помоћу Mister Download Manager"
+    "message": "Преузми помоћу 自由高速下载器"
   },
   "video_download": {
     "message": "Преузми видео"
@@ -30,19 +30,19 @@
     "message": "Подешавања дугмета..."
   },
   "video_sent": {
-    "message": "Послато апликацији Mister Download Manager"
+    "message": "Послато апликацији 自由高速下载器"
   },
   "menu_selected": {
-    "message": "Преузми изабране везе помоћу Mister Download Manager"
+    "message": "Преузми изабране везе помоћу 自由高速下载器"
   },
   "menu_all": {
-    "message": "Преузми све везе помоћу Mister Download Manager"
+    "message": "Преузми све везе помоћу 自由高速下载器"
   },
   "status_connected": {
-    "message": "Повезано са Mister Download Manager"
+    "message": "Повезано са 自由高速下载器"
   },
   "status_connected_version": {
-    "message": "Повезано са Mister Download Manager $version$",
+    "message": "Повезано са 自由高速下载器 $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -54,22 +54,22 @@
     "message": "Паузирано: преузимања остају у прегледачу"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager није инсталиран, или његова интеграција прегледача није подешена"
+    "message": "自由高速下载器 није инсталиран, или његова интеграција прегледача није подешена"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager не прихвата ову копију проширења"
+    "message": "自由高速下载器 не прихвата ову копију проширења"
   },
   "status_not_running": {
-    "message": "Mister Download Manager није покренут на време"
+    "message": "自由高速下载器 није покренут на време"
   },
   "status_host_failed": {
-    "message": "Веза са апликацијом Mister Download Manager није успела"
+    "message": "Веза са апликацијом 自由高速下载器 није успела"
   },
   "status_too_large": {
     "message": "Детаљи овог преузимања били су превелики за прослеђивање"
   },
   "status_update_app": {
-    "message": "Ажурирајте Mister Download Manager да бисте користили све што ова екстензија нуди"
+    "message": "Ажурирајте 自由高速下载器 да бисте користили све што ова екстензија нуди"
   },
   "popup_take": {
     "message": "Преузимајте помоћу ове апликације"
@@ -78,10 +78,10 @@
     "message": "Шаљите преузимања преко проксија или VPN проширења овог прегледача"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager затим преузима датотеке преко истог проксија као и овај прегледач. Прегледач ће вас једном питати да ли то дозвољавате; искључивањем ове опције повлачите дозволу."
+    "message": "自由高速下载器 затим преузима датотеке преко истог проксија као и овај прегледач. Прегледач ће вас једном питати да ли то дозвољавате; искључивањем ове опције повлачите дозволу."
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager тада преузима преко истог проксија као и овај прегледач. Док је ово искључено, проширење не чита прокси прегледача."
+    "message": "自由高速下载器 тада преузима преко истог проксија као и овај прегледач. Док је ово искључено, проширење не чита прокси прегледача."
   },
   "popup_exclude_site": {
     "message": "Никада не преузимај са $site$",
@@ -102,7 +102,7 @@
     }
   },
   "popup_open": {
-    "message": "Отвори Mister Download Manager"
+    "message": "Отвори 自由高速下载器"
   },
   "popup_options": {
     "message": "Опције..."
@@ -111,7 +111,7 @@
     "message": "Помоћ"
   },
   "popup_support": {
-    "message": "Подржите MDM"
+    "message": "Подржите LDM"
   },
   "popup_fix": {
     "message": "Како да решите проблем"
@@ -159,7 +159,7 @@
     "message": "Користи напредну интеграцију прегледача је искључено у Опцијама → Опште."
   },
   "declined_torrents": {
-    "message": "То је торент, а опција „Отвори магнетне везе и .torrent датотеке помоћу Mister Download Manager“ је искључена у подешавањима торената."
+    "message": "То је торент, а опција „Отвори магнетне везе и .torrent датотеке помоћу 自由高速下载器“ је искључена у подешавањима торената."
   },
   "declined_site_access": {
     "message": "Проширењу није дозвољено да чита овај сајт (приступ сајту прегледача)."
@@ -204,16 +204,16 @@
     "message": "Овде нема видео снимка за преузимање"
   },
   "video_playlist": {
-    "message": "Листа видео снимака: изаберите их у Mister Download Manager"
+    "message": "Листа видео снимака: изаберите их у 自由高速下载器"
   },
   "video_no_ytdlp": {
-    "message": "Mister Download Manager треба yt-dlp за овај видео снимак"
+    "message": "自由高速下载器 треба yt-dlp за овај видео снимак"
   },
   "video_too_long": {
     "message": "Тражење је трајало предуго"
   },
   "video_busy": {
-    "message": "Mister Download Manager је заузет другим видео снимцима"
+    "message": "自由高速下载器 је заузет другим видео снимцима"
   },
   "video_queued": {
     "message": "Додато у ред"
@@ -237,7 +237,7 @@
     "message": "Овај рачунар"
   },
   "popup_send_remote": {
-    "message": "Други Mister Download Manager (сервер)"
+    "message": "Други 自由高速下载器 (сервер)"
   },
   "popup_remote_code": {
     "message": "Кôд за упаривање"
@@ -249,7 +249,7 @@
     "message": "Упари"
   },
   "popup_remote_help": {
-    "message": "Отворите његову адресу једном и прихватите његов сертификат, па унесите кôд из његових Опција, Удаљено, Упари уређај (или misterdownloadmanager-cli pair)."
+    "message": "Отворите његову адресу једном и прихватите његов сертификат, па унесите кôд из његових Опција, Удаљено, Упари уређај (или libredownloadmanager-cli pair)."
   },
   "status_remote": {
     "message": "Преузимања иду на $address$",
@@ -364,19 +364,19 @@
     "message": "Преузми најбољи квалитет"
   },
   "video_sending": {
-    "message": "Шаље се у MDM..."
+    "message": "Шаље се у LDM..."
   },
   "video_added": {
-    "message": "Додато у MDM"
+    "message": "Додато у LDM"
   },
   "video_show": {
     "message": "Прикажи"
   },
   "video_no_answer": {
-    "message": "MDM није одговорио"
+    "message": "LDM није одговорио"
   },
-  "video_get_mdm": {
-    "message": "Преузми MDM"
+  "video_get_LDM": {
+    "message": "Преузми LDM"
   },
   "video_retry": {
     "message": "Покушај поново"
@@ -394,7 +394,7 @@
     "message": "Преузми део одавде..."
   },
   "video_failed": {
-    "message": "Mister Download Manager није инсталиран или није покренут"
+    "message": "自由高速下载器 није инсталиран или није покренут"
   },
   "video_download_best": {
     "message": "Преузми најбоље"
@@ -418,7 +418,7 @@
     "message": "Заборави"
   },
   "popup_gear": {
-    "message": "Опције у програму Mister Download Manager"
+    "message": "Опције у програму 自由高速下载器"
   },
   "popup_tabs": {
     "message": "Одељци искачућег прозора"
@@ -451,7 +451,7 @@
     "message": "Паузирано"
   },
   "popup_conn_update": {
-    "message": "Ажурирај Mister Download Manager"
+    "message": "Ажурирај 自由高速下载器"
   },
   "popup_conn_remote": {
     "message": "Шаље се на $server$",
@@ -502,7 +502,7 @@
     }
   },
   "popup_dl_remote": {
-    "message": "Ово су преузимања програма Mister Download Manager на $server$. Отворите њихове датотеке тамо.",
+    "message": "Ово су преузимања програма 自由高速下载器 на $server$. Отворите њихове датотеке тамо.",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -511,7 +511,7 @@
     }
   },
   "popup_dl_more": {
-    "message": "Најновијих $shown$ од $total$. Mister Download Manager их све наводи.",
+    "message": "Најновијих $shown$ од $total$. 自由高速下载器 их све наводи.",
     "placeholders": {
       "shown": {
         "content": "$1",
@@ -582,7 +582,7 @@
     "message": "Још нема преузимања"
   },
   "popup_dl_none_text": {
-    "message": "Овде се приказује оно што преузмете помоћу програма Mister Download Manager."
+    "message": "Овде се приказује оно што преузмете помоћу програма 自由高速下载器."
   },
   "popup_dl_no_match": {
     "message": "Ништа се не подудара"
@@ -600,28 +600,28 @@
     "message": "Прикажи сва преузимања"
   },
   "popup_list_off": {
-    "message": "Mister Download Manager није покренут"
+    "message": "自由高速下载器 није покренут"
   },
   "popup_list_off_text": {
     "message": "Покрените га да бисте овде видели своја преузимања."
   },
   "popup_list_start": {
-    "message": "Покрени Mister Download Manager"
+    "message": "Покрени 自由高速下载器"
   },
   "popup_list_old": {
-    "message": "Ажурирај Mister Download Manager"
+    "message": "Ажурирај 自由高速下载器"
   },
   "popup_list_old_text": {
     "message": "Ова верзија још не може да прикаже своја преузимања овде."
   },
   "popup_list_busy": {
-    "message": "Mister Download Manager је заузет. Покушавам поново..."
+    "message": "自由高速下载器 је заузет. Покушавам поново..."
   },
   "popup_list_unreached": {
-    "message": "Није могуће досегнути Mister Download Manager"
+    "message": "Није могуће досегнути 自由高速下载器"
   },
   "popup_list_remote_unreachable": {
-    "message": "Није могуће досегнути Mister Download Manager на $server$",
+    "message": "Није могуће досегнути 自由高速下载器 на $server$",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -804,10 +804,10 @@
     "message": "Овај систем то не може да уради."
   },
   "popup_act_off": {
-    "message": "Mister Download Manager није покренут."
+    "message": "自由高速下载器 није покренут."
   },
   "popup_act_busy": {
-    "message": "Mister Download Manager није одговорио на време. Покушајте поново."
+    "message": "自由高速下载器 није одговорио на време. Покушајте поново."
   },
   "popup_act_failed": {
     "message": "То није успело. Покушајте поново."
@@ -934,3 +934,4 @@
     "message": "Ниједан"
   }
 }
+

@@ -1,11 +1,11 @@
-//! Files handed over by a paired MDM (#2141): what it sends instead of an address this MDM's
+//! Files handed over by a paired LDM (#2141): what it sends instead of an address this LDM's
 //! edition doesn't download, or a download it finished. Started with the file's name, size and
 //! SHA-256 (`POST /api/file`); sent piece by piece, each at the length held so far (`PUT
 //! /api/file/<id>?at=`), so a handover cut off goes on from there, after a restart too; then
 //! checked (`POST /api/file/<id>/done`): the whole file's SHA-256 must be the one announced.
 //!
 //! The file is written next to where it ends up (the folder the app names for it: its
-//! category's), as `<name>.mdmpart`, and only renamed into place once checked, under a name of
+//! category's), as `<name>.LDMpart`, and only renamed into place once checked, under a name of
 //! its own: it never replaces a file. A handover's record (`remote/incoming/<id>.json`) says
 //! which file is its; a record left a week is removed with its file.
 
@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 use sha2::Digest;
 
 /// The suffix of a file being handed over.
-pub const PART: &str = ".mdmpart";
+pub const PART: &str = ".LDMpart";
 /// How long a handover left halfway is kept.
 const KEPT_DAYS: i64 = 7;
 
@@ -27,12 +27,12 @@ const KEPT_DAYS: i64 = 7;
 pub struct Record {
     /// The device sending it (only it may go on with it).
     pub device: String,
-    /// The file's name, made safe ([`mdm_engine::naming::sanitize`]).
+    /// The file's name, made safe ([`LDM_engine::naming::sanitize`]).
     pub name: String,
     pub size: u64,
     /// Lowercase hex.
     pub sha256: String,
-    /// The file being written (`<folder>/<name>.mdmpart`).
+    /// The file being written (`<folder>/<name>.LDMpart`).
     pub part: PathBuf,
     /// When it started, Unix seconds.
     pub started: i64,
@@ -138,9 +138,9 @@ impl Files {
             && let Ok(json) = serde_json::to_vec(rec)
         {
             if let Some(d) = path.parent() {
-                let _ = mdm_ipc::private_dir(d);
+                let _ = LDM_ipc::private_dir(d);
             }
-            let _ = mdm_ipc::private_write(&path, &json);
+            let _ = LDM_ipc::private_write(&path, &json);
         }
     }
 
@@ -212,7 +212,7 @@ impl Files {
         if !folder.is_absolute() {
             return Err(std::io::Error::other("no folder for it"));
         }
-        let name = mdm_engine::naming::sanitize(name);
+        let name = LDM_engine::naming::sanitize(name);
         std::fs::create_dir_all(folder)?;
         // A part file of its own: never one already there (another handover's, a user's).
         let mut n = 0;
@@ -333,7 +333,7 @@ pub fn finish(rec: &Record, mark: &dyn Fn(&Path)) -> std::io::Result<Checked> {
     // checked file.
     let mut tries = 0;
     let dest = loop {
-        let path = mdm_engine::naming::unique_path(folder, &rec.name);
+        let path = LDM_engine::naming::unique_path(folder, &rec.name);
         match std::fs::OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -417,3 +417,4 @@ mod tests {
         assert!(!r.part.exists());
     }
 }
+

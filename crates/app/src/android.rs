@@ -4,7 +4,7 @@
 //! its start ([`set_host`]).
 //!
 //! Built on this system too with the `android-core` feature, so its tests run here:
-//! `cargo test -p mdm-app --features android-core --lib android`.
+//! `cargo test -p LDM-app --features android-core --lib android`.
 //!
 //! [`run`] is the app on Android: the desktop's start-up (lib.rs `app`) without what a phone has
 //! no use for, and eframe's window on the Android app's activity.
@@ -98,7 +98,7 @@ mod background {
                     tracing::info!("nothing runs and the app has no screen: it ends");
                     app.end_within(Duration::from_millis(2500));
                     drop(app);
-                    mdm_crash::logs::flush(Duration::from_secs(2));
+                    LDM_crash::logs::flush(Duration::from_secs(2));
                     if let Some(h) = super::host() {
                         h.exit();
                     }
@@ -157,7 +157,7 @@ pub trait Host: Send + Sync + 'static {
         secret: Option<&str>,
     ) -> Result<Option<String>, String>;
     /// Start the app at `at` (seconds since 1970, UTC) for the Scheduler, or cancel (None):
-    /// an exact alarm, or an inexact one while Alarms & reminders doesn't allow MDM's
+    /// an exact alarm, or an inexact one while Alarms & reminders doesn't allow LDM's
     /// ([`exact_alarms`]).
     fn wake_at(&self, at: Option<i64>) -> Result<(), String>;
     /// Hold the CPU and Wi-Fi awake while downloads run (`Some(why)`), or let go (None).
@@ -177,8 +177,8 @@ pub trait Host: Send + Sync + 'static {
     /// new clip is copied, so the watch for copied links reads it only then).
     fn clipboard(&self, op: &str, text: Option<&str>) -> Result<Option<String>, String>;
     /// Android's picker, waiting for the person: `kind` is `folder` (its path on the shared
-    /// storage) or `file` (a copy in the app's cache MDM can read); `dir`, where to start. None:
-    /// cancelled, or a place MDM can't use.
+    /// storage) or `file` (a copy in the app's cache LDM can read); `dir`, where to start. None:
+    /// cancelled, or a place LDM can't use.
     fn pick(&self, kind: &str, dir: Option<&str>) -> Option<String>;
     /// The downloads' own notifications: `json` holds each running one (its name, how far, its
     /// figures) and those just completed, with the words their notifications need
@@ -264,7 +264,7 @@ pub fn ask_notifications() {
     }
 }
 
-/// Whether Settings → Alarms & reminders allows MDM's exact alarms (Android 12 and later ask the
+/// Whether Settings → Alarms & reminders allows LDM's exact alarms (Android 12 and later ask the
 /// person; Android 14 and later don't allow them by themselves): a queue's start time then
 /// opens the app on time; without them Android opens it within the 10 minutes before (#2476).
 /// True where Android doesn't ask, or can't tell. Read again at most every 2 s (the person may
@@ -284,7 +284,7 @@ pub fn exact_alarms() -> bool {
     v
 }
 
-/// Android's Settings → Alarms & reminders page for MDM, where the person allows its exact
+/// Android's Settings → Alarms & reminders page for LDM, where the person allows its exact
 /// alarms. False when the phone has no such page.
 pub fn ask_exact_alarms() -> bool {
     host().is_some_and(|h| h.query("exactAlarmsAsk", None).is_ok())
@@ -310,7 +310,7 @@ pub fn online() -> bool {
 /// How the phone's region writes dates and times (Settings → System → Languages & region), for
 /// Regional's "as the system's region writes them" (#2481): Android sets no locale variables
 /// for an app, so the language's convention read from them was always day first and 24-hour.
-/// Read again at most every 2 s (the person may change it while MDM runs). None without the
+/// Read again at most every 2 s (the person may change it while LDM runs). None without the
 /// activity's answer.
 pub fn region_formats() -> Option<crate::regional::Regional> {
     static LAST: Mutex<Option<(std::time::Instant, Option<crate::regional::Regional>)>> =
@@ -377,10 +377,10 @@ pub fn pick_time(h: u8, m: u8) -> Option<(u8, u8)> {
     Some((h.parse().ok()?, m.parse().ok()?))
 }
 
-/// The browser's bottom bar asked for another of MDM's pages, taken by the next frame.
+/// The browser's bottom bar asked for another of LDM's pages, taken by the next frame.
 static SHOW_TAB: Mutex<Option<String>> = Mutex::new(None);
 
-/// MDM's page `name` (`downloads`, `queues`, `settings`) shown when its screen comes to the front.
+/// LDM's page `name` (`downloads`, `queues`, `settings`) shown when its screen comes to the front.
 pub fn show_tab(name: &str) {
     *SHOW_TAB
         .lock()
@@ -543,7 +543,7 @@ fn host() -> Option<&'static Arc<dyn Host>> {
 }
 
 /// The app on Android, until its activity ends: `crates/android`'s `android_main` calls it once
-/// the data folder is set (`mdm_ipc::set_data_dir`) and the [`Host`] given. As the desktop's
+/// the data folder is set (`LDM_ipc::set_data_dir`) and the [`Host`] given. As the desktop's
 /// start-up (lib.rs `app`), without the crash monitor's process (Android starts no second copy of
 /// the app), the command line, the hand-over to a running copy (one process holds the activity)
 /// and the notification-area icon.
@@ -552,9 +552,9 @@ pub fn run(
     android_app: egui_winit::winit::platform::android::activity::AndroidApp,
 ) -> eframe::Result {
     let no_start = |why: &str| eframe::Error::AppCreation(why.to_owned().into());
-    let data = mdm_ipc::data_dir().ok_or_else(|| no_start("no data folder"))?;
+    let data = LDM_ipc::data_dir().ok_or_else(|| no_start("no data folder"))?;
     std::fs::create_dir_all(&data).map_err(|e| no_start(&e.to_string()))?;
-    let _ = mdm_ipc::private_dir(&data);
+    let _ = LDM_ipc::private_dir(&data);
     // Panics in crash.log, as on the desktop (and on to the default hook: logcat).
     let default_hook = std::panic::take_hook();
     let at = data.clone();
@@ -571,7 +571,7 @@ pub fn run(
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     ENDING.store(false, std::sync::atomic::Ordering::SeqCst);
-    let Some(_instance) = mdm_ipc::instance_lock() else {
+    let Some(_instance) = LDM_ipc::instance_lock() else {
         return Err(no_start("the data folder is in use"));
     };
     crate::clock::start();
@@ -584,7 +584,7 @@ pub fn run(
             ctx.request_repaint_of(egui::ViewportId::ROOT);
         }
     });
-    let sink = mdm_ipc::Sink::new(tx.clone(), wake.clone());
+    let sink = LDM_ipc::Sink::new(tx.clone(), wake.clone());
     // The file and folder pickers ("..." buttons): Android's, through the Host.
     let _ = rfd::set_picker(Box::new(|kind, dir| {
         let kind = match kind {
@@ -602,25 +602,25 @@ pub fn run(
     }));
     // Settings → Browser's rows read and change the browser's own settings.
     crate::app::phone::set_browser_settings(Box::new(crate::phonebrowser::SettingsRows));
-    // Links other apps hand over (Share, a link opened with MDM) reach the app from here on,
+    // Links other apps hand over (Share, a link opened with LDM) reach the app from here on,
     // those that came before it started first.
     links_channel(Some((tx.clone(), wake.clone())));
     // An edition that doesn't update its helpers from outside its store (edition.rs): the
     // helpers stay as the APK ships them.
     if !crate::edition::SELF_UPDATE {
-        mdm_tools::freeze_helpers();
+        LDM_tools::freeze_helpers();
     }
     // The notifications, told from a thread of their own: the window draws no frames while the
     // app is in the background (`notices`).
     notices::start(Arc::new(HostTeller));
-    let _ = mdm_ipc::serve(tx, move || wake());
+    let _ = LDM_ipc::serve(tx, move || wake());
     let rt = tokio::runtime::Runtime::new().map_err(|e| no_start(&e.to_string()))?;
     let handle = rt.handle().clone();
     // The downloads' resume states in the app's own storage, not beside the files in the
-    // phone's shared storage (`mdm_engine::state::keep_states_in` says why): set before the
+    // phone's shared storage (`LDM_engine::state::keep_states_in` says why): set before the
     // list is read and any download starts.
     let states = data.join("states");
-    let states_kept = mdm_engine::state::keep_states_in(states.clone());
+    let states_kept = LDM_engine::state::keep_states_in(states.clone());
     let mut loaded = crate::store::load();
     // An earlier build kept them beside the files: those of unfinished downloads move in once,
     // so the downloads go on from where they were.
@@ -629,7 +629,7 @@ pub fn run(
             .items
             .iter()
             .filter(|i| i.status != crate::model::Status::Complete)
-            .filter(|i| mdm_engine::state::adopt_beside(&i.dest))
+            .filter(|i| LDM_engine::state::adopt_beside(&i.dest))
             .count()
     } else {
         0
@@ -642,9 +642,9 @@ pub fn run(
         loaded.settings.show_complete = false;
     }
     let z = crate::scale::startup(loaded.settings.interface_size);
-    mdm_crash::logs::init(&data, mdm_crash::logs::APP);
+    LDM_crash::logs::init(&data, LDM_crash::logs::APP);
     tracing::info!(
-        "Mister Download Manager {} ({}) starting on Android",
+        "自由高速下载器 {} ({}) starting on Android",
         crate::help::VERSION,
         crate::help::COMMIT
     );
@@ -718,7 +718,7 @@ pub fn run(
     if !asked {
         tracing::warn!("the window's loop ended before the app was closed: starting again");
     }
-    mdm_crash::logs::flush(std::time::Duration::from_secs(2));
+    LDM_crash::logs::flush(std::time::Duration::from_secs(2));
     if !asked && let Some(h) = host() {
         h.restart();
     }
@@ -737,19 +737,19 @@ fn warm_video_tool() {
             // After the first frames: the start's own reads go first.
             std::thread::sleep(std::time::Duration::from_secs(3));
             let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
-            while mdm_tools::android::helpers().is_none() {
+            while LDM_tools::android::helpers().is_none() {
                 if std::time::Instant::now() >= until {
                     return;
                 }
                 std::thread::sleep(std::time::Duration::from_millis(500));
             }
-            let Some(tool) = mdm_tools::tools_dir()
+            let Some(tool) = LDM_tools::tools_dir()
                 .as_deref()
-                .and_then(mdm_tools::installed)
+                .and_then(LDM_tools::installed)
             else {
                 return;
             };
-            if let Some(took) = mdm_tools::proc::warm_up(&tool.exe) {
+            if let Some(took) = LDM_tools::proc::warm_up(&tool.exe) {
                 tracing::info!("yt-dlp warmed up in {} ms", took.as_millis());
             }
         });
@@ -913,10 +913,10 @@ pub fn device_zoom(density: f32, font_scale: f32, native: f32) -> f32 {
 /// Where links other apps hand over go ([`links_given`]): the app's command channel and what
 /// wakes it, while the app runs; the links that came while it didn't.
 type LinkChannel = (
-    std::sync::mpsc::Sender<mdm_ipc::Incoming>,
+    std::sync::mpsc::Sender<LDM_ipc::Incoming>,
     Arc<dyn Fn() + Send + Sync>,
 );
-static LINKS: std::sync::Mutex<(Vec<mdm_ipc::Command>, Option<LinkChannel>)> =
+static LINKS: std::sync::Mutex<(Vec<LDM_ipc::Command>, Option<LinkChannel>)> =
     std::sync::Mutex::new((Vec::new(), None));
 
 /// The app's command channel for handed-over links (None when the app ends); the links that
@@ -932,7 +932,7 @@ fn links_channel(channel: Option<LinkChannel>) {
     }
 }
 
-/// Text another app handed MDM (`MainActivity`: Share, or a link opened with MDM): each link in
+/// Text another app handed LDM (`MainActivity`: Share, or a link opened with LDM): each link in
 /// it goes to the app as the desktop's command line gives one (Download File Info opens for it).
 /// Before the app runs, they wait for it.
 pub fn links_given(text: &str) {
@@ -941,7 +941,7 @@ pub fn links_given(text: &str) {
     }
 }
 
-/// A file another app handed MDM (`MainActivity`: a `.torrent` opened or shared), copied into
+/// A file another app handed LDM (`MainActivity`: a `.torrent` opened or shared), copied into
 /// the app's cache: Add torrent opens for it, as for one given on the desktop's command line.
 pub fn file_given(path: &str) {
     hand_link(path.to_owned());
@@ -953,13 +953,13 @@ pub fn file_given(path: &str) {
 /// emulator's screenshots of each screen, tools/shots/android.sh).
 pub fn test_download(url: &str) {
     if let Some(window) = url.strip_prefix("show:") {
-        hand(mdm_ipc::Command {
+        hand(LDM_ipc::Command {
             show: Some(window.to_owned()),
             ..Default::default()
         });
         return;
     }
-    hand(mdm_ipc::Command {
+    hand(LDM_ipc::Command {
         url: Some(url.to_owned()),
         silent: true,
         ..Default::default()
@@ -971,13 +971,13 @@ pub fn test_download(url: &str) {
 /// debug build.
 pub fn test_queue(urls: &str) {
     for url in urls.split_whitespace() {
-        hand(mdm_ipc::Command {
+        hand(LDM_ipc::Command {
             url: Some(url.to_owned()),
             later: true,
             ..Default::default()
         });
     }
-    hand(mdm_ipc::Command {
+    hand(LDM_ipc::Command {
         start_queue: true,
         ..Default::default()
     });
@@ -985,10 +985,10 @@ pub fn test_queue(urls: &str) {
 
 /// A command from the phone's browser (a download it caught, a video page) to the app, through
 /// the same gate as every link Android hands over ([`hand`]). A download that starts at once
-/// (`silent`, asked in the browser's own sheet) while MDM's screen is in the background is added
+/// (`silent`, asked in the browser's own sheet) while LDM's screen is in the background is added
 /// by the background runner: the commands the window handles wait for the window, and the
 /// browser is in front.
-pub fn hand_command(cmd: mdm_ipc::Command) {
+pub fn hand_command(cmd: LDM_ipc::Command) {
     #[cfg(target_os = "android")]
     if cmd.silent
         && !background::in_front()
@@ -1007,29 +1007,29 @@ pub fn hand_command(cmd: mdm_ipc::Command) {
 
 /// The browser's downloads waiting for the background runner ([`hand_command`]).
 #[cfg(target_os = "android")]
-static QUIET: std::sync::Mutex<Vec<mdm_ipc::Command>> = std::sync::Mutex::new(Vec::new());
+static QUIET: std::sync::Mutex<Vec<LDM_ipc::Command>> = std::sync::Mutex::new(Vec::new());
 
 #[cfg(target_os = "android")]
-fn take_quiet() -> Vec<mdm_ipc::Command> {
+fn take_quiet() -> Vec<LDM_ipc::Command> {
     std::mem::take(&mut *QUIET.lock().unwrap_or_else(|e| e.into_inner()))
 }
 
 fn hand_link(url: String) {
-    hand(mdm_ipc::Command {
+    hand(LDM_ipc::Command {
         url: Some(url),
         ..Default::default()
     });
 }
 
 /// `cmd` to the app, or kept for it until it runs.
-fn hand(cmd: mdm_ipc::Command) {
-    // The one gate every link Android hands over passes (Share, a link opened with MDM, a
+fn hand(cmd: LDM_ipc::Command) {
+    // The one gate every link Android hands over passes (Share, a link opened with LDM, a
     // browser's download, a `.torrent`, the test extras): an address this edition doesn't
     // download from (edition.rs) is said and goes no further. The app's own entries (a typed
     // or pasted address, the clipboard, a video page, a download's start) ask edition.rs too.
     if let Some(why) = cmd.url.as_deref().and_then(crate::edition::refused) {
         tracing::info!("an address this edition doesn't download from, not added");
-        crate::dialogs::tell("Mister Download Manager", why);
+        crate::dialogs::tell("自由高速下载器", why);
         #[cfg(target_os = "android")]
         if let Some(ctx) = CONTEXT.get() {
             ctx.request_repaint();
@@ -1038,7 +1038,7 @@ fn hand(cmd: mdm_ipc::Command) {
     }
     let mut links = LINKS.lock().unwrap_or_else(|e| e.into_inner());
     let unsent = match links.1.as_ref() {
-        Some((tx, wake)) => match tx.send(mdm_ipc::Incoming { cmd, reply: None }) {
+        Some((tx, wake)) => match tx.send(LDM_ipc::Incoming { cmd, reply: None }) {
             Ok(()) => {
                 wake();
                 None
@@ -1348,7 +1348,7 @@ impl OnAndroid {
     /// window's zoom, followed as they change (another density when the screen changes, the
     /// font size in the system's settings): winit's scale is the configuration's density, and
     /// the zoom makes up the difference to the display's own and adds the font scale. The
-    /// interface size MDM's settings give stays on top ([`crate::scale::device`]).
+    /// interface size LDM's settings give stays on top ([`crate::scale::device`]).
     fn follow_display(&mut self, ctx: &egui::Context) {
         let native = ctx
             .input(|i| i.viewport().native_pixels_per_point)
@@ -1757,8 +1757,8 @@ pub fn parse_medium_font(xml: &str, dir: &std::path::Path) -> Option<MediumFont>
 
 static DOWNLOADS: OnceLock<std::path::PathBuf> = OnceLock::new();
 
-/// Where downloads go unless Options says otherwise: the phone's Download folder, MDM's own
-/// folder in it (given by `crates/android` at the start). Made if it isn't there: it is MDM's,
+/// Where downloads go unless Options says otherwise: the phone's Download folder, LDM's own
+/// folder in it (given by `crates/android` at the start). Made if it isn't there: it is LDM's,
 /// and the first download shouldn't ask to create it (Download File Info asks for a folder
 /// the user typed).
 pub fn set_downloads_dir(dir: std::path::PathBuf) {
@@ -1774,11 +1774,11 @@ pub fn downloads_dir() -> Option<std::path::PathBuf> {
 }
 
 /// The default browser, for the User-Agent of links added by hand: none known here.
-pub fn default_browser() -> Option<mdm_engine::agent::Found> {
+pub fn default_browser() -> Option<LDM_engine::agent::Found> {
     None
 }
 
-/// A file type's icon from the system: none here (MDM's own are drawn).
+/// A file type's icon from the system: none here (LDM's own are drawn).
 pub fn file_icon(_what: &crate::fileicons::What, _px: u32) -> Option<crate::fileicons::Native> {
     None
 }
@@ -1999,7 +1999,7 @@ mod tests {
     /// One test for the whole module: the host is given once per process.
     #[test]
     fn calls_reach_the_host() {
-        assert!(matches!(keychain_probe("mdm"), Err(Fault::Missing)));
+        assert!(matches!(keychain_probe("LDM"), Err(Fault::Missing)));
         assert!(wake_at(Some(1)).is_err());
         assert_eq!(wake_support(), crate::wake::Support::NoAlarm);
         assert!(!keep_awake(Some("downloads")));
@@ -2010,18 +2010,18 @@ mod tests {
         assert!(set_host(fake.clone()));
         assert!(!set_host(Arc::new(Fake::default())), "the first host stays");
 
-        assert!(keychain_probe("mdm").is_ok());
-        assert_eq!(keychain_read("mdm", "debrid").unwrap(), None);
-        keychain_write("mdm", "debrid", "label", "token-1").unwrap();
-        keychain_write("mdm", "proxy", "label", "secret").unwrap();
+        assert!(keychain_probe("LDM").is_ok());
+        assert_eq!(keychain_read("LDM", "debrid").unwrap(), None);
+        keychain_write("LDM", "debrid", "label", "token-1").unwrap();
+        keychain_write("LDM", "proxy", "label", "secret").unwrap();
         keychain_write("other", "x", "label", "y").unwrap();
         assert_eq!(
-            keychain_read("mdm", "debrid").unwrap().as_deref(),
+            keychain_read("LDM", "debrid").unwrap().as_deref(),
             Some("token-1")
         );
-        assert_eq!(keychain_list("mdm").unwrap(), ["debrid", "proxy"]);
-        keychain_delete("mdm", "debrid").unwrap();
-        assert_eq!(keychain_list("mdm").unwrap(), ["proxy"]);
+        assert_eq!(keychain_list("LDM").unwrap(), ["debrid", "proxy"]);
+        keychain_delete("LDM", "debrid").unwrap();
+        assert_eq!(keychain_list("LDM").unwrap(), ["proxy"]);
 
         assert_eq!(wake_support(), crate::wake::Support::Ready);
         wake_at(Some(1_800_000_000)).unwrap();
@@ -2214,3 +2214,4 @@ mod tests {
         assert_eq!(typed_change("https://a.b/c", ""), (13, String::new()));
     }
 }
+

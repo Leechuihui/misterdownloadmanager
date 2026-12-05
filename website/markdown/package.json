@@ -1,7 +1,7 @@
 {
-  "name": "mdm-markdown",
+  "name": "LDM-markdown",
   "private": true,
-  "description": "Mister Download Manager's website as Markdown for AI tools and agents: a Cloudflare Worker that answers Accept: text/markdown with each page's Markdown twin (README.md).",
+  "description": "自由高速下载器's website as Markdown for AI tools and agents: a Cloudflare Worker that answers Accept: text/markdown with each page's Markdown twin (README.md).",
   "license": "GPL-3.0-or-later",
   "type": "module",
   "engines": {
@@ -11,3 +11,4 @@
     "test": "node --test test/markdown.test.mjs"
   }
 }
+

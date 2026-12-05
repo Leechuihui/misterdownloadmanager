@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "自由高速下载器"
   },
   "description": {
-    "message": "Передає завантаження з браузера до Mister Download Manager."
+    "message": "Передає завантаження з браузера до 自由高速下载器."
   },
   "menu": {
-    "message": "Завантажити за допомогою Mister Download Manager"
+    "message": "Завантажити за допомогою 自由高速下载器"
   },
   "video_download": {
     "message": "Завантажити відео"
@@ -30,19 +30,19 @@
     "message": "Налаштування кнопки..."
   },
   "video_sent": {
-    "message": "Надіслано до Mister Download Manager"
+    "message": "Надіслано до 自由高速下载器"
   },
   "menu_selected": {
-    "message": "Завантажити вибрані посилання за допомогою Mister Download Manager"
+    "message": "Завантажити вибрані посилання за допомогою 自由高速下载器"
   },
   "menu_all": {
-    "message": "Завантажити всі посилання за допомогою Mister Download Manager"
+    "message": "Завантажити всі посилання за допомогою 自由高速下载器"
   },
   "status_connected": {
-    "message": "Підключено до Mister Download Manager"
+    "message": "Підключено до 自由高速下载器"
   },
   "status_connected_version": {
-    "message": "Підключено до Mister Download Manager $version$",
+    "message": "Підключено до 自由高速下载器 $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -54,22 +54,22 @@
     "message": "Призупинено: завантаження залишаються в браузері"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager не встановлено або його інтеграцію з браузером не налаштовано"
+    "message": "自由高速下载器 не встановлено або його інтеграцію з браузером не налаштовано"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager не приймає цю копію розширення"
+    "message": "自由高速下载器 не приймає цю копію розширення"
   },
   "status_not_running": {
-    "message": "Mister Download Manager не запустився вчасно"
+    "message": "自由高速下载器 не запустився вчасно"
   },
   "status_host_failed": {
-    "message": "Не вдалося встановити з’єднання з Mister Download Manager"
+    "message": "Не вдалося встановити з’єднання з 自由高速下载器"
   },
   "status_too_large": {
     "message": "Деталі цього завантаження були завеликі для передачі"
   },
   "status_update_app": {
-    "message": "Оновіть Mister Download Manager, щоб використовувати всі можливості цього розширення"
+    "message": "Оновіть 自由高速下载器, щоб використовувати всі можливості цього розширення"
   },
   "popup_take": {
     "message": "Перехоплювати завантаження з цього браузера"
@@ -78,10 +78,10 @@
     "message": "Надсилати завантаження через проксі-сервер або розширення VPN цього браузера"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager завантажує файли через той самий проксі-сервер, що й цей браузер. Браузер один раз запитає у вас дозвіл; вимкнення цієї функції скасовує його."
+    "message": "自由高速下载器 завантажує файли через той самий проксі-сервер, що й цей браузер. Браузер один раз запитає у вас дозвіл; вимкнення цієї функції скасовує його."
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager завантажуватиме через той самий проксі, що й цей браузер. Якщо цю функцію вимкнено, розширення не зчитує проксі браузера."
+    "message": "自由高速下载器 завантажуватиме через той самий проксі, що й цей браузер. Якщо цю функцію вимкнено, розширення не зчитує проксі браузера."
   },
   "popup_exclude_site": {
     "message": "Ніколи не завантажувати з $site$",
@@ -102,7 +102,7 @@
     }
   },
   "popup_open": {
-    "message": "Відкрити Mister Download Manager"
+    "message": "Відкрити 自由高速下载器"
   },
   "popup_options": {
     "message": "Параметри..."
@@ -111,7 +111,7 @@
     "message": "Довідка"
   },
   "popup_support": {
-    "message": "Підтримати MDM"
+    "message": "Підтримати LDM"
   },
   "popup_fix": {
     "message": "Як це виправити"
@@ -159,7 +159,7 @@
     "message": "Використовувати розширену інтеграцію з браузером вимкнено в Параметри → Загальні."
   },
   "declined_torrents": {
-    "message": "Це торрент, і «Відкривати магнітні посилання та файли .torrent за допомогою Mister Download Manager» вимкнено в налаштуваннях торрентів."
+    "message": "Це торрент, і «Відкривати магнітні посилання та файли .torrent за допомогою 自由高速下载器» вимкнено в налаштуваннях торрентів."
   },
   "declined_site_access": {
     "message": "Розширенню не дозволено читати цей сайт (доступ до сайту браузера)."
@@ -204,16 +204,16 @@
     "message": "Тут немає відео для завантаження"
   },
   "video_playlist": {
-    "message": "Список відео: виберіть їх у Mister Download Manager"
+    "message": "Список відео: виберіть їх у 自由高速下载器"
   },
   "video_no_ytdlp": {
-    "message": "Для цього відео Mister Download Manager потрібен yt-dlp"
+    "message": "Для цього відео 自由高速下载器 потрібен yt-dlp"
   },
   "video_too_long": {
     "message": "Пошук тривав надто довго"
   },
   "video_busy": {
-    "message": "Mister Download Manager зайнятий іншими відео"
+    "message": "自由高速下载器 зайнятий іншими відео"
   },
   "video_queued": {
     "message": "Додано до черги"
@@ -237,7 +237,7 @@
     "message": "Цей комп’ютер"
   },
   "popup_send_remote": {
-    "message": "Інший Mister Download Manager (сервер)"
+    "message": "Інший 自由高速下载器 (сервер)"
   },
   "popup_remote_code": {
     "message": "Код з’єднання"
@@ -249,7 +249,7 @@
     "message": "З’єднати"
   },
   "popup_remote_help": {
-    "message": "Відкрийте його адресу один раз і прийміть його сертифікат, потім введіть код з його «Параметри», «Віддалений», «З’єднати пристрій» (або misterdownloadmanager-cli pair)."
+    "message": "Відкрийте його адресу один раз і прийміть його сертифікат, потім введіть код з його «Параметри», «Віддалений», «З’єднати пристрій» (або libredownloadmanager-cli pair)."
   },
   "status_remote": {
     "message": "Завантаження надсилаються на $address$",
@@ -364,19 +364,19 @@
     "message": "Завантажити найкращу якість"
   },
   "video_sending": {
-    "message": "Надсилання до MDM..."
+    "message": "Надсилання до LDM..."
   },
   "video_added": {
-    "message": "Додано до MDM"
+    "message": "Додано до LDM"
   },
   "video_show": {
     "message": "Показати"
   },
   "video_no_answer": {
-    "message": "MDM не відповідає"
+    "message": "LDM не відповідає"
   },
-  "video_get_mdm": {
-    "message": "Отримати MDM"
+  "video_get_LDM": {
+    "message": "Отримати LDM"
   },
   "video_retry": {
     "message": "Повторити"
@@ -394,7 +394,7 @@
     "message": "Завантажити частину звідси..."
   },
   "video_failed": {
-    "message": "Mister Download Manager не встановлено або не запущено"
+    "message": "自由高速下载器 не встановлено або не запущено"
   },
   "video_download_best": {
     "message": "Завантажити найкраще"
@@ -418,7 +418,7 @@
     "message": "Забути"
   },
   "popup_gear": {
-    "message": "Параметри в Mister Download Manager"
+    "message": "Параметри в 自由高速下载器"
   },
   "popup_tabs": {
     "message": "Розділи спливаючого вікна"
@@ -451,7 +451,7 @@
     "message": "Призупинено"
   },
   "popup_conn_update": {
-    "message": "Оновити Mister Download Manager"
+    "message": "Оновити 自由高速下载器"
   },
   "popup_conn_remote": {
     "message": "Надсилання до $server$",
@@ -502,7 +502,7 @@
     }
   },
   "popup_dl_remote": {
-    "message": "Це завантаження Mister Download Manager на $server$. Відкрийте їхні файли там.",
+    "message": "Це завантаження 自由高速下载器 на $server$. Відкрийте їхні файли там.",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -511,7 +511,7 @@
     }
   },
   "popup_dl_more": {
-    "message": "Найновіші $shown$ з $total$. Mister Download Manager показує їх усі.",
+    "message": "Найновіші $shown$ з $total$. 自由高速下载器 показує їх усі.",
     "placeholders": {
       "shown": {
         "content": "$1",
@@ -582,7 +582,7 @@
     "message": "Завантажень ще немає"
   },
   "popup_dl_none_text": {
-    "message": "Те, що ви завантажуєте за допомогою Mister Download Manager, відображається тут."
+    "message": "Те, що ви завантажуєте за допомогою 自由高速下载器, відображається тут."
   },
   "popup_dl_no_match": {
     "message": "Нічого не знайдено"
@@ -600,28 +600,28 @@
     "message": "Показати всі завантаження"
   },
   "popup_list_off": {
-    "message": "Mister Download Manager не запущений"
+    "message": "自由高速下载器 не запущений"
   },
   "popup_list_off_text": {
     "message": "Запустіть його, щоб побачити свої завантаження тут."
   },
   "popup_list_start": {
-    "message": "Запустити Mister Download Manager"
+    "message": "Запустити 自由高速下载器"
   },
   "popup_list_old": {
-    "message": "Оновити Mister Download Manager"
+    "message": "Оновити 自由高速下载器"
   },
   "popup_list_old_text": {
     "message": "Ця версія ще не може відображати свої завантаження тут."
   },
   "popup_list_busy": {
-    "message": "Mister Download Manager зайнятий. Повторна спроба..."
+    "message": "自由高速下载器 зайнятий. Повторна спроба..."
   },
   "popup_list_unreached": {
-    "message": "Не вдається зв’язатися з Mister Download Manager"
+    "message": "Не вдається зв’язатися з 自由高速下载器"
   },
   "popup_list_remote_unreachable": {
-    "message": "Не вдається зв’язатися з Mister Download Manager на $server$",
+    "message": "Не вдається зв’язатися з 自由高速下载器 на $server$",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -804,10 +804,10 @@
     "message": "Ця система не може цього зробити."
   },
   "popup_act_off": {
-    "message": "Mister Download Manager не запущений."
+    "message": "自由高速下载器 не запущений."
   },
   "popup_act_busy": {
-    "message": "Mister Download Manager не відповів вчасно. Спробуйте ще раз."
+    "message": "自由高速下载器 не відповів вчасно. Спробуйте ще раз."
   },
   "popup_act_failed": {
     "message": "Не вдалося. Спробуйте ще раз."
@@ -934,3 +934,4 @@
     "message": "Немає"
   }
 }
+

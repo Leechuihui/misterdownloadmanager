@@ -1,6 +1,6 @@
 //! How long the blocker takes: compiling the lists, loading the saved engine, and one check.
 //!
-//!     cargo run --release -p mdm-adblock --example bench -- <folder with easylist.txt and easyprivacy.txt>
+//!     cargo run --release -p LDM-adblock --example bench -- <folder with easylist.txt and easyprivacy.txt>
 //!
 //! The requests are a news page's kind: its own files, a CDN's, ad and tracker addresses.
 
@@ -54,12 +54,12 @@ const REQUESTS: &[(&str, &str)] = &[
 fn main() {
     let dir = std::env::args().nth(1).expect("the lists' folder");
     let dir = std::path::Path::new(&dir);
-    let texts: Vec<String> = mdm_adblock::LISTS
+    let texts: Vec<String> = LDM_adblock::LISTS
         .iter()
         .filter_map(|l| std::fs::read_to_string(dir.join(l)).ok())
         .collect();
     let t = Instant::now();
-    let (engine, rules) = mdm_adblock::compile(&texts);
+    let (engine, rules) = LDM_adblock::compile(&texts);
     println!("compiled {rules} rules in {} ms", t.elapsed().as_millis());
     let bytes = engine.serialize();
     println!("saved engine: {} KB", bytes.len() / 1024);
@@ -67,15 +67,15 @@ fn main() {
     let mut loaded = adblock::Engine::default();
     loaded.deserialize(&bytes).expect("the saved engine");
     println!("loaded the saved engine in {} ms", t.elapsed().as_millis());
-    mdm_adblock::set(Some(loaded));
+    LDM_adblock::set(Some(loaded));
     let blocked = REQUESTS
         .iter()
-        .filter(|(u, k)| mdm_adblock::should_block(u, PAGE, k))
+        .filter(|(u, k)| LDM_adblock::should_block(u, PAGE, k))
         .count();
     println!("{blocked} of {} requests blocked", REQUESTS.len());
-    let page = mdm_adblock::cosmetic(PAGE);
+    let page = LDM_adblock::cosmetic(PAGE);
     println!("the page's own hiding rules: {} bytes", page.len());
-    let generic = mdm_adblock::hidden("ad-slot\narticle-body", "", "");
+    let generic = LDM_adblock::hidden("ad-slot\narticle-body", "", "");
     println!(
         "generic rules for .ad-slot and .article-body: {}",
         generic.trim()
@@ -84,14 +84,14 @@ fn main() {
         "http://127.0.0.1:8799/",
         "https://www.dailymail.com/home/index.html",
     ] {
-        let c = mdm_adblock::cosmetic(url);
+        let c = LDM_adblock::cosmetic(url);
         println!("{url}: {}", &c[c.len().saturating_sub(120)..]);
     }
     let rounds = 2000;
     let t = Instant::now();
     for _ in 0..rounds {
         for (u, k) in REQUESTS {
-            std::hint::black_box(mdm_adblock::should_block(u, PAGE, k));
+            std::hint::black_box(LDM_adblock::should_block(u, PAGE, k));
         }
     }
     let n = rounds * REQUESTS.len();
@@ -100,3 +100,4 @@ fn main() {
         t.elapsed().as_secs_f64() * 1e6 / n as f64
     );
 }
+

@@ -35,7 +35,7 @@ themed! {
     /// Light: the one grid colour, 1 px lines (light-main.md).
     GRID_H => list_grid;
     GRID_V_RIGHT => list_grid;
-    /// Selected row (list focused): Windows' accent, as every list's (one blue across MDM), with
+    /// Selected row (list focused): Windows' accent, as every list's (one blue across LDM), with
     /// white text and a dotted focus outline in its inverse, #ff9933.
     SELECTED => selection;
     TEXT => text;
@@ -104,7 +104,7 @@ pub fn status_width(code: &str, full: &str, measure: impl Fn(&str) -> f32) -> f3
 
 /// What the Status cell says at its widest while a file is checked or a video joined, in
 /// language `code` (`crate::model::checking` and `merging`): the word with 100 % (as `full`, and
-/// as English writes it) and with "..." before MDM knows how far; and "Damaged", an archive its
+/// as English writes it) and with "..." before LDM knows how far; and "Damaged", an archive its
 /// test found damaged (#1661).
 pub fn finishing_texts(code: &str, full: &str) -> Vec<String> {
     let Some(lang) = crate::i18n::i18n().from_code(code) else {
@@ -443,7 +443,7 @@ impl ListState {
 pub struct Row {
     /// What the Status filter sees: Downloading, Stopped, Waiting, Complete or Error.
     pub status_group: &'static str,
-    /// The icon before the Status text (#2008): the theme's own, or MDM's.
+    /// The icon before the Status text (#2008): the theme's own, or LDM's.
     pub status_icon: crate::icons::StatusIcon,
     /// Complete with a warning (#2064: its server's checksum didn't match the file kept): the
     /// warning mark stands in for its status icon, in every theme.
@@ -2483,3 +2483,4 @@ mod tests {
         assert!(st.has_keys());
     }
 }
+

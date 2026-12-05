@@ -1,5 +1,5 @@
 """The daily User-Agent list's gate (#2559): which candidates are published, from look-ups made
-in each environment MDM ships (tools/useragents/update.py probe), and when a human must look.
+in each environment LDM ships (tools/useragents/update.py probe), and when a human must look.
 
 Data only in, data only out; no network, no clock (the day is given), so the tests
 (tools/useragents/tests) drive it with made-up look-ups.
@@ -192,3 +192,4 @@ def judge(candidates, videos, runs, expected, state, day, min_agents=MIN_AGENTS)
         return d
     d.publish = True
     return d
+

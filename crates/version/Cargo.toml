@@ -1,6 +1,6 @@
 [package]
-name = "mdm-version"
-description = "MDM's version and its forms (display, Windows' numbers, Linux packages, the browser add-on), from Cargo.toml's one line; tools/release/version.py is its twin for the scripts"
+name = "LDM-version"
+description = "LDM's version and its forms (display, Windows' numbers, Linux packages, the browser add-on), from Cargo.toml's one line; tools/release/version.py is its twin for the scripts"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -17,3 +17,5 @@ serde_json.workspace = true
 
 [lints]
 workspace = true
+
+

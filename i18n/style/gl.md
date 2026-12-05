@@ -1,4 +1,4 @@
-<!-- How Galician writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Galician writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Usa o infinitivo para comandos, botóns e elementos de menú. Reserva o imperativo para instrucións dirixidas á persoa usuaria. (Descargar; Pausar)
 - Diríxete á persoa usuaria de ti, cun ton claro e cordial. Omite o pronome cando se entenda. (Selecciona unha carpeta.; Podes cambiar esta opción.)
 - Formula as confirmacións preguntando pola acción concreta; evita fórmulas vagas ou solemnes. (Queres deter a descarga?; Queres eliminar este ficheiro?)
@@ -18,3 +18,4 @@
 - Emprega os equivalentes galegos asentados para os termos comúns. Conserva nomes de marcas e produtos e siglas recoñecibles. (ligazón; URL)
 - Distingue os verbos segundo a acción: descargar é recibir ficheiros; cargar, neste contexto, é enviar ficheiros a un servidor. (Descargar ficheiro; Cargar ficheiro)
 - Usa fórmulas breves e explícitas para operacións e estados; evita abreviaturas que poidan resultar ambiguas. (Buscar actualizacións; Descarga en pausa)
+

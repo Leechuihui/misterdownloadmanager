@@ -1,13 +1,13 @@
-# Use MDM as an aria2 RPC server
+# Use LDM as an aria2 RPC server
 
 [← Back to docs index](README.md)
 
 Many programs know how to hand a download to **aria2** over its JSON-RPC interface: AriaNg and
 other web front-ends, browser add-ons made to send downloads to aria2, NAS dashboards, scripts
-and userscripts. MDM answers the same calls, so all of them can send their downloads to MDM
-with no change on their side: give them MDM's address and secret instead of aria2's.
+and userscripts. LDM answers the same calls, so all of them can send their downloads to LDM
+with no change on their side: give them LDM's address and secret instead of aria2's.
 
-A download added this way is like any other in MDM: it goes in its category (and its folder),
+A download added this way is like any other in LDM: it goes in its category (and its folder),
 shows in the list, follows the speed limits and the queues, and tells you when it's done. A
 magnet link or a `.torrent` file becomes a torrent of the list.
 
@@ -25,9 +25,9 @@ magnet link or a `.torrent` file becomes a torrent of the list.
   **Options → Remote → Listen on** (every private local network address, unless you chose one).
   Never on an address the internet reaches by itself.
 - **Let web pages use it (AriaNg in a browser tab)** — off: programs, scripts and browser
-  add-ons can call MDM, but a web page of another site can't (as aria2 without its
+  add-ons can call LDM, but a web page of another site can't (as aria2 without its
   `--rpc-allow-origin-all`). Tick it to use AriaNg in a browser tab.
-- **Secret** — what every call carries, aria2's "RPC secret token". MDM makes a long random one
+- **Secret** — what every call carries, aria2's "RPC secret token". LDM makes a long random one
   the first time; **Copy secret** copies it, **New secret** makes another (programs then need the
   new one), and you can type your own (at least 16 characters, no spaces).
 - **Address** — what to give programs: `http://127.0.0.1:6800/jsonrpc` (or
@@ -36,42 +36,42 @@ magnet link or a `.torrent` file becomes a torrent of the list.
 
 The changes apply when you click **OK** in Options.
 
-On a server without a window ([Run MDM on a server](server.md)), the same settings come from the
-environment: `MDM_ARIA2=on`, `MDM_ARIA2_PORT=6800`, `MDM_ARIA2_SECRET=…`,
-`MDM_ARIA2_NETWORK=on` and `MDM_ARIA2_PAGES=on` (or `--aria2 on`, `--aria2-port`,
-`--aria2-network on`, `--aria2-pages on`). Without `MDM_ARIA2_SECRET`, MDM makes a secret (or
+On a server without a window ([Run LDM on a server](server.md)), the same settings come from the
+environment: `LDM_ARIA2=on`, `LDM_ARIA2_PORT=6800`, `LDM_ARIA2_SECRET=…`,
+`LDM_ARIA2_NETWORK=on` and `LDM_ARIA2_PAGES=on` (or `--aria2 on`, `--aria2-port`,
+`--aria2-network on`, `--aria2-pages on`). Without `LDM_ARIA2_SECRET`, LDM makes a secret (or
 keeps the one it made before) and writes it to the file `aria2-secret` in its data folder,
 readable by that user only; at start it says where that file is, never the secret itself (a
-server's output often ends up in logs other people can read). In Docker, publish the port (`-p 6800:6800`) and set `MDM_ARIA2_NETWORK=on`:
+server's output often ends up in logs other people can read). In Docker, publish the port (`-p 6800:6800`) and set `LDM_ARIA2_NETWORK=on`:
 the container's own address is a local network address.
 
 ## AriaNg
 
 [AriaNg](https://github.com/mayswind/AriaNg) is a web page that controls aria2. To point it at
-MDM:
+LDM:
 
-1. In MDM, tick **Answer aria2 RPC calls** and **Let web pages use it**, and click **OK**.
+1. In LDM, tick **Answer aria2 RPC calls** and **Let web pages use it**, and click **OK**.
 2. In AriaNg, open **AriaNg Settings**, then the **RPC** tab (`127.0.0.1` at the top), and set:
-   - **Aria2 RPC Address**: `127.0.0.1`, port `6800` (MDM's), path `jsonrpc`
+   - **Aria2 RPC Address**: `127.0.0.1`, port `6800` (LDM's), path `jsonrpc`
    - **Aria2 RPC Protocol**: `WebSocket` (or `HTTP`)
-   - **Aria2 RPC Secret Token**: MDM's secret (**Copy secret**)
-3. Reload the page. AriaNg shows MDM's downloads, and its **New** adds to MDM.
+   - **Aria2 RPC Secret Token**: LDM's secret (**Copy secret**)
+3. Reload the page. AriaNg shows LDM's downloads, and its **New** adds to LDM.
 
-AriaNg shows MDM's list: what is downloading, waiting and paused, and what finished, failed or
-was removed. Pause, resume and remove work on MDM's downloads, and MDM's speed limit for all
+AriaNg shows LDM's list: what is downloading, waiting and paused, and what finished, failed or
+was removed. Pause, resume and remove work on LDM's downloads, and LDM's speed limit for all
 downloads and its main queue's downloads at once are AriaNg's **Global Download Speed Limit**
 and **Max Concurrent Downloads**. Its **Aria2 Status** page says the version is 1.37.0, and among
-the features, **Mister Download Manager** and its version.
+the features, **自由高速下载器** and its version.
 
 ## Browser add-ons made for aria2
 
 Add-ons that send the browser's downloads to aria2 (such as Aria2 Explorer for Chrome and Edge)
-send them to MDM the same way: in the add-on's settings, set the RPC address to
-`http://127.0.0.1:6800/jsonrpc` and its secret to MDM's. An add-on calls from its own extension
+send them to LDM the same way: in the add-on's settings, set the RPC address to
+`http://127.0.0.1:6800/jsonrpc` and its secret to LDM's. An add-on calls from its own extension
 origin, so **Let web pages use it** isn't needed.
 
-MDM's own browser add-on does more for MDM than these can: it hands over the cookies and page a
-download needs, the browser's own download once MDM has it, and videos and link lists. See
+LDM's own browser add-on does more for LDM than these can: it hands over the cookies and page a
+download needs, the browser's own download once LDM has it, and videos and link lists. See
 [Browser integration](browser-integration.md).
 
 ## Scripts
@@ -100,33 +100,33 @@ print(aria2("aria2.tellStatus", gid, ["status", "completedLength", "totalLength"
 A batch (an array of requests) and `system.multicall` work as with aria2; so does the GET form
 (`/jsonrpc?method=…&id=…&params=<Base64>`), but not JSONP (`jsoncallback`).
 
-## What MDM answers
+## What LDM answers
 
-| Methods | What MDM does |
+| Methods | What LDM does |
 |---|---|
-| `aria2.addUri` | Adds a download (http, https, ftp, ftps) or a magnet link; with several addresses, MDM downloads from the first. |
+| `aria2.addUri` | Adds a download (http, https, ftp, ftps) or a magnet link; with several addresses, LDM downloads from the first. |
 | `aria2.addTorrent` | Adds a `.torrent` file (Base64), up to 10 MB. |
 | `aria2.pause`, `forcePause`, `pauseAll`, `forcePauseAll` | Pauses a running download; a waiting one leaves its queue until it is resumed. |
 | `aria2.unpause`, `unpauseAll` | Starts a paused download again. |
-| `aria2.remove`, `forceRemove` | Takes a download off MDM's list, its file kept (a running one is stopped first). Its result stays, `removed`, until cleared. |
-| `aria2.tellStatus`, `tellActive`, `tellWaiting`, `tellStopped`, `getFiles`, `getUris`, `getServers`, `getPeers`, `getGlobalStat` | MDM's downloads and numbers, in aria2's shapes (`keys` and the pages of `tellWaiting` / `tellStopped` as aria2 takes them). `getPeers` answers an empty list. |
+| `aria2.remove`, `forceRemove` | Takes a download off LDM's list, its file kept (a running one is stopped first). Its result stays, `removed`, until cleared. |
+| `aria2.tellStatus`, `tellActive`, `tellWaiting`, `tellStopped`, `getFiles`, `getUris`, `getServers`, `getPeers`, `getGlobalStat` | LDM's downloads and numbers, in aria2's shapes (`keys` and the pages of `tellWaiting` / `tellStopped` as aria2 takes them). `getPeers` answers an empty list. |
 | `aria2.getOption`, `changeOption` | A download's folder, name, connections and speed limit; changing its connections takes effect at its next start, its speed limit at once. |
-| `aria2.getGlobalOption`, `changeGlobalOption` | MDM's folder for new downloads, connections, speed limit for all downloads, and the main queue's downloads at once (the last two can be changed). |
-| `aria2.purgeDownloadResult`, `removeDownloadResult` | Clears finished, failed and removed downloads from aria2's view; MDM's list keeps the finished and failed ones. |
-| `aria2.getVersion`, `getSessionInfo`, `saveSession`, `system.listMethods`, `system.listNotifications` | As aria2 (MDM saves its list by itself). |
+| `aria2.getGlobalOption`, `changeGlobalOption` | LDM's folder for new downloads, connections, speed limit for all downloads, and the main queue's downloads at once (the last two can be changed). |
+| `aria2.purgeDownloadResult`, `removeDownloadResult` | Clears finished, failed and removed downloads from aria2's view; LDM's list keeps the finished and failed ones. |
+| `aria2.getVersion`, `getSessionInfo`, `saveSession`, `system.listMethods`, `system.listNotifications` | As aria2 (LDM saves its list by itself). |
 
-Over a WebSocket, MDM sends aria2's notifications: `aria2.onDownloadStart`, `onDownloadPause`,
+Over a WebSocket, LDM sends aria2's notifications: `aria2.onDownloadStart`, `onDownloadPause`,
 `onDownloadStop`, `onDownloadComplete`, `onDownloadError` and `onBtDownloadComplete` (a torrent
 that finished and goes on sharing), within a second of the change.
 
 The options an add takes, as aria2 writes them:
 
-| Option | In MDM |
+| Option | In LDM |
 |---|---|
 | `dir`, `out` | The folder (a whole path) and the file's name (a plain name: a folder in it is left out). |
 | `header` | Headers sent with the download's requests (`Cookie: …` among them); a `Referer` or `User-Agent` header goes as those. |
 | `referer`, `user-agent` | Sent with its requests (`referer` `*`: the address itself). |
-| `split`, `max-connection-per-server` | Its number of connections (the smaller of the two), within MDM's limit (32, or 128 when Options allow more). |
+| `split`, `max-connection-per-server` | Its number of connections (the smaller of the two), within LDM's limit (32, or 128 when Options allow more). |
 | `all-proxy`, `http-proxy`, `https-proxy` | Its own HTTP proxy, instead of Options'. |
 | `max-download-limit` | Its own speed limit. |
 | `pause` | Added paused. |
@@ -134,22 +134,22 @@ The options an add takes, as aria2 writes them:
 | `checksum` | The checksum the finished file must have (`sha-256=…`, `sha-1`, `sha-512`, `md5`). |
 | `gid` | The GID it gets. |
 
-Every other option of aria2's own is accepted and left to MDM's settings; a name aria2 doesn't
+Every other option of aria2's own is accepted and left to LDM's settings; a name aria2 doesn't
 know is refused, as aria2 refuses it.
 
 ## How it differs from aria2
 
-- **GIDs.** A download added this way keeps the GID it was given (MDM saves it with the list, so
-  it is the same after a restart). MDM's other downloads have GIDs too, made from their place in
+- **GIDs.** A download added this way keeps the GID it was given (LDM saves it with the list, so
+  it is the same after a restart). LDM's other downloads have GIDs too, made from their place in
   the list (`6d646d…`). A GID's first digits are enough when only one download starts with them.
 - **Statuses.** Downloading (and a torrent sharing) is `active`; waiting in a queue or added for
   later is `waiting`; stopped is `paused`; then `complete`, `error`, and `removed`.
 - **Not answered:** `aria2.addMetalink`, `changePosition`, `changeUri`, `shutdown` and
-  `forceShutdown` (MDM isn't shut down over RPC). Programs that call them get aria2's "method not
+  `forceShutdown` (LDM isn't shut down over RPC). Programs that call them get aria2's "method not
   found".
 - **Clearing results** hides them from aria2's programs only, and the hidden ones stay hidden
-  after a restart; a finished or failed download stays in MDM's list until you remove it there.
-- **Global options** MDM has no use for (aria2's log, its session file, a new folder for every
+  after a restart; a finished or failed download stays in LDM's list until you remove it there.
+- **Global options** LDM has no use for (aria2's log, its session file, a new folder for every
   download) are accepted and ignored.
 - **Downloads from a private window** aren't shown to aria2's programs.
 - **The Google Play edition** of the Android app doesn't download from YouTube, whoever sends the
@@ -157,7 +157,7 @@ know is refused, as aria2 refuses it.
 
 ## Security
 
-**The secret is full control of your downloads.** Whoever has it can add downloads (to MDM's
+**The secret is full control of your downloads.** Whoever has it can add downloads (to LDM's
 folders, or, for a program on this computer, any folder), pause and remove them, change the
 speed limit and how many run at once, and see every download in the list, with its address
 whole: a signed link's query (its token, its signature) included. Only downloads from a private
@@ -181,9 +181,9 @@ a new one (**New secret**) if one may have leaked.
   another site can't call it, nor read its answers, unless you tick **Let web pages use it**; even
   then, only with the secret. JSONP isn't answered. A WebSocket must send a call with the secret
   within 10 seconds or it is closed, and it is told of downloads only after it has.
-- **Folders.** A program on this computer may choose any folder, as MDM's command line can, but
-  a network share (`\\server\share`) only when it is one of MDM's download folders. Everyone else
-  (a web page, a browser add-on, a device on the local network) may only choose one of MDM's
+- **Folders.** A program on this computer may choose any folder, as LDM's command line can, but
+  a network share (`\\server\share`) only when it is one of LDM's download folders. Everyone else
+  (a web page, a browser add-on, a device on the local network) may only choose one of LDM's
   download folders or a folder inside one, never a network share or a `\\?\` path. A file's name
   is always a plain name.
 - **Nothing runs.** aria2's options that run a command when a download starts or ends
@@ -198,8 +198,9 @@ a new one (**New secret**) if one may have leaked.
   most 16 WebSockets are open at once; a connection idle for 30 seconds is closed. Anything that
   isn't proper JSON-RPC is answered with an error, never taken.
 - **The secret on disk** is kept in the system's keychain (Windows Credential Manager, the
-  Secret Service, the macOS keychain), as MDM's other passwords. A server without a window that
+  Secret Service, the macOS keychain), as LDM's other passwords. A server without a window that
   made its own keeps it in `aria2-secret` in its data folder, readable by its user only.
 
-See also: [Command line and automation](command-line.md) for MDM's own automation API, and
-[Control MDM from your phone](remote-control.md).
+See also: [Command line and automation](command-line.md) for LDM's own automation API, and
+[Control LDM from your phone](remote-control.md).
+

@@ -1,19 +1,19 @@
-//! Mister Download Manager as an aria2 RPC server (#2171): programs that hand downloads to
+//! 自由高速下载器 as an aria2 RPC server (#2171): programs that hand downloads to
 //! aria2 over its JSON-RPC (AriaNg and the other web front-ends, browser add-ons that send to
-//! aria2, NAS tools, scripts) hand them to MDM instead, with no change on their side.
+//! aria2, NAS tools, scripts) hand them to LDM instead, with no change on their side.
 //!
 //! Built from aria2's public manual (its RPC interface), not from its code:
 //!
 //! * [`rpc`]: the requests and batches, the methods, the `token:` secret ([`rpc::Auth`]).
-//! * [`options`]: aria2's options read into MDM's (`dir`, `out`, `header`, `split`…).
+//! * [`options`]: aria2's options read into LDM's (`dir`, `out`, `header`, `split`…).
 //! * [`notify`]: the WebSocket notifications, from what changed in the downloads.
 //! * The server (feature `server`): `/jsonrpc` over HTTP (POST, and GET with Base64 params) and
 //!   WebSocket, on `127.0.0.1` and, when the user allows the local network, the remote
 //!   control's addresses too (never every address at once). Off by default (Options → Remote →
 //!   aria2 RPC...).
 //!
-//! Every call goes to the app as an [`mdm_ipc::aria2::Ask`] through its command channel, and a
-//! download added so is like any other of MDM's (its category, queue, list and notices).
+//! Every call goes to the app as an [`LDM_ipc::aria2::Ask`] through its command channel, and a
+//! download added so is like any other of LDM's (its category, queue, list and notices).
 //! Security: docs/aria2-rpc.md#security.
 
 pub mod notify;
@@ -94,10 +94,10 @@ mod server {
         }
     }
 
-    /// One accepted connection: closed once idle (`mdm_remote::tls::Idle`, as the remote
+    /// One accepted connection: closed once idle (`LDM_remote::tls::Idle`, as the remote
     /// control's), and its place among [`MAX_CONNECTIONS`].
     pub struct Conn {
-        io: mdm_remote::tls::Idle<tokio::net::TcpStream>,
+        io: LDM_remote::tls::Idle<tokio::net::TcpStream>,
         _slot: tokio::sync::OwnedSemaphorePermit,
     }
 
@@ -153,7 +153,7 @@ mod server {
                 match self.tcp.accept().await {
                     Ok((tcp, peer)) => {
                         let _ = tcp.set_nodelay(true);
-                        let io = mdm_remote::tls::Idle::new(tcp, self.idle);
+                        let io = LDM_remote::tls::Idle::new(tcp, self.idle);
                         return (Conn { io, _slot: slot }, peer);
                     }
                     // Out of file handles and the like: try again in a moment.
@@ -180,12 +180,12 @@ mod server {
     }
 
     /// The app through its command channel.
-    pub struct SinkBackend(pub mdm_ipc::Sink);
+    pub struct SinkBackend(pub LDM_ipc::Sink);
 
     impl Backend for SinkBackend {
-        fn ask(&self, ask: mdm_ipc::aria2::Ask) -> Option<mdm_ipc::aria2::Answer> {
+        fn ask(&self, ask: LDM_ipc::aria2::Ask) -> Option<LDM_ipc::aria2::Answer> {
             let line = self.0.ask(
-                mdm_ipc::Command {
+                LDM_ipc::Command {
                     aria2: Some(ask),
                     ..Default::default()
                 },
@@ -249,7 +249,7 @@ mod server {
     pub const AUTH_WAIT: Duration = Duration::from_secs(10);
 
     impl Server {
-        /// A server for the app behind `backend` (`version`: MDM's), off until
+        /// A server for the app behind `backend` (`version`: LDM's), off until
         /// [`Server::apply`] turns it on.
         pub fn new(
             rt: tokio::runtime::Handle,
@@ -339,14 +339,14 @@ mod server {
             }
             let mut ips = vec![IpAddr::V4(Ipv4Addr::LOCALHOST)];
             for ip in &st.config.network {
-                if !ip.is_unspecified() && !ips.contains(ip) && mdm_remote::may_bind(*ip) {
+                if !ip.is_unspecified() && !ips.contains(ip) && LDM_remote::may_bind(*ip) {
                     ips.push(*ip);
                 }
             }
             let mut failure = None;
             let mut addrs = Vec::new();
             for ip in ips {
-                if !mdm_remote::may_bind(ip) {
+                if !LDM_remote::may_bind(ip) {
                     continue;
                 }
                 let l = match std::net::TcpListener::bind((ip, st.config.port)) {
@@ -461,11 +461,11 @@ mod server {
                 continue;
             }
             let backend = this.backend.clone();
-            let snap = tokio::task::spawn_blocking(move || backend.ask(mdm_ipc::aria2::Ask::List))
+            let snap = tokio::task::spawn_blocking(move || backend.ask(LDM_ipc::aria2::Ask::List))
                 .await
                 .ok()
                 .flatten();
-            if let Some(mdm_ipc::aria2::Answer::Snapshot(s)) = snap {
+            if let Some(LDM_ipc::aria2::Answer::Snapshot(s)) = snap {
                 if let Some(before) = &seen {
                     for (method, gid) in crate::notify::diff(before, &s) {
                         let _ = this.notes.send(crate::rpc::notification(method, &gid));
@@ -505,3 +505,4 @@ mod server {
         }
     }
 }
+

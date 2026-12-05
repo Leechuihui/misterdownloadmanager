@@ -1,4 +1,4 @@
-<!-- How Quechua writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Quechua writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Write commands and action buttons as direct, singular imperatives, usually ending in -y or -chiy. Omit the subject and any polite pronoun. (Uraykachiy; Sayachiy)
 - Phrase menu items as concise actions when they trigger an action; keep the same imperative form used on buttons. (Khiputa uraykachiy)
 - Make checkbox labels short and state-like or action-oriented. Do not add a full sentence unless the choice needs clarification. (Windowswan qallariy)
@@ -20,3 +20,4 @@
 - Do not translate a variable, product name, file extension, or protocol name unless the product glossary explicitly provides a localized form. ({n}; Windows)
 - Keep status messages factual and brief. Avoid adding a subject or explanatory wording that is not present in the source. (Sayachisqa; Tukurqan)
 - Preserve the source message’s distinction between stopping, pausing, and continuing. Do not use one action label for all three. (Samachiy; Sayachiy)
+

@@ -116,7 +116,7 @@ impl Properties {
         self.request = Some((edit, limit));
     }
 
-    /// A download whose own request settings can be changed here: a file MDM's engine
+    /// A download whose own request settings can be changed here: a file LDM's engine
     /// downloads (not a video's or gallery's helper, a torrent or a service's transfer), not
     /// finished. While it runs they show, greyed: they apply as it starts.
     fn request_editable(item: &Item) -> bool {
@@ -230,10 +230,10 @@ impl Properties {
             && item.torrent.is_none()
     }
 
-    /// OK closes the window: the address, when it can be replaced, is one MDM downloads.
+    /// OK closes the window: the address, when it can be replaced, is one LDM downloads.
     fn address_ok(&self, item: &Item) -> bool {
         !self.address_editable(item)
-            || url::Url::parse(self.address.trim()).is_ok_and(|u| mdm_engine::supported(&u))
+            || url::Url::parse(self.address.trim()).is_ok_and(|u| LDM_engine::supported(&u))
     }
 
     fn body(&mut self, ui: &mut Ui, o: Pos2, icons: &mut ShellIcons, item: &Item) -> Outcome<()> {
@@ -327,11 +327,11 @@ impl Properties {
             .and_then(|s| s.server.as_ref())
             .map(crate::whereis::Seen::from)
             .or_else(|| item.server.clone());
-        // A video's server is its file's once MDM's engine has downloaded it (#769, #795), as
+        // A video's server is its file's once LDM's engine has downloaded it (#769, #795), as
         // the progress window shows it; yt-dlp's own and gallery-dl's are theirs.
         let helpers = item.video.is_some() || item.gallery.is_some();
         if item.torrent.is_some() || helpers && seen.is_none() {
-            // i18n: Properties, where a download's server is: a torrent, a video or a gallery has no single server of MDM's own
+            // i18n: Properties, where a download's server is: a torrent, a video or a gallery has no single server of LDM's own
             fit(
                 ui,
                 col,
@@ -1056,7 +1056,7 @@ impl Properties {
                 }
                 // i18n: a download's Connection settings on a phone: the heading over its request headers (each a row: name, value)
                 kit::section_header(ui, crate::i18n::t("Request headers"));
-                let headers = mdm_ipc::siterules::parse_headers(&edit.headers).unwrap_or_default();
+                let headers = LDM_ipc::siterules::parse_headers(&edit.headers).unwrap_or_default();
                 for (k, (name, value)) in headers.iter().enumerate() {
                     let r = Row::new(name)
                         .summary(value)
@@ -1188,7 +1188,7 @@ impl Properties {
                 let headers = self
                     .request
                     .as_ref()
-                    .and_then(|(e, _)| mdm_ipc::siterules::parse_headers(&e.headers).ok())
+                    .and_then(|(e, _)| LDM_ipc::siterules::parse_headers(&e.headers).ok())
                     .unwrap_or_default();
                 let (name, value) = at.and_then(|k| headers.get(k).cloned()).unwrap_or_default();
                 let mut f = Form::new(
@@ -1243,7 +1243,7 @@ impl Properties {
                     let error = match f {
                         PhoneField::Address => {
                             let ok =
-                                url::Url::parse(s.trim()).is_ok_and(|u| mdm_engine::supported(&u));
+                                url::Url::parse(s.trim()).is_ok_and(|u| LDM_engine::supported(&u));
                             if ok {
                                 self.address = s.trim().to_owned();
                                 None
@@ -1322,7 +1322,7 @@ impl Properties {
                     let mut headers = self
                         .request
                         .as_ref()
-                        .and_then(|(e, _)| mdm_ipc::siterules::parse_headers(&e.headers).ok())
+                        .and_then(|(e, _)| LDM_ipc::siterules::parse_headers(&e.headers).ok())
                         .unwrap_or_default();
                     match out {
                         FormOut::Done(v) => {
@@ -1341,7 +1341,7 @@ impl Properties {
                             }
                         }
                     }
-                    let text = mdm_ipc::siterules::headers_text(&headers);
+                    let text = LDM_ipc::siterules::headers_text(&headers);
                     match self.request_with(|e| e.headers = text).flatten() {
                         Some(why) => {
                             if let Some((_, form)) = &mut self.phone.form {
@@ -1443,3 +1443,4 @@ mod tests {
         assert!(!props.address_editable(&done));
     }
 }
+

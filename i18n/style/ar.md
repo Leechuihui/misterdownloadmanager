@@ -1,4 +1,4 @@
-<!-- How Arabic writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in 5d7fcd9e; a person checks every rule. -->
+<!-- How Arabic writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in 5d7fcd9e; a person checks every rule. -->
 - Arabic plurals have six forms in this order: zero, one, two, dual, 3–10, 11–99, 100+ (other). Inflect each correctly: singular noun for zero/one/other (e.g. ملف), dual noun for two (ملفان / ملفين, depending on case), broken or sound plural for 3–10 (ملفات), accusative singular with tanween alif for 11–99 (ملفا). Make adjectives, pronouns and verbs agree with each form. ({n} تنزيل|…|{n} تنزيل -> {n} تنزيل|{n} تنزيل|{n} تنزيلان|{n} تنزيلات|{n} تنزيلا|{n} تنزيل; و{n} ملفات أخرى (two) -> و{n} ملفان آخران)
 - In plural strings, place the number before the counted noun and never invert the order. In dual forms, also make the related words dual (adjectives, pronouns, verbs). (ملف {n} -> {n} ملف; تم اختيارها (two) -> تم اختيارهما)
 - Ongoing progress and status texts (usually ending in ...) start with «قيد» + verbal noun, not «جار». (جار التحقق... -> قيد التحقق...; جار تنزيل التحديث... -> قيد تنزيل التحديث...)
@@ -20,3 +20,4 @@
 - For a lost connection, use «انقطع» rather than «تم إغلاق» or «فقد». (تم إغلاق الاتصال -> انقطع الاتصال; فقد الاتصال -> انقطع الاتصال)
 - Where the translator note says \n starts a new line, re-break lines in the translation where they fit, but keep the same number of line breaks as the source. (…بمجرد اكتمال كل مجلد. -> …بعد اكتمال\nكل مجلد.)
 - For 'stays/is kept', use «يبقى» or «يتم حفظ», not «يتم الاحتفاظ». (يتم الاحتفاظ بالتغييرات -> تبقى التغييرات; تم الاحتفاظ به -> بقي في مكانه)
+

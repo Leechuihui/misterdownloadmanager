@@ -2,8 +2,8 @@
 //! (notes/ui-spec/progress-dialog.md). Coordinates are client pixels from the spec.
 
 use egui::{Color32, Pos2, Ui, ViewportId, vec2};
-use mdm_engine::Snapshot;
-use mdm_engine::download::ConnStatus;
+use LDM_engine::Snapshot;
+use LDM_engine::download::ConnStatus;
 
 use crate::dialogs::display_path;
 use crate::model::{self, Item, Status, size3};
@@ -139,7 +139,7 @@ enum TTab {
 pub const NO_DIAL_UP: &str = crate::i18n::mark("This system has no dial-up connections to hang up");
 
 /// The window's frames while its bar glides ([`Glide`]): as often as the bar moves a pixel, 25 a
-/// second at most, only while its download runs, its figures move and MDM's main window is hidden
+/// second at most, only while its download runs, its figures move and LDM's main window is hidden
 /// in the notification area ([`glide_frame`]).
 const GLIDE_FRAME: std::time::Duration = std::time::Duration::from_millis(40);
 /// The app's own frames while a download runs (app.rs): a bar slower than a pixel in this long
@@ -196,12 +196,12 @@ struct Drawn {
 /// When the progress window wants its next frame while its bar moves at `rate` bytes a second
 /// of `total`, on a screen of `ppp` pixels a point: when the bar has moved a pixel, 25 frames a
 /// second at most; none when it moves less than a pixel between the app's own frames (a slow
-/// download, an unknown size, a bar standing still), and none while MDM's main window isn't hidden
+/// download, an unknown size, a bar standing still), and none while LDM's main window isn't hidden
 /// in the notification area (`main`): the bar glides on the app's own frames then, four a second.
 ///
-/// Every window of MDM draws in one pass of the main window, so each frame of the glide drew the
+/// Every window of LDM draws in one pass of the main window, so each frame of the glide drew the
 /// main window again, and both were presented: 12 frames a second instead of 0.5.2's 4 while a
-/// download ran with the window open, which doubled the processor time MDM used with Direct3D 12,
+/// download ran with the window open, which doubled the processor time LDM used with Direct3D 12,
 /// where each frame costs more than with OpenGL (#2450). With the main window hidden in the
 /// notification area it isn't painted, and the glide keeps its own frames (a minimized main
 /// window counts as shown, as it did).
@@ -326,7 +326,7 @@ pub struct Progress {
     /// Hidden in the notification area (#63): not shown, its tab and choices kept for when it
     /// comes back (the tray's "Downloads in progress", or the download double-clicked).
     pub hidden: bool,
-    /// A tray shows MDM's icon, so the window can be hidden there (set by the app each frame).
+    /// A tray shows LDM's icon, so the window can be hidden there (set by the app each frame).
     pub tray: bool,
     /// Options → Downloads → Customize "Download progress" dialog → **Show minimized**
     /// (#1966): the window waits on the taskbar, and its minimize isn't a hide to the
@@ -336,7 +336,7 @@ pub struct Progress {
     minimized_sent: bool,
     /// Options → General → "Minimize to the notification area": Minimize hides it there too.
     pub minimize_to_tray: bool,
-    /// MDM's main window isn't hidden in the notification area (set by the app each frame): every
+    /// LDM's main window isn't hidden in the notification area (set by the app each frame): every
     /// frame runs its pass too, so the bar glides on the app's own frames (#2450).
     pub main_shown: bool,
     /// The speed limit holding the download back (set by the app each frame, #1191): its
@@ -610,7 +610,7 @@ impl Progress {
         #[cfg(not(windows))]
         let hwnd = None;
         let native_title = if cfg!(windows) && hwnd.is_none() {
-            format!("mdm-progress-{}", self.id)
+            format!("LDM-progress-{}", self.id)
         } else {
             title
         };
@@ -888,7 +888,7 @@ impl Progress {
             ButtonKind::Normal
         };
         // The site sent its page instead of the file (#701): a button opens the link in the
-        // browser, which gets past the page (its download then comes back to MDM).
+        // browser, which gets past the page (its download then comes back to LDM).
         let web_page = item.got_web_page();
         // i18n: button in a download's progress window when the site sent a web page (a waiting page, a captcha) instead of the file: opens the download's link in the web browser
         let open_label = crate::i18n::mark("Open in browser");
@@ -897,7 +897,7 @@ impl Progress {
         // window's edge.
         let live = item.live_state();
         self.live_stream |=
-            live.is_some() || matches!(item.video_helper(), Some(mdm_tools::streams::Helper::Live));
+            live.is_some() || matches!(item.video_helper(), Some(LDM_tools::streams::Helper::Live));
         let endless = item.endless();
         self.endless |= endless;
         let mut row = vec![
@@ -1021,7 +1021,7 @@ impl Progress {
         let running = item.status == Status::Downloading;
         let live = item.live_state();
         self.live_stream |=
-            live.is_some() || matches!(item.video_helper(), Some(mdm_tools::streams::Helper::Live));
+            live.is_some() || matches!(item.video_helper(), Some(LDM_tools::streams::Helper::Live));
         self.endless |= item.endless();
         let (pause_label, kind) = pause_button(item.status, live, item.endless());
         let resumes = pause_label == "Resume";
@@ -1210,7 +1210,7 @@ impl Progress {
             self.tab = tabs[i].0;
         }
         self.tab_row_menu(ui, r(o, 18.0, 6.0, 514.0, 22.0));
-        // MDM's (#63): IDM puts this in its title bar, which here is the system's own (it takes
+        // LDM's (#63): IDM puts this in its title bar, which here is the system's own (it takes
         // no buttons of ours), so it sits at the tab row's end, over the page's corner.
         tab_button
             && winui::to_tray_button(
@@ -1565,7 +1565,7 @@ impl Progress {
             ui,
             o + vec2(33.0, 114.0),
             &mut self.exit,
-            "Exit Mister Download Manager when done",
+            "Exit 自由高速下载器 when done",
             on,
         );
         winui::checkbox_until(
@@ -1727,8 +1727,8 @@ impl Progress {
                 16.0,
             );
         }
-        // Where its server is (#140): a file download's, and a video's whose streams MDM's engine
-        // downloads (#769; a torrent or a gallery has no single server of MDM's own). As the
+        // Where its server is (#140): a file download's, and a video's whose streams LDM's engine
+        // downloads (#769; a torrent or a gallery has no single server of LDM's own). As the
         // running download sees it, else as its last run did.
         let seen = snap
             .and_then(|s| s.server.as_ref())
@@ -1799,7 +1799,7 @@ impl Progress {
                 // file named; nothing is connecting.
                 let completing = item.torrent.is_none()
                     && snap.is_some_and(|s| {
-                        s.state == mdm_engine::download::State::Completing
+                        s.state == LDM_engine::download::State::Completing
                             || (s.size.is_some_and(|t| t > 0 && s.downloaded >= t)
                                 && !s
                                     .connections
@@ -2651,7 +2651,7 @@ fn number_column_extra(widest: f32, title: f32) -> f32 {
 /// How far the check or the merge after the last byte has come (#736), when it is under way
 /// and that is known.
 fn finishing_fraction(snap: Option<&Snapshot>) -> Option<f64> {
-    use mdm_engine::download::State;
+    use LDM_engine::download::State;
     let s = snap.filter(|s| matches!(s.state, State::Verifying | State::Merging))?;
     s.finishing.map(|f| f.clamp(0.0, 1.0))
 }
@@ -2716,7 +2716,7 @@ fn segment_bar(p: &egui::Painter, o: Pos2, item: &Item, segments: &[(u64, f64)])
 /// What the Pause button does (`pause_button` says it): resume a stopped download, keep an
 /// endless stream (#1780, its only way to be kept), else pause (a live recording is saved by
 /// the app's `halt`).
-fn pause_action(running: bool, live: Option<mdm_tools::video::LiveState>, endless: bool) -> Action {
+fn pause_action(running: bool, live: Option<LDM_tools::video::LiveState>, endless: bool) -> Action {
     if !running {
         Action::Resume
     } else if endless && live.is_none() {
@@ -2732,10 +2732,10 @@ fn pause_action(running: bool, live: Option<mdm_tools::video::LiveState>, endles
 /// button, its other stops keep nothing.
 pub(crate) fn pause_button(
     status: Status,
-    live: Option<mdm_tools::video::LiveState>,
+    live: Option<LDM_tools::video::LiveState>,
     endless: bool,
 ) -> (&'static str, ButtonKind) {
-    use mdm_tools::video::LiveState;
+    use LDM_tools::video::LiveState;
     match live {
         // i18n: button in a live stream's progress window: stop recording it and keep what was recorded as a video file
         Some(LiveState::Recording) => (crate::i18n::mark("Stop and save"), ButtonKind::Normal),
@@ -2768,8 +2768,8 @@ pub(crate) fn pause_labels(live_stream: bool, endless: bool) -> &'static [&'stat
 
 /// A live stream's status (yt-dlp says no progress as it records): being saved, or recording;
 /// before what any other download's says ("Receiving data...", "Connecting...").
-fn live_status(live: Option<mdm_tools::video::LiveState>) -> Option<&'static str> {
-    use mdm_tools::video::LiveState;
+fn live_status(live: Option<LDM_tools::video::LiveState>) -> Option<&'static str> {
+    use LDM_tools::video::LiveState;
     match live? {
         // i18n: a live stream's status: stopped, and what was recorded being made into the video file kept
         LiveState::Saving => Some(crate::i18n::t("Saving...")),
@@ -2778,18 +2778,18 @@ fn live_status(live: Option<mdm_tools::video::LiveState>) -> Option<&'static str
     }
 }
 
-/// Why yt-dlp downloads a video itself rather than MDM's engine (#769), as one short line.
-fn helper_line(why: &mdm_tools::streams::Helper) -> String {
-    use mdm_tools::streams::Helper;
+/// Why yt-dlp downloads a video itself rather than LDM's engine (#769), as one short line.
+fn helper_line(why: &LDM_tools::streams::Helper) -> String {
+    use LDM_tools::streams::Helper;
     match why {
-        // i18n: progress window, a video's line: MDM's own downloader can't take a live broadcast, so the helper program yt-dlp records it
+        // i18n: progress window, a video's line: LDM's own downloader can't take a live broadcast, so the helper program yt-dlp records it
         Helper::Live => crate::i18n::t("yt-dlp downloads it itself: a live stream").to_owned(),
         Helper::Pieces(_) => {
             // i18n: progress window, a video's line: a stream sent in many small pieces of a rare kind (Adobe HDS, Smooth Streaming), which the helper program yt-dlp downloads itself
             crate::i18n::t("yt-dlp downloads it itself: a stream in pieces").to_owned()
         }
         Helper::Protocol(protocol) => crate::i18n::fmt(
-            // i18n: progress window, a video's line: {protocol} = a streaming protocol's short name (rtmp, rtsp, mms); MDM's own downloader doesn't speak it, so the helper program yt-dlp downloads it
+            // i18n: progress window, a video's line: {protocol} = a streaming protocol's short name (rtmp, rtsp, mms); LDM's own downloader doesn't speak it, so the helper program yt-dlp downloads it
             crate::i18n::t("yt-dlp downloads it itself: {protocol}"),
             &[("protocol", &protocol.to_ascii_uppercase())],
         ),
@@ -2797,7 +2797,7 @@ fn helper_line(why: &mdm_tools::streams::Helper) -> String {
             // i18n: progress window, a video's line: the stream is copy-protected (DRM), left to the helper program yt-dlp, which refuses it
             crate::i18n::t("yt-dlp downloads it itself: protected (DRM)").to_owned()
         }
-        // i18n: progress window, a video's line: the helper program yt-dlp gave no address MDM's own downloader could use
+        // i18n: progress window, a video's line: the helper program yt-dlp gave no address LDM's own downloader could use
         Helper::NoAddress => crate::i18n::t("yt-dlp downloads it itself").to_owned(),
     }
 }
@@ -2943,7 +2943,7 @@ fn connections(ui: &mut Ui, p: &egui::Painter, o: Pos2, snap: Option<&Snapshot>)
         let mirror = c
             .mirror
             .and_then(|i| snap.and_then(|s| s.mirrors.get(i)))
-            .map(mdm_engine::MirrorView::place);
+            .map(LDM_engine::MirrorView::place);
         let info = conn_info(&c.status, mirror.as_deref());
         // The Info column ends at the scrollbar.
         let (rect, cut) = winui::text_fit(
@@ -3029,7 +3029,7 @@ mod tests {
     /// stream's window lays the button out for "Stop and save".
     #[test]
     fn a_recording_live_streams_pause_button_stops_and_saves_it() {
-        use mdm_tools::video::LiveState;
+        use LDM_tools::video::LiveState;
         let label = |status, live| pause_button(status, live, false).0;
         let enabled = |status, live| pause_button(status, live, false).1 != ButtonKind::Disabled;
         let recording = Some(LiveState::Recording);
@@ -3095,7 +3095,7 @@ mod tests {
     /// resumes.
     #[test]
     fn only_an_endless_streams_button_keeps_it() {
-        use mdm_tools::video::LiveState;
+        use LDM_tools::video::LiveState;
         assert!(matches!(pause_action(true, None, true), Action::Keep));
         assert!(matches!(pause_action(true, None, false), Action::Pause));
         let recording = Some(LiveState::Recording);
@@ -3112,7 +3112,7 @@ mod tests {
     /// would ("Receiving data...", "Connecting..."); any other download has none of its own.
     #[test]
     fn a_live_stream_says_it_is_saved_or_recorded_first() {
-        use mdm_tools::video::LiveState;
+        use LDM_tools::video::LiveState;
         assert_eq!(live_status(Some(LiveState::Saving)), Some("Saving..."));
         assert_eq!(
             live_status(Some(LiveState::Recording)),
@@ -3522,3 +3522,4 @@ mod glide_tests {
         }
     }
 }
+

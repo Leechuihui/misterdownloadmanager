@@ -41,7 +41,7 @@ impl Step {
             Step::Language => crate::i18n::mark("Language"),
             // i18n: a step of the first start's setup window: yt-dlp, ffmpeg and Node.js, the programs that download videos
             Step::Helpers => crate::i18n::mark("Video helpers"),
-            // i18n: a step of the first start's setup window: the extension that hands the browser's downloads to MDM
+            // i18n: a step of the first start's setup window: the extension that hands the browser's downloads to LDM
             Step::Extension => crate::i18n::mark("Browser extension"),
         }
     }
@@ -207,7 +207,7 @@ impl Setup {
             ctx,
             "setup",
             // i18n: title of the first start's setup window (the language, the video helpers, the browser extension)
-            "Welcome to Mister Download Manager",
+            "Welcome to 自由高速下载器",
             [W, h],
             false,
             winui::BG(),
@@ -244,7 +244,7 @@ impl Setup {
                 crate::i18n::t("Choose a language"),
                 // i18n: the first start's setup window, under "Choose a language"
                 crate::i18n::t(
-                    "Mister Download Manager shows every window in it. View → Language changes it later.",
+                    "自由高速下载器 shows every window in it. View → Language changes it later.",
                 ),
             ),
             Step::Helpers => match &self.helpers {
@@ -504,3 +504,4 @@ mod tests {
         assert_eq!(flow.step(), Step::Language);
     }
 }
+

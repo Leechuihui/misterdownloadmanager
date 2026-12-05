@@ -1,4 +1,4 @@
-//! Mister Download Manager download engine. See notes/ENGINE.md.
+//! 自由高速下载器 download engine. See notes/ENGINE.md.
 
 pub mod agent;
 pub mod browserlike;
@@ -46,3 +46,4 @@ pub use server::Server;
 pub use sites::Refusal;
 pub use tls::{AllowedCert, CertDetails, CertInfo, CertProblem, CertRefusal};
 pub use unlock::{ServiceFault, Unlocked, Unlocker};
+

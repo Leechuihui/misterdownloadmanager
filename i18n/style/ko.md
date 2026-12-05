@@ -1,4 +1,4 @@
-<!-- How Korean writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Korean writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - 명령과 버튼에는 짧은 동작명이나 동작 구를 사용하고, 문장형 종결어미와 마침표는 쓰지 않습니다. (다운로드; 모두 취소)
 - 메뉴 항목은 기능이나 동작을 간결하게 나타냅니다. 하위 메뉴는 >로 구분합니다. (파일 > 다운로드 추가)
 - 확인란에는 선택할 옵션이나 상태를 나타내는 구를 씁니다. 명령문이나 문장부호는 피합니다. (완료 후 창 닫기)
@@ -16,3 +16,4 @@
 - 한국어의 기본 어순에 맞춰 조건이나 시간 정보를 동사 앞에 두고, 동사와 서술어는 문장 끝에 둡니다. (다운로드가 완료되면 알림을 표시합니다.)
 - 널리 쓰이는 기술 용어는 자연스러운 한글 표기를 사용합니다. 낯선 외국어를 불필요하게 병기하거나 영어 복수형을 남기지 않습니다. (링크 추가; 파일을 업로드합니다.)
 - 변수와 자리 표시자는 원문 표기를 유지하고 한국어 문법에 맞게 주변을 구성합니다. 수량 뒤에는 알맞은 단위를 씁니다. ({n}개 파일; {file} 다운로드가 완료되었습니다.)
+

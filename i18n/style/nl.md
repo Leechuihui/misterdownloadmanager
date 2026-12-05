@@ -1,4 +1,4 @@
-<!-- How Dutch writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Dutch writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Gebruik een neutrale, zakelijke en toegankelijke toon. Spreek de gebruiker aan met u; laat de aanspreekvorm weg als dat natuurlijk kan. (Wilt u deze download verwijderen?; Download voltooid.)
 - Formuleer opdrachten in menu's en als knopteksten doorgaans met een infinitief, niet als bevel. (Downloaden; Pauzeren)
 - Gebruik voor menu-items korte infinitieven of zelfstandige naamwoorden. Houd de formulering gelijk aan die van vergelijkbare opdrachten. (Bestand openen; Instellingen)
@@ -19,3 +19,4 @@
 - Gebruik het beletselteken om aan te geven dat een actie bezig is. Gebruik het teken zonder voorafgaande spatie. (Controleren…; Downloaden…)
 - Gebruik aanhalingstekens alleen als ze nodig zijn om tekst letterlijk aan te halen. Gebruik Nederlandse aanhalingstekens en zet leestekens volgens de Nederlandse schrijfwijze. (Het bestand ‘installatie.exe’ is gedownload.; De melding ‘Download voltooid’ wordt weergegeven.)
 - Gebruik ingeburgerde leenwoorden waar die gangbaar zijn, maar vertaal gewone opdrachten en systeemtermen. Vermijd onnodige Engelse tekst en Engelse samenstellingen. (downloaden; uploaden)
+

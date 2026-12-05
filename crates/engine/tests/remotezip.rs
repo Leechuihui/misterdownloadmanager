@@ -8,10 +8,10 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use mdm_engine::download::State;
-use mdm_engine::remotezip::{self, Entry, Fetch, Listing, Pick, Problem, TAIL};
-use mdm_engine::{Error, Options};
-use mdm_labserver::{Config, LabServer, zip};
+use LDM_engine::download::State;
+use LDM_engine::remotezip::{self, Entry, Fetch, Listing, Pick, Problem, TAIL};
+use LDM_engine::{Error, Options};
+use LDM_labserver::{Config, LabServer, zip};
 
 fn opts() -> Options {
     Options {
@@ -364,3 +364,4 @@ async fn tables_that_dont_add_up_are_refused_unread() {
         other => panic!("{other:?}"),
     }
 }
+

@@ -1,6 +1,6 @@
 //! The phone browser's native calls (`BrowserNative.kt`): what its screens ask of the app
-//! (`mdm_app::phonebrowser`: texts, the edition's refusals, downloads and videos handed to the
-//! engine) and the ad blocker (`mdm_adblock`), asked from WebView's threads for every request.
+//! (`LDM_app::phonebrowser`: texts, the edition's refusals, downloads and videos handed to the
+//! engine) and the ad blocker (`LDM_adblock`), asked from WebView's threads for every request.
 
 use jni::objects::{JObject, JString};
 
@@ -22,40 +22,40 @@ fn java<'a>(env: &mut jni::Env<'a>, s: Option<String>) -> jni::errors::Result<JS
 
 /// `BrowserNative.nativeTexts()`: every word the browser shows, in the interface's language.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nativeTexts<'local>(
+pub extern "system" fn Java_com_libredownloadmanager_android_BrowserNative_nativeTexts<'local>(
     mut env: jni::EnvUnowned<'local>,
     _this: JObject<'local>,
 ) -> JString<'local> {
-    env.with_env(|env| java(env, Some(mdm_app::phonebrowser::texts_json())))
+    env.with_env(|env| java(env, Some(LDM_app::phonebrowser::texts_json())))
         .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
 }
 
 /// `BrowserNative.nativeNotice()`: what the browser says as it comes to the front (Download
 /// video, opened from it, added the video), once; null when nothing.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nativeNotice<'local>(
+pub extern "system" fn Java_com_libredownloadmanager_android_BrowserNative_nativeNotice<'local>(
     mut env: jni::EnvUnowned<'local>,
     _this: JObject<'local>,
 ) -> JString<'local> {
-    env.with_env(|env| java(env, mdm_app::phonebrowser::take_notice()))
+    env.with_env(|env| java(env, LDM_app::phonebrowser::take_notice()))
         .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
 }
 
 /// `BrowserNative.nativeEngines()`: the search engines to choose from (JSON).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nativeEngines<
+pub extern "system" fn Java_com_libredownloadmanager_android_BrowserNative_nativeEngines<
     'local,
 >(
     mut env: jni::EnvUnowned<'local>,
     _this: JObject<'local>,
 ) -> JString<'local> {
-    env.with_env(|env| java(env, Some(mdm_app::phonebrowser::engines_json())))
+    env.with_env(|env| java(env, Some(LDM_app::phonebrowser::engines_json())))
         .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
 }
 
 /// `BrowserNative.nativeRefused(url)`: why this edition doesn't offer `url` (null: it does).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nativeRefused<
+pub extern "system" fn Java_com_libredownloadmanager_android_BrowserNative_nativeRefused<
     'local,
 >(
     mut env: jni::EnvUnowned<'local>,
@@ -64,15 +64,15 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nati
 ) -> JString<'local> {
     env.with_env(|env| {
         let url = text(env, &url)?;
-        java(env, mdm_app::phonebrowser::refused(&url))
+        java(env, LDM_app::phonebrowser::refused(&url))
     })
     .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
 }
 
-/// `BrowserNative.nativeDownload(json)`: a caught download to MDM; null when it was added, else
+/// `BrowserNative.nativeDownload(json)`: a caught download to LDM; null when it was added, else
 /// why not.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nativeDownload<
+pub extern "system" fn Java_com_libredownloadmanager_android_BrowserNative_nativeDownload<
     'local,
 >(
     mut env: jni::EnvUnowned<'local>,
@@ -81,7 +81,7 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nati
 ) -> JString<'local> {
     env.with_env(|env| {
         let json = text(env, &json)?;
-        java(env, mdm_app::phonebrowser::download(&json).err())
+        java(env, LDM_app::phonebrowser::download(&json).err())
     })
     .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
 }
@@ -89,21 +89,21 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nati
 /// `BrowserNative.nativeVideo(json)`: a video page to the Download video window; null when it
 /// went, else why not.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nativeVideo<'local>(
+pub extern "system" fn Java_com_libredownloadmanager_android_BrowserNative_nativeVideo<'local>(
     mut env: jni::EnvUnowned<'local>,
     _this: JObject<'local>,
     json: JString<'local>,
 ) -> JString<'local> {
     env.with_env(|env| {
         let json = text(env, &json)?;
-        java(env, mdm_app::phonebrowser::video(&json).err())
+        java(env, LDM_app::phonebrowser::video(&json).err())
     })
     .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
 }
 
-/// `BrowserNative.nativeAddLink(url)`: a page's address to MDM's Add link.
+/// `BrowserNative.nativeAddLink(url)`: a page's address to LDM's Add link.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nativeAddLink<
+pub extern "system" fn Java_com_libredownloadmanager_android_BrowserNative_nativeAddLink<
     'local,
 >(
     mut env: jni::EnvUnowned<'local>,
@@ -112,16 +112,16 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nati
 ) {
     env.with_env(|env| -> jni::errors::Result<()> {
         let url = text(env, &url)?;
-        mdm_app::phonebrowser::add_link(&url);
+        LDM_app::phonebrowser::add_link(&url);
         Ok(())
     })
     .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
 }
 
-/// `BrowserNative.nativeShowTab(name)`: the browser's bottom bar asked for another of MDM's
-/// pages (`downloads`, `queues`, `settings`): MDM's screen shows it when it comes to the front.
+/// `BrowserNative.nativeShowTab(name)`: the browser's bottom bar asked for another of LDM's
+/// pages (`downloads`, `queues`, `settings`): LDM's screen shows it when it comes to the front.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nativeShowTab<
+pub extern "system" fn Java_com_libredownloadmanager_android_BrowserNative_nativeShowTab<
     'local,
 >(
     mut env: jni::EnvUnowned<'local>,
@@ -130,16 +130,16 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nati
 ) {
     env.with_env(|env| -> jni::errors::Result<()> {
         let name = text(env, &name)?;
-        mdm_app::phonebrowser::show_tab(&name);
+        LDM_app::phonebrowser::show_tab(&name);
         Ok(())
     })
     .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
 }
 
-/// `BrowserNative.nativeFetchList(url, path)`: a block list downloaded with MDM's engine; null
+/// `BrowserNative.nativeFetchList(url, path)`: a block list downloaded with LDM's engine; null
 /// when it is in place, else why not.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nativeFetchList<
+pub extern "system" fn Java_com_libredownloadmanager_android_BrowserNative_nativeFetchList<
     'local,
 >(
     mut env: jni::EnvUnowned<'local>,
@@ -150,7 +150,7 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nati
     env.with_env(|env| {
         let url = text(env, &url)?;
         let path = text(env, &path)?;
-        let out = mdm_app::phonebrowser::fetch_list(&url, std::path::Path::new(&path)).err();
+        let out = LDM_app::phonebrowser::fetch_list(&url, std::path::Path::new(&path)).err();
         java(env, out)
     })
     .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
@@ -160,7 +160,7 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nati
 /// (its saved engine, or the lists compiled). The rules compiled, 0 when the saved engine was
 /// read, -1 when there was nothing to load.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nativeAdblockLoad<
+pub extern "system" fn Java_com_libredownloadmanager_android_BrowserNative_nativeAdblockLoad<
     'local,
 >(
     mut env: jni::EnvUnowned<'local>,
@@ -172,7 +172,7 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nati
         let dir = text(env, &dir)?;
         let started = std::time::Instant::now();
         Ok(
-            match mdm_adblock::load_dir(std::path::Path::new(&dir), rebuild != 0) {
+            match LDM_adblock::load_dir(std::path::Path::new(&dir), rebuild != 0) {
                 Ok(rules) => {
                     log::info!(
                         "the ad blocker: loaded in {} ms ({rules} rules compiled)",
@@ -192,7 +192,7 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nati
 
 /// `BrowserNative.nativeBlock(url, source, accept, mainFrame)`: 1 when the request is blocked.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nativeBlock<'local>(
+pub extern "system" fn Java_com_libredownloadmanager_android_BrowserNative_nativeBlock<'local>(
     mut env: jni::EnvUnowned<'local>,
     _this: JObject<'local>,
     url: JString<'local>,
@@ -204,17 +204,17 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nati
         let url = text(env, &url)?;
         let source = text(env, &source)?;
         let accept = text(env, &accept)?;
-        let kind = mdm_adblock::request_type(&url, &accept, main_frame != 0);
-        Ok(jni::sys::jint::from(mdm_adblock::should_block(
+        let kind = LDM_adblock::request_type(&url, &accept, main_frame != 0);
+        Ok(jni::sys::jint::from(LDM_adblock::should_block(
             &url, &source, kind,
         )))
     })
     .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
 }
 
-/// `BrowserNative.nativeCosmetic(url)`: the page's hiding rules (JSON, `mdm_adblock::cosmetic`).
+/// `BrowserNative.nativeCosmetic(url)`: the page's hiding rules (JSON, `LDM_adblock::cosmetic`).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nativeCosmetic<
+pub extern "system" fn Java_com_libredownloadmanager_android_BrowserNative_nativeCosmetic<
     'local,
 >(
     mut env: jni::EnvUnowned<'local>,
@@ -223,14 +223,14 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nati
 ) -> JString<'local> {
     env.with_env(|env| {
         let url = text(env, &url)?;
-        java(env, Some(mdm_adblock::cosmetic(&url)))
+        java(env, Some(LDM_adblock::cosmetic(&url)))
     })
     .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
 }
 
 /// `BrowserNative.nativeHidden(classes, ids, exceptions)`: the generic hiding rules for them.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nativeHidden<'local>(
+pub extern "system" fn Java_com_libredownloadmanager_android_BrowserNative_nativeHidden<'local>(
     mut env: jni::EnvUnowned<'local>,
     _this: JObject<'local>,
     classes: JString<'local>,
@@ -241,7 +241,8 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_BrowserNative_nati
         let classes = text(env, &classes)?;
         let ids = text(env, &ids)?;
         let exceptions = text(env, &exceptions)?;
-        java(env, Some(mdm_adblock::hidden(&classes, &ids, &exceptions)))
+        java(env, Some(LDM_adblock::hidden(&classes, &ids, &exceptions)))
     })
     .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
 }
+

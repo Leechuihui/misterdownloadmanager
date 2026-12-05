@@ -3,7 +3,7 @@
 # its rules in tools/useragents/gate.py):
 #
 # 1. candidates: Chrome's and Firefox's current releases (their own feeds), plus the list's own;
-# 2. probe: in every environment MDM ships (the yt-dlp builds it runs: Windows', macOS', Linux's,
+# 2. probe: in every environment LDM ships (the yt-dlp builds it runs: Windows', macOS', Linux's,
 #    and Android's zipapp under a plain Python with no curl_cffi), each test video of
 #    tools/useragents/videos.json is looked up as yt-dlp's own User-Agent (the baseline) and as
 #    each candidate, metadata only (`-J`), never a download; one environment at a time, a few
@@ -151,7 +151,7 @@ jobs:
         run: |
           tmp="$RUNNER_TEMP"
           if command -v cygpath >/dev/null; then tmp=$(cygpath -m "$RUNNER_TEMP"); fi
-          # MDM tells yt-dlp which JavaScript runtime to use (Node.js on a computer, QuickJS on a
+          # LDM tells yt-dlp which JavaScript runtime to use (Node.js on a computer, QuickJS on a
           # phone); here the runner's Node.js. It solves YouTube's page challenges; the requests'
           # identity is the User-Agent under test.
           python_arg=()
@@ -303,3 +303,4 @@ jobs:
             gh issue create --repo "$REPO" --label user-agents \
               --title "User-Agent list: the daily test's news" --body-file "$body"
           fi
+

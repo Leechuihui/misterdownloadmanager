@@ -1,5 +1,5 @@
 # The Android release, built by GitHub's runners instead of the maintainer's computer, unsigned:
-# libmdm.so with the release profile (fat LTO) for each edition and ABI in parallel (six jobs),
+# libLDM.so with the release profile (fat LTO) for each edition and ABI in parallel (six jobs),
 # then one job makes the Google Play edition's AAB and the full edition's APKs from them with the
 # same script a release built locally uses (tools/android/build-android.mjs release --unsigned
 # --native), checks them (tools/android/verify-release.mjs) and records their build provenance.
@@ -52,12 +52,12 @@ jobs:
       - name: One version, and never a pre-release tag
         run: python3 tools/release/version.py check
 
-  # libmdm.so for one edition and one ABI, as the Gradle build's own Rust step makes it
+  # libLDM.so for one edition and one ABI, as the Gradle build's own Rust step makes it
   # (cargoBuild<Edition>, the release profile). Its dependencies' build is cached per ABI (both
-  # editions read it; runs on main write it, a tag's run reads main's): MDM's own crates are left
+  # editions read it; runs on main write it, a tag's run reads main's): LDM's own crates are left
   # out of the cache, as they change with every commit and fat LTO builds them again anyway.
   native:
-    name: libmdm.so (${{ matrix.edition }}, ${{ matrix.abi }})
+    name: libLDM.so (${{ matrix.edition }}, ${{ matrix.abi }})
     needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 180
@@ -113,7 +113,7 @@ jobs:
       - name: Linux packages
         timeout-minutes: 20
         run: |
-          echo 'Acquire::Retries "3"; Acquire::http::Timeout "30"; Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/80-mdm-ci >/dev/null
+          echo 'Acquire::Retries "3"; Acquire::http::Timeout "30"; Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/80-LDM-ci >/dev/null
           sudo apt-get update
           sudo apt-get install -y cmake libclang-dev
 
@@ -138,15 +138,15 @@ jobs:
           key: android-release-${{ matrix.abi }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'rust-toolchain.toml') }}
           restore-keys: android-release-${{ matrix.abi }}-
 
-      - name: libmdm.so
+      - name: libLDM.so
         run: |
           start=$(date +%s)
-          node tools/android/build-android.mjs ${{ matrix.task }} -Pmdm.abis=${{ matrix.abi }} -Pmdm.cargoProfile=release --no-daemon --console=plain
-          so=android/app/build/generated/rust/${{ matrix.edition }}/${{ matrix.abi }}/libmdm.so
+          node tools/android/build-android.mjs ${{ matrix.task }} -PLDM.abis=${{ matrix.abi }} -PLDM.cargoProfile=release --no-daemon --console=plain
+          so=android/app/build/generated/rust/${{ matrix.edition }}/${{ matrix.abi }}/libLDM.so
           ls -l "$(dirname "$so")"
           echo "| ${{ matrix.edition }} | ${{ matrix.abi }} | $(( ($(date +%s) - start) / 60 )) min | $(stat -c %s "$so") bytes | ${{ steps.rust-cache.outputs.cache-matched-key || 'none' }} |" >> "$GITHUB_STEP_SUMMARY"
 
-      # MDM's own crates out (rebuilt by every commit), the rest kept for the next run. A cache
+      # LDM's own crates out (rebuilt by every commit), the rest kept for the next run. A cache
       # step never fails the release: at worst the next run builds the dependencies again.
       - name: Rust cache, trimmed
         id: trim
@@ -163,7 +163,7 @@ jobs:
             for d in deps .fingerprint build; do
               [ -d "$t/$d" ] || continue
               find "$t/$d" -mindepth 1 -maxdepth 1 \
-                \( -name '*mdm*' -o -name '*misterdownloadmanager*' -o -name 'launcher-*' -o -name 'liblauncher-*' \) \
+                \( -name '*LDM*' -o -name '*libredownloadmanager*' -o -name 'launcher-*' -o -name 'liblauncher-*' \) \
                 -exec rm -rf {} +
             done
           done
@@ -219,7 +219,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
 
-      # MDM's own ffmpeg for each ABI: main's build of this recipe, from the cache (built here
+      # LDM's own ffmpeg for each ABI: main's build of this recipe, from the cache (built here
       # when the recipe changed since).
       - uses: ./.github/actions/ffmpeg-android
         with:
@@ -244,7 +244,7 @@ jobs:
         env:
           VERSION_NAME: ${{ inputs.version_name }}
         run: |
-          # Another versionName is MDM's format with Cargo.toml's release (build.gradle.kts checks).
+          # Another versionName is LDM's format with Cargo.toml's release (build.gradle.kts checks).
           if [ -n "$VERSION_NAME" ] && ! python3 tools/release/version.py get base --of "$VERSION_NAME" >/dev/null; then
             echo "version_name: $VERSION_NAME isn't a version (0.6.0, 0.6.0-pre.1)" >&2
             exit 1
@@ -259,7 +259,7 @@ jobs:
       # this commit; sign-release.mjs checks it (gh attestation verify) before it signs.
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: ${{ runner.temp }}/release/MisterDownloadManager-*
+          subject-path: ${{ runner.temp }}/release/libredownloadmanager-*
 
       - name: Summary
         run: |
@@ -279,7 +279,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  # The lab server the emulator's smoke test downloads from (below), built while libmdm.so is.
+  # The lab server the emulator's smoke test downloads from (below), built while libLDM.so is.
   labserver:
     name: Lab server
     runs-on: ubuntu-latest
@@ -292,7 +292,7 @@ jobs:
       - name: Build
         run: |
           rustup show active-toolchain || rustup toolchain install
-          cargo build -p mdm-labserver --locked
+          cargo build -p LDM-labserver --locked
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -339,11 +339,11 @@ jobs:
           mkdir -p "$apks"
           ks="$RUNNER_TEMP/throwaway.p12"
           keytool -genkeypair -keystore "$ks" -storetype PKCS12 -storepass android -keypass android \
-            -alias throwaway -keyalg RSA -keysize 2048 -validity 2 -dname "CN=MDM CI throwaway" -noprompt
+            -alias throwaway -keyalg RSA -keysize 2048 -validity 2 -dname "CN=LDM CI throwaway" -noprompt
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           echo "build-tools: $tools"
-          full=$(ls "$RUNNER_TEMP"/release/MisterDownloadManager-*-android-x86_64*.apk)
-          aab=$(ls "$RUNNER_TEMP"/release/MisterDownloadManager-*-android-play*.aab)
+          full=$(ls "$RUNNER_TEMP"/release/libredownloadmanager-*-android-x86_64*.apk)
+          aab=$(ls "$RUNNER_TEMP"/release/libredownloadmanager-*-android-play*.aab)
           # The full edition's APK as it was built (aligned, 16 KB pages), signed. (Unsigned, the
           # release's files are named ...-unsigned.apk and ...-unsigned.aab.)
           if ! "$tools/zipalign" -c -P 16 4 "$full" > /dev/null; then
@@ -403,3 +403,4 @@ jobs:
           path: ${{ runner.temp }}/smoke
           if-no-files-found: warn
           retention-days: 30
+

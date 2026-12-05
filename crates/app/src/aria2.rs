@@ -1,5 +1,5 @@
 //! The aria2 RPC server's side in the app (#2171; the server is crates/aria2): starting it as
-//! Options says, and answering its questions ([`mdm_ipc::aria2::Ask`]) from the list: every
+//! Options says, and answering its questions ([`LDM_ipc::aria2::Ask`]) from the list: every
 //! download as aria2's programs see it, adds with their options, and actions by GID. A child
 //! module of `app` (as `phone`), so it acts through the App's own methods: a download added so
 //! is added, started, queued, paused and removed exactly as the list's own are.
@@ -12,7 +12,7 @@
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 
-use mdm_ipc::aria2::{Act, Acted, Add, Answer, Ask, Change, Global, Row, Snapshot, TorrentRow};
+use LDM_ipc::aria2::{Act, Acted, Add, Answer, Ask, Change, Global, Row, Snapshot, TorrentRow};
 
 use super::App;
 use crate::model::{Aria2Tag, Category, Item, Status};
@@ -47,25 +47,25 @@ pub struct Lookup {
 
 /// A new secret: 128 random bits from the system's generator, in hex.
 pub fn new_secret() -> String {
-    mdm_remote::devices::random(16)
+    LDM_remote::devices::random(16)
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect()
 }
 
-/// A secret the user typed is taken when it has at least this many characters (MDM's own are
+/// A secret the user typed is taken when it has at least this many characters (LDM's own are
 /// 32).
 pub const MIN_SECRET: usize = 16;
 
 /// The server for `settings`, started (or not) as they say.
 pub fn start(
     rt: &tokio::runtime::Handle,
-    sink: mdm_ipc::Sink,
+    sink: LDM_ipc::Sink,
     settings: &Settings,
-) -> mdm_aria2::Server {
-    let server = mdm_aria2::Server::new(
+) -> LDM_aria2::Server {
+    let server = LDM_aria2::Server::new(
         rt.clone(),
-        std::sync::Arc::new(mdm_aria2::SinkBackend(sink)),
+        std::sync::Arc::new(LDM_aria2::SinkBackend(sink)),
         crate::help::VERSION,
     );
     server.apply(config(settings));
@@ -74,11 +74,11 @@ pub fn start(
 
 /// Where and whether to listen, from `settings`: 127.0.0.1, and with the local network allowed,
 /// the remote control's Listen on addresses (every local network address by default).
-pub fn config(settings: &Settings) -> mdm_aria2::Config {
+pub fn config(settings: &Settings) -> LDM_aria2::Config {
     let network = if settings.aria2_network {
         let listen = settings.remote_listen.trim();
         // Remote's "this computer only" leaves nothing more.
-        mdm_remote::addrs::chosen(listen, &mdm_engine::net::adapters())
+        LDM_remote::addrs::chosen(listen, &LDM_engine::net::adapters())
             .into_iter()
             .filter(|ip| !ip.is_loopback())
             .collect()
@@ -86,7 +86,7 @@ pub fn config(settings: &Settings) -> mdm_aria2::Config {
         Vec::new()
     };
     let remote = crate::remote::config(settings);
-    mdm_aria2::Config {
+    LDM_aria2::Config {
         on: settings.aria2_on,
         port: settings.aria2_port,
         network,
@@ -153,8 +153,8 @@ fn root_of(p: &Path) -> Option<Root> {
     }
 }
 
-/// Why an add's `dir` is refused, given MDM's download folders (`roots`). A program on this
-/// computer (`local`) may choose any folder, as MDM's command line can, but a network share only
+/// Why an add's `dir` is refused, given LDM's download folders (`roots`). A program on this
+/// computer (`local`) may choose any folder, as LDM's command line can, but a network share only
 /// when it is one of `roots` (or inside one), and never a device. Everyone else (a web page, a
 /// browser add-on, the local network) only `roots` or a folder inside one, and never a share,
 /// device or `\\?\` path, even one of them: the folder rule of the local network.
@@ -164,10 +164,10 @@ fn dir_refused(dir: &Path, local: bool, roots: &[PathBuf]) -> Option<&'static st
         (Some(Root::Device), _) => Some("dir: a device's path isn't a folder"),
         (Some(_), false) => Some("dir: a network share isn't taken from here"),
         (Some(Root::Share), true) if !ours => {
-            Some("dir: a network share must be one of MDM's download folders")
+            Some("dir: a network share must be one of LDM's download folders")
         }
         (_, false) if !ours => Some(
-            "dir: from a web page, a browser add-on or the local network, it must be one of MDM's download folders",
+            "dir: from a web page, a browser add-on or the local network, it must be one of LDM's download folders",
         ),
         _ => None,
     }
@@ -188,7 +188,7 @@ fn status_of(i: &Item, queued: bool) -> &'static str {
     }
 }
 
-/// aria2's code for a failure, from what MDM says of it (its exit statuses: 3 not found, 24
+/// aria2's code for a failure, from what LDM says of it (its exit statuses: 3 not found, 24
 /// not authorized, 9 disk full, 19 name not resolved, 2 time-out, 6 network, 1 the rest).
 fn error_code(why: &str) -> u8 {
     let w = why.to_ascii_lowercase();
@@ -213,7 +213,7 @@ impl App {
     /// The aria2 RPC's question `ask`, answered as JSON ([`Answer`]); refused while it is off.
     pub(super) fn aria2_answer(&mut self, ask: &Ask) -> String {
         let answer = if !self.settings.aria2_on {
-            Answer::Error("the aria2 RPC is off in MDM".into())
+            Answer::Error("the aria2 RPC is off in LDM".into())
         } else {
             match ask {
                 Ask::List => Answer::Snapshot(self.aria2_snapshot()),
@@ -230,7 +230,7 @@ impl App {
         i.aria2
             .as_ref()
             .and_then(|t| t.gid.clone())
-            .unwrap_or_else(|| mdm_ipc::aria2::gid_of(i.id))
+            .unwrap_or_else(|| LDM_ipc::aria2::gid_of(i.id))
     }
 
     /// The downloads aria2's programs see: the list's (but a private window's, those cleared
@@ -361,9 +361,9 @@ impl App {
     /// The most connections a download may have (Options → Connection).
     fn aria2_max_connections(&self) -> u32 {
         if self.settings.many_connections {
-            mdm_engine::download::MAX_CONNECTIONS_UNLOCKED
+            LDM_engine::download::MAX_CONNECTIONS_UNLOCKED
         } else {
-            mdm_engine::download::MAX_CONNECTIONS
+            LDM_engine::download::MAX_CONNECTIONS
         }
     }
 
@@ -379,7 +379,7 @@ impl App {
                 .any(|r| r.gid == gid)
     }
 
-    /// MDM's download folders: the default one and each category's ([`dir_refused`]).
+    /// LDM's download folders: the default one and each category's ([`dir_refused`]).
     fn aria2_roots(&self) -> Vec<PathBuf> {
         let mut roots = vec![self.downloads.clone()];
         roots.extend(
@@ -409,13 +409,13 @@ impl App {
             return fail(why);
         }
         let torrent = match (&a.torrent, &a.uri) {
-            (Some(bytes), _) => Some((mdm_torrent::Source::File(bytes.clone()), false)),
-            (None, Some(u)) => mdm_torrent::Source::magnet(u.trim()).map(|m| (m, true)),
+            (Some(bytes), _) => Some((LDM_torrent::Source::File(bytes.clone()), false)),
+            (None, Some(u)) => LDM_torrent::Source::magnet(u.trim()).map(|m| (m, true)),
             _ => None,
         };
         if let Some((source, from_magnet)) = torrent {
             let name = match &source {
-                mdm_torrent::Source::File(_) => "torrent".to_owned(),
+                LDM_torrent::Source::File(_) => "torrent".to_owned(),
                 _ => a
                     .uri
                     .as_deref()
@@ -461,9 +461,9 @@ impl App {
             .uri
             .as_deref()
             .and_then(|u| url::Url::parse(u.trim()).ok())
-            .filter(mdm_engine::supported)
+            .filter(LDM_engine::supported)
         else {
-            return fail("not an address MDM downloads");
+            return fail("not an address LDM downloads");
         };
         // Its own request: a Referer or User-Agent given as a header goes where those go.
         let mut headers = Vec::new();
@@ -477,7 +477,7 @@ impl App {
                 headers.push((k.clone(), v.clone()));
             }
         }
-        let cmd = mdm_ipc::Command {
+        let cmd = LDM_ipc::Command {
             url: Some(url.to_string()),
             referer: referer.clone(),
             user_agent: user_agent.clone(),
@@ -492,10 +492,10 @@ impl App {
         let given = a
             .out
             .as_deref()
-            .map(mdm_engine::naming::sanitize)
+            .map(LDM_engine::naming::sanitize)
             .filter(|n| !n.is_empty() && n != "download");
         let name = given.clone().unwrap_or_else(|| {
-            mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url))
+            LDM_engine::naming::sanitize(&LDM_engine::naming::file_name(None, &url))
         });
         let category = Category::of_download(&name, url.as_str(), &cmd);
         let dir: PathBuf = a
@@ -503,7 +503,7 @@ impl App {
             .clone()
             .unwrap_or_else(|| self.settings.save_dir(category, &self.downloads));
         // Numbered on as it starts if the name is taken then (#743): no disk here.
-        let dest = mdm_engine::naming::guess(&dir, &name);
+        let dest = LDM_engine::naming::guess(&dir, &name);
         let max = self.aria2_max_connections();
         let id = self.push_item(
             url,
@@ -629,7 +629,7 @@ impl App {
     fn aria2_act(&mut self, act: Act, gids: &[String]) -> Answer {
         match act {
             Act::PauseAll => {
-                // MDM's Stop All: every download stops, and the queues with them (else a running
+                // LDM's Stop All: every download stops, and the queues with them (else a running
                 // queue would start its next ones at once).
                 self.stop_all();
                 self.dirty = true;
@@ -697,9 +697,9 @@ impl App {
                 _ => Err("not now: its files are being looked up"),
             };
         };
-        let done = |r: Result<mdm_ipc::api::ActAnswer, mdm_ipc::api::ErrorAnswer>| match r {
+        let done = |r: Result<LDM_ipc::api::ActAnswer, LDM_ipc::api::ErrorAnswer>| match r {
             Ok(a) if a.done.contains(&id) => Ok(()),
-            _ => Err("MDM could not do it now"),
+            _ => Err("LDM could not do it now"),
         };
         match (act, status) {
             (Act::Pause, "active") => done(self.act("pause", &[id])),
@@ -831,7 +831,7 @@ mod tests {
         } else {
             PathBuf::from("/home/ann/.config/autostart")
         };
-        // A program here: anywhere on the disk; others: MDM's folders only.
+        // A program here: anywhere on the disk; others: LDM's folders only.
         assert_eq!(dir_refused(&elsewhere, true, &roots), None);
         assert!(dir_refused(&elsewhere, false, &roots).is_some());
         assert_eq!(dir_refused(&root.join("Video"), false, &roots), None);
@@ -843,7 +843,7 @@ mod tests {
             let forward = PathBuf::from("//fileserver/drop");
             for p in [&share, &verbatim_share, &forward] {
                 // A share: never from a page, an add-on or the network; from a program here,
-                // only one of MDM's folders.
+                // only one of LDM's folders.
                 assert!(dir_refused(p, false, &roots).is_some(), "{p:?}");
                 assert!(dir_refused(p, true, &roots).is_some(), "{p:?}");
                 assert!(
@@ -851,13 +851,13 @@ mod tests {
                     "{p:?}"
                 );
             }
-            // A share that is one of MDM's folders (the user chose it), from a program here.
+            // A share that is one of LDM's folders (the user chose it), from a program here.
             assert_eq!(
                 dir_refused(&share.join("x"), true, std::slice::from_ref(&share)),
                 None
             );
             assert!(dir_refused(&device, true, &roots).is_some());
-            // `\\?\` around one of MDM's folders: a program here, yes; anyone else, no.
+            // `\\?\` around one of LDM's folders: a program here, yes; anyone else, no.
             assert_eq!(dir_refused(&verbatim, true, &roots), None);
             assert!(dir_refused(&verbatim, false, &roots).is_some());
         }
@@ -893,3 +893,4 @@ mod tests {
         assert!(a.len() >= MIN_SECRET);
     }
 }
+

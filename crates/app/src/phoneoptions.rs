@@ -199,7 +199,7 @@ impl App {
     pub(crate) fn connection_more_rows(&mut self, ui: &mut Ui) -> MoreTap {
         let s = self.settings.clone();
         let mut tap = MoreTap::None;
-        let locked = mdm_engine::download::MAX_CONNECTIONS;
+        let locked = LDM_engine::download::MAX_CONNECTIONS;
         let line = crate::i18n::fmt(
             crate::i18n::t("Allow more than {n} connections"),
             &[("n", &crate::i18n::integer(locked as u64))],
@@ -208,7 +208,7 @@ impl App {
             s.many_connections = !s.many_connections;
             // Locked again: what went beyond comes back to the ceiling.
             if !s.many_connections {
-                let cap = mdm_engine::download::MAX_CONNECTIONS;
+                let cap = LDM_engine::download::MAX_CONNECTIONS;
                 s.max_connections = s.max_connections.min(cap);
                 for (_, n) in &mut s.conn_exceptions {
                     *n = (*n).min(cap);
@@ -285,8 +285,8 @@ impl App {
         // i18n: the phone's Settings → Connection: the section of the User-Agent, the DNS, the proxy, the sites' logins and rules, the accounts
         kit::section_header(ui, crate::i18n::t("Network"));
         let ua = if s.user_agent.trim().is_empty() {
-            // i18n: the phone's Settings → Connection: no User-Agent of the user's own is set (MDM's own is sent)
-            crate::i18n::t("MDM's own").to_owned()
+            // i18n: the phone's Settings → Connection: no User-Agent of the user's own is set (LDM's own is sent)
+            crate::i18n::t("LDM's own").to_owned()
         } else {
             s.user_agent.trim().to_owned()
         };
@@ -300,7 +300,7 @@ impl App {
         let names = crate::options::dns_names();
         let at = crate::options::dns_index(&s);
         // Another DNS: its address, rather than the choice's own name.
-        let dns = if at > mdm_engine::dns::PRESETS.len() && !s.dns_doh_url.trim().is_empty() {
+        let dns = if at > LDM_engine::dns::PRESETS.len() && !s.dns_doh_url.trim().is_empty() {
             crate::i18n::ltr(s.dns_doh_url.trim())
         } else {
             names.get(at).cloned().unwrap_or_default()
@@ -423,7 +423,7 @@ impl App {
             }
         }
         kit::divider(ui, kit::dp::MARGIN);
-        // i18n: the phone's Settings → Proxy / Socks: the in-app browser's own proxy for the downloads it hands to MDM, when they fail without it
+        // i18n: the phone's Settings → Proxy / Socks: the in-app browser's own proxy for the downloads it hands to LDM, when they fail without it
         let r = Row::new(crate::i18n::t(
             "Use the browser's proxy for the downloads it catches",
         ))
@@ -566,7 +566,7 @@ impl App {
             |s| s.grabber_hide_pages = !s.grabber_hide_pages,
         );
         // Not on Android: Click'n'Load (a page posting its links to 127.0.0.1:9666) needs a
-        // desktop browser on the same computer; a phone's apps can't reach MDM that way.
+        // desktop browser on the same computer; a phone's apps can't reach LDM that way.
         let (depth_label, types_label) = folder_labels();
         value_row(
             ui,
@@ -703,7 +703,7 @@ impl App {
                         u64::from(s.grabber_depth),
                         None,
                         0,
-                        u64::from(mdm_engine::folder::MAX_DEPTH),
+                        u64::from(LDM_engine::folder::MAX_DEPTH),
                     ),
                     MoreEdit::Category(k) => {
                         let cat = Category::all().get(k).copied();
@@ -911,7 +911,7 @@ impl App {
                         MoreEdit::WeekStart => new.regional.week_start = [0, 1, 6][k.min(2)],
                         // Another DNS...: its address asked first (nothing changes until it is
                         // given).
-                        MoreEdit::Dns if k > mdm_engine::dns::PRESETS.len() => custom_dns = true,
+                        MoreEdit::Dns if k > LDM_engine::dns::PRESETS.len() => custom_dns = true,
                         MoreEdit::Dns => crate::options::set_dns_index(&mut new, k),
                         MoreEdit::ProxyKind => {
                             if let Some(kind) = ProxyKind::ALL.get(k) {
@@ -960,7 +960,7 @@ impl App {
                             .map(|n| new.test_archives_gb = n as u32)
                             .ok_or_else(|| range(1, u64::from(crate::options::TEST_GB_MAX))),
                         MoreEdit::FolderDepth => {
-                            let max = u64::from(mdm_engine::folder::MAX_DEPTH);
+                            let max = u64::from(LDM_engine::folder::MAX_DEPTH);
                             int.filter(|n| *n <= max)
                                 .map(|n| new.grabber_depth = n as u8)
                                 .ok_or_else(|| range(0, max))
@@ -1146,7 +1146,7 @@ impl App {
                 if url.is_empty() {
                     return Err((0, needed()));
                 }
-                crate::options::set_dns_index(new, mdm_engine::dns::PRESETS.len() + 1);
+                crate::options::set_dns_index(new, LDM_engine::dns::PRESETS.len() + 1);
                 new.dns_mode = 3;
                 new.dns_doh_url = url;
                 if let Err(why) = crate::settings::dns_choice(
@@ -1191,7 +1191,7 @@ fn folder_labels() -> (String, String) {
 /// Accounts → Add an account, on a phone: the service, then its way of signing in (a code typed
 /// at the service's page, a user name and password, or an API token), the state, and Add.
 pub(crate) struct AccountAdd {
-    service: mdm_debrid::ServiceKind,
+    service: LDM_debrid::ServiceKind,
     token: String,
     user: String,
     password: String,
@@ -1202,7 +1202,7 @@ pub(crate) struct AccountAdd {
 impl Default for AccountAdd {
     fn default() -> Self {
         AccountAdd {
-            service: mdm_debrid::ServiceKind::ALL[0],
+            service: LDM_debrid::ServiceKind::ALL[0],
             token: String::new(),
             user: String::new(),
             password: String::new(),
@@ -1322,7 +1322,7 @@ impl App {
             .summary(a.service.name())
             .enabled(!busy);
         if kit::row(ui, egui::Id::unique("phone-account-service"), &r).clicked() {
-            let all = mdm_debrid::ServiceKind::ALL;
+            let all = LDM_debrid::ServiceKind::ALL;
             a.choosing = Some(Dialog::choice(
                 bare(crate::i18n::t("Service:")),
                 all.iter().map(|k| k.name().to_owned()).collect(),
@@ -1334,7 +1334,7 @@ impl App {
                 DialogOut::Open => {}
                 DialogOut::Chose(k) => {
                     a.choosing = None;
-                    let all = mdm_debrid::ServiceKind::ALL;
+                    let all = LDM_debrid::ServiceKind::ALL;
                     if let Some(kind) = all.get(k)
                         && *kind != a.service
                     {
@@ -1430,7 +1430,7 @@ impl App {
                 ui,
                 &crate::i18n::fmt(
                     crate::i18n::t(
-                        "Type this code at {page} and allow MDM; waiting for you (the code expires in {time}).",
+                        "Type this code at {page} and allow LDM; waiting for you (the code expires in {time}).",
                     ),
                     &[
                         ("page", &crate::i18n::ltr(page)),
@@ -1604,7 +1604,7 @@ fn linked_line(ui: &mut Ui, id: egui::Id, parts: &[(&str, bool)]) -> Option<usiz
 }
 
 impl App {
-    /// Settings → About, on a phone: MDM's icon, name and version (a tap copies it, as bug
+    /// Settings → About, on a phone: LDM's icon, name and version (a tap copies it, as bug
     /// reports ask for it), what it is, who makes it (its maintainer and its contributors,
     /// each a link), then its links as rows: updates, help, the website, the source, the
     /// licenses, the privacy policy and a problem to report.
@@ -1614,7 +1614,7 @@ impl App {
         // The head: the icon, the name, the version.
         let name = kit::layout(
             ui,
-            crate::i18n::t("Mister Download Manager"),
+            crate::i18n::t("自由高速下载器"),
             kit::Type::TitleLarge.font(),
             t.on_surface,
             w - 2.0 * kit::dp::MARGIN - 64.0,
@@ -1652,8 +1652,8 @@ impl App {
             48.0,
         );
         egui::Image::from_bytes(
-            "bytes://mdm-48.png",
-            include_bytes!("../assets/icons/app/mdm-48.png"),
+            "bytes://LDM-48.png",
+            include_bytes!("../assets/icons/app/LDM-48.png"),
         )
         .paint_at(ui, icon);
         let tx = kit::start_x(head, kit::dp::MARGIN + 64.0);
@@ -1712,7 +1712,7 @@ impl App {
         if kit::row(ui, id("updates"), &r).clicked() {
             self.run(Cmd::CheckUpdates, None, &ui.ctx().clone());
         }
-        // Help: its own page (quick answers, then the guide in MDM's browser).
+        // Help: its own page (quick answers, then the guide in LDM's browser).
         let r = Row::new(crate::i18n::t("Help")).icon(Ico::Info);
         if kit::row(ui, id("help"), &r).clicked() {
             self.run(Cmd::HelpPage("README.md"), None, &ui.ctx().clone());
@@ -1767,7 +1767,7 @@ impl RuleEditPage {
             None => (
                 String::new(),
                 crate::requestedit::RequestEdit::rule(
-                    &mdm_ipc::siterules::SiteRule::default(),
+                    &LDM_ipc::siterules::SiteRule::default(),
                     None,
                     s.max_connections,
                 ),
@@ -1976,7 +1976,7 @@ impl App {
         }
         let site = p.site.trim().to_owned();
         let taken = rows.iter().enumerate().any(|(i, r)| {
-            Some(i) != p.row && mdm_ipc::siterules::same_pattern(&r.rule.site, &site)
+            Some(i) != p.row && LDM_ipc::siterules::same_pattern(&r.rule.site, &site)
         });
         let read = if site.is_empty() || site.contains(char::is_whitespace) {
             Err(crate::i18n::t("Type a site, such as example.com or *.example.com").to_owned())
@@ -1988,7 +1988,7 @@ impl App {
         match read {
             Ok(e) => {
                 let rule = crate::options::RuleRow {
-                    rule: mdm_ipc::siterules::SiteRule {
+                    rule: LDM_ipc::siterules::SiteRule {
                         site,
                         user_agent: e.user_agent.unwrap_or_default(),
                         browser_like: e.browser_like,
@@ -2028,10 +2028,10 @@ impl App {
         }
         for (i, c) in self.settings.allowed_certs.iter().enumerate() {
             let reason = match c.problem {
-                mdm_engine::CertProblem::Expired => crate::i18n::t("Expired"),
-                mdm_engine::CertProblem::NotYetValid => crate::i18n::t("Not yet valid"),
-                mdm_engine::CertProblem::Untrusted => crate::i18n::t("Not trusted"),
-                mdm_engine::CertProblem::WrongName => crate::i18n::t("Wrong name"),
+                LDM_engine::CertProblem::Expired => crate::i18n::t("Expired"),
+                LDM_engine::CertProblem::NotYetValid => crate::i18n::t("Not yet valid"),
+                LDM_engine::CertProblem::Untrusted => crate::i18n::t("Not trusted"),
+                LDM_engine::CertProblem::WrongName => crate::i18n::t("Wrong name"),
                 _ => crate::i18n::t("Other"),
             };
             let site = crate::i18n::ltr(&crate::dialogs::site_label(&c.host, c.port));
@@ -2043,3 +2043,4 @@ impl App {
         tap
     }
 }
+

@@ -20,7 +20,7 @@ use serde::Deserialize;
 use crate::Inner;
 use crate::pairing::Check;
 
-/// The largest .torrent file taken (as the app's own limit, mdm_torrent::MAX_TORRENT_FILE).
+/// The largest .torrent file taken (as the app's own limit, LDM_torrent::MAX_TORRENT_FILE).
 const MAX_TORRENT: usize = 10 << 20;
 /// The largest other request body.
 const MAX_BODY: usize = 64 << 10;
@@ -114,16 +114,16 @@ static PAGE: &str = include_str!("../web/index.html");
 static SCRIPT: &str = include_str!("../web/app.js");
 static STYLE: &str = include_str!("../web/app.css");
 /// The app's icon (art/), for the page's tab and a phone's home screen.
-static ICON: &[u8] = include_bytes!("../../app/assets/icons/app/mdm-256.png");
+static ICON: &[u8] = include_bytes!("../../app/assets/icons/app/LDM-256.png");
 static MANIFEST: &str = include_str!("../web/manifest.webmanifest");
 
 fn asset(kind: &'static str, body: &'static str) -> Response {
     ([(header::CONTENT_TYPE, kind)], body).into_response()
 }
 
-/// An error answer, shaped as the automation API's (`mdm_ipc::api::ErrorAnswer`).
+/// An error answer, shaped as the automation API's (`LDM_ipc::api::ErrorAnswer`).
 fn error(status: StatusCode, code: &str) -> Response {
-    let body = mdm_ipc::api::line(&mdm_ipc::api::ErrorAnswer {
+    let body = LDM_ipc::api::line(&LDM_ipc::api::ErrorAnswer {
         error: code.replace('-', " "),
         code: Some(code.to_owned()),
     });
@@ -190,7 +190,7 @@ fn same_origin(headers: &HeaderMap, host: &str) -> bool {
         .and_then(|v| v.to_str().ok())
         .is_some_and(|v| v.eq_ignore_ascii_case("cross-site"));
     let origin = headers.get(header::ORIGIN).and_then(|o| o.to_str().ok());
-    // MDM's browser extension (#157): its requests carry its own origin, which no web page can
+    // LDM's browser extension (#157): its requests carry its own origin, which no web page can
     // send, and a token like any other.
     if origin.is_some_and(|o| {
         [
@@ -217,12 +217,12 @@ pub struct Paired {
 }
 
 /// A request from a browser's page or the browser add-on (`Kind::Browser`): the routes paired
-/// devices had before #2141 (list, act, queue, torrent). Another MDM's token is refused them.
+/// devices had before #2141 (list, act, queue, torrent). Another LDM's token is refused them.
 pub struct Browser;
 
-/// A request from another MDM (Send to device, `Kind::Peer`): about and file handovers. A
+/// A request from another LDM (Send to device, `Kind::Peer`): about and file handovers. A
 /// browser's token is refused them.
-pub struct PeerMdm(String);
+pub struct PeerLDM(String);
 
 fn wrong_kind() -> Response {
     error(StatusCode::FORBIDDEN, "wrong-kind")
@@ -240,13 +240,13 @@ impl FromRequestParts<Arc<State>> for Browser {
     }
 }
 
-impl FromRequestParts<Arc<State>> for PeerMdm {
+impl FromRequestParts<Arc<State>> for PeerLDM {
     type Rejection = Response;
 
     async fn from_request_parts(parts: &mut Parts, s: &Arc<State>) -> Result<Self, Response> {
         let p = Paired::from_request_parts(parts, s).await?;
         match p.kind {
-            crate::devices::Kind::Peer => Ok(PeerMdm(p.id)),
+            crate::devices::Kind::Peer => Ok(PeerLDM(p.id)),
             _ => Err(wrong_kind()),
         }
     }
@@ -275,7 +275,7 @@ impl FromRequestParts<Arc<State>> for Paired {
 }
 
 /// Hand `cmd` (marked remote) to the app: its answer, None when it gave none in time.
-async fn ask_raw(s: &State, mut cmd: mdm_ipc::Command) -> Option<String> {
+async fn ask_raw(s: &State, mut cmd: LDM_ipc::Command) -> Option<String> {
     cmd.remote = true;
     let sink = s.inner.sink.clone();
     tokio::task::spawn_blocking(move || sink.ask(cmd, ANSWER_WAIT))
@@ -285,7 +285,7 @@ async fn ask_raw(s: &State, mut cmd: mdm_ipc::Command) -> Option<String> {
 }
 
 /// Hand `cmd` (marked remote) to the app and answer with what it says.
-async fn ask(s: &State, cmd: mdm_ipc::Command) -> Response {
+async fn ask(s: &State, cmd: LDM_ipc::Command) -> Response {
     match ask_raw(s, cmd).await {
         Some(a) => json(a),
         None => error(StatusCode::SERVICE_UNAVAILABLE, "no-answer"),
@@ -349,7 +349,7 @@ async fn pair(
 async fn list(s: S, _: Browser) -> Response {
     ask(
         &s,
-        mdm_ipc::Command {
+        LDM_ipc::Command {
             query: Some("list".into()),
             ..Default::default()
         },
@@ -388,7 +388,7 @@ fn hex_of(s: &str, most: usize) -> Option<Vec<u8>> {
         .flatten()
 }
 
-/// Another MDM pairs (#2141, pake.rs): SPAKE2 over the code shown here, paced and counted as a
+/// Another LDM pairs (#2141, pake.rs): SPAKE2 over the code shown here, paced and counted as a
 /// typed code. Answered with this side's message and its proof; the sender's proof comes next
 /// (`/api/pair/confirm`), and only then is it paired.
 async fn pair_spake(
@@ -470,7 +470,7 @@ struct ConfirmBody {
 }
 
 /// The sender proves it derived the same key over the same certificates: it is paired, as
-/// another MDM (`Kind::Peer`), and gets its token.
+/// another LDM (`Kind::Peer`), and gets its token.
 async fn pair_confirm(
     s: S,
     ConnectInfo(peer): ConnectInfo<Peer>,
@@ -520,7 +520,7 @@ struct AddBody {
     /// Start now (else it waits in `queue`, the main queue by default).
     #[serde(default)]
     start: bool,
-    /// Another MDM sending a download (#2141): what its request needs, and its file's name.
+    /// Another LDM sending a download (#2141): what its request needs, and its file's name.
     #[serde(default)]
     referer: Option<String>,
     #[serde(default)]
@@ -541,7 +541,7 @@ fn header_value(v: Option<String>) -> Result<Option<String>, ()> {
 
 async fn add(s: S, p: Paired, axum::Json(mut b): axum::Json<AddBody>) -> Response {
     // A browser's page or add-on adds an address as before #2141: what a request needs and a
-    // file's name come from another MDM only.
+    // file's name come from another LDM only.
     if p.kind == crate::devices::Kind::Browser {
         b.referer = None;
         b.cookies = None;
@@ -578,11 +578,11 @@ async fn add(s: S, p: Paired, axum::Json(mut b): axum::Json<AddBody>) -> Respons
     // A plain file name only: the app numbers it in the category's folder.
     let name = b
         .name
-        .map(|n| mdm_engine::naming::sanitize(&n))
+        .map(|n| LDM_engine::naming::sanitize(&n))
         .filter(|n| n != "download");
     ask(
         &s,
-        mdm_ipc::Command {
+        LDM_ipc::Command {
             url: Some(url.to_owned()),
             category: b.category.filter(|c| !c.is_empty()),
             queue: b.queue.filter(|q| !q.is_empty()),
@@ -615,7 +615,7 @@ async fn torrent(s: S, _: Browser, Query(q): Query<TorrentQuery>, body: Bytes) -
     }
     ask(
         &s,
-        mdm_ipc::Command {
+        LDM_ipc::Command {
             torrent_file: Some(body.to_vec()),
             category: q.category.filter(|c| !c.is_empty()),
             queue: q.queue.filter(|q| !q.is_empty()),
@@ -640,7 +640,7 @@ async fn act(s: S, _: Browser, axum::Json(b): axum::Json<ActBody>) -> Response {
     }
     ask(
         &s,
-        mdm_ipc::Command {
+        LDM_ipc::Command {
             action: Some(b.action),
             ids: b.ids,
             ..Default::default()
@@ -659,7 +659,7 @@ async fn queue(s: S, _: Browser, axum::Json(b): axum::Json<QueueBody>) -> Respon
     let action = if b.start { "start_queue" } else { "stop_queue" };
     ask(
         &s,
-        mdm_ipc::Command {
+        LDM_ipc::Command {
             action: Some(action.into()),
             queue: Some(b.name),
             ..Default::default()
@@ -668,9 +668,9 @@ async fn queue(s: S, _: Browser, axum::Json(b): axum::Json<QueueBody>) -> Respon
     .await
 }
 
-/// This MDM: its name, edition and version, and its install's id (#2141). A paired MDM asks
+/// This LDM: its name, edition and version, and its install's id (#2141). A paired LDM asks
 /// before sending, to know whether to send the address or the file.
-async fn about(s: S, _: PeerMdm) -> Response {
+async fn about(s: S, _: PeerLDM) -> Response {
     let (name, edition) = {
         let st = s.inner.state.lock().unwrap();
         (st.config.name.clone(), st.config.edition)
@@ -711,7 +711,7 @@ fn ok_start(started: Result<std::io::Result<(String, u64)>, tokio::task::JoinErr
 /// A file handover starts, or goes on (files.rs): its id and the bytes held already.
 async fn file_start(
     s: S,
-    PeerMdm(device): PeerMdm,
+    PeerLDM(device): PeerLDM,
     axum::Json(b): axum::Json<FileBody>,
 ) -> Response {
     let sha = b.sha256.trim().to_ascii_lowercase();
@@ -722,7 +722,7 @@ async fn file_start(
     if name.is_empty() || name.len() > 1024 {
         return error(StatusCode::BAD_REQUEST, "bad-name");
     }
-    let name = mdm_engine::naming::sanitize(name);
+    let name = LDM_engine::naming::sanitize(name);
     let origin = b
         .url
         .filter(|u| u.len() <= MAX_URL)
@@ -751,8 +751,8 @@ async fn file_start(
     // A new one: the folder the app puts such a file in, and room there for it.
     let answer = ask_raw(
         &s,
-        mdm_ipc::Command {
-            received: Some(mdm_ipc::Received::Where { name: name.clone() }),
+        LDM_ipc::Command {
+            received: Some(LDM_ipc::Received::Where { name: name.clone() }),
             ..Default::default()
         },
     )
@@ -769,7 +769,7 @@ async fn file_start(
         let dir = dir.clone();
         move || {
             let at = dir.ancestors().find(|d| d.is_dir()).map(Path::to_owned)?;
-            mdm_engine::disk::volume_of(&at).map(|v| v.free)
+            LDM_engine::disk::volume_of(&at).map(|v| v.free)
         }
     })
     .await
@@ -796,7 +796,7 @@ struct PieceQuery {
 /// One piece of a file handed over, written at the length held when that is `at`.
 async fn file_piece(
     s: S,
-    PeerMdm(device): PeerMdm,
+    PeerLDM(device): PeerLDM,
     axum::extract::Path(id): axum::extract::Path<String>,
     Query(q): Query<PieceQuery>,
     body: Bytes,
@@ -828,7 +828,7 @@ async fn file_piece(
 /// finished download.
 async fn file_done(
     s: S,
-    PeerMdm(device): PeerMdm,
+    PeerLDM(device): PeerLDM,
     axum::extract::Path(id): axum::extract::Path<String>,
 ) -> Response {
     let Some(rec) = s.inner.files.get(&id, &device) else {
@@ -879,8 +879,8 @@ async fn file_done(
             tracing::info!("send to device: a file was handed over by {from}");
             ask(
                 &s,
-                mdm_ipc::Command {
-                    received: Some(mdm_ipc::Received::Placed { path, size, from }),
+                LDM_ipc::Command {
+                    received: Some(LDM_ipc::Received::Placed { path, size, from }),
                     ..Default::default()
                 },
             )
@@ -895,3 +895,4 @@ async fn forget(s: S, Paired { id, .. }: Paired) -> Response {
     s.inner.sink.wake();
     StatusCode::NO_CONTENT.into_response()
 }
+

@@ -5,7 +5,7 @@
 # macOS (build-macos.sh: a .dmg for Apple Silicon, one for Intel; named "-experimental"). Each
 # build's programs are tried on the machine that built them first (tools/installer/smoke.py): the
 # processor they are for, and a download.
-# MDM's own ffmpeg for Windows (ffmpeg.yml: built from source with only what MDM uses, tested on
+# LDM's own ffmpeg for Windows (ffmpeg.yml: built from source with only what LDM uses, tested on
 # each processor's Windows) is published with them and named in the signed ffmpeg-builds.txt.
 # - A pushed tag vX.Y.Z (matching Cargo.toml's version) publishes a GitHub release with them and
 #   SHA256SUMS.txt, its notes from CHANGELOG.md (Help -> Check for updates sees it at once). The
@@ -173,7 +173,7 @@ jobs:
       - name: Installer and portable zip
         shell: pwsh
         env:
-          MDM_SIGN_COMMAND: ${{ steps.cert.outputs.command }}
+          LDM_SIGN_COMMAND: ${{ steps.cert.outputs.command }}
         run: ./tools/installer/build.ps1 -Arch ${{ matrix.arch }}
 
       # The programs on the machine that built them: for this processor, and a download works.
@@ -188,7 +188,7 @@ jobs:
           GH_TOKEN: ${{ github.token }} # downloads the build's helpers signed in (fetch_release.py)
         run: |
           $v = python tools/release/version.py get
-          $exes = "misterdownloadmanager", "misterdownloadmanager-nmhost", "misterdownloadmanager-cli", "misterdownloadmanager-mcp" |
+          $exes = "libredownloadmanager", "libredownloadmanager-nmhost", "libredownloadmanager-cli", "libredownloadmanager-mcp" |
             ForEach-Object { "target/${{ matrix.target }}/release/$_.exe" }
           python tools/installer/symbols.py windows-${{ matrix.arch }} $v target/dist @exes
           if ($LASTEXITCODE) { throw "symbols failed" }
@@ -236,11 +236,11 @@ jobs:
           node tools/extension/check-pack.mjs
           $v = python3 tools/release/version.py get
           New-Item -ItemType Directory -Force target/dist | Out-Null
-          Copy-Item target/extension/mdm-chromium.zip "target/dist/MisterDownloadManager-$v-extension-chromium.zip"
+          Copy-Item target/extension/LDM-chromium.zip "target/dist/libredownloadmanager-$v-extension-chromium.zip"
           # For the Chrome Web Store (the next step, or its dashboard by hand): kept with the
           # build, not the release.
           New-Item -ItemType Directory -Force target/store | Out-Null
-          Copy-Item target/extension/mdm-chrome-store.zip "target/store/MisterDownloadManager-$v-chrome-web-store.zip"
+          Copy-Item target/extension/LDM-chrome-store.zip "target/store/libredownloadmanager-$v-chrome-web-store.zip"
 
       # The stores' tools, at the exact versions and hashes of tools/release/package-lock.json.
       - name: Store tools
@@ -283,7 +283,7 @@ jobs:
           REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
           PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
           EXTENSION_ID: ejoleppdfgjdndddcjoehopknmlglojp
-        run: ./tools/release/node_modules/.bin/chrome-webstore-upload --source target/extension/mdm-chrome-store.zip
+        run: ./tools/release/node_modules/.bin/chrome-webstore-upload --source target/extension/LDM-chrome-store.zip
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -412,7 +412,7 @@ jobs:
           path: target/dist/*
 
   ffmpeg:
-    # MDM's own ffmpeg (#2316): x64, ARM64 and 32-bit Windows' zips, each tested on its own
+    # LDM's own ffmpeg (#2316): x64, ARM64 and 32-bit Windows' zips, each tested on its own
     # Windows. A failed build or test leaves them out, and the list names BtbN's builds only.
     needs: version
     uses: ./.github/workflows/ffmpeg.yml
@@ -448,7 +448,7 @@ jobs:
       # (Windows, Linux, macOS and the extension: everything the release ships but the checksums.)
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/MisterDownloadManager-*
+          subject-path: dist/libredownloadmanager-*
 
       # Again, right before publishing: never a pre-release, never a tag Cargo.toml doesn't say.
       - name: A release's tag
@@ -457,33 +457,33 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-          MDM_RELEASE_KEY: ${{ secrets.MDM_RELEASE_KEY }}
+          LDM_RELEASE_KEY: ${{ secrets.LDM_RELEASE_KEY }}
           FFMPEG_RESULT: ${{ needs.ffmpeg.result }}
         shell: pwsh
         run: |
           # The release waits for x64 Windows (the names every copy before had): its files or none.
           $v = "${{ github.ref_name }}".TrimStart("v")
           foreach ($f in "setup.exe", "portable.zip", "x64.zip") {
-            if (-not (Test-Path "dist/MisterDownloadManager-$v-$f")) { throw "x64 Windows' $f isn't there: no release" }
+            if (-not (Test-Path "dist/libredownloadmanager-$v-$f")) { throw "x64 Windows' $f isn't there: no release" }
           }
-          # MDM's own ffmpeg (ffmpeg.yml): its test media is no release file, and its zips are only
+          # LDM's own ffmpeg (ffmpeg.yml): its test media is no release file, and its zips are only
           # when every one of them was built and passed its tests.
           Remove-Item dist/ffmpeg-test-media.tar -ErrorAction SilentlyContinue
           if ($env:FFMPEG_RESULT -ne "success") {
-            Write-Warning "MDM's own ffmpeg wasn't built or tested ($env:FFMPEG_RESULT): the list names BtbN's builds only."
-            Remove-Item dist/mdm-ffmpeg-*.zip -ErrorAction SilentlyContinue
+            Write-Warning "LDM's own ffmpeg wasn't built or tested ($env:FFMPEG_RESULT): the list names BtbN's builds only."
+            Remove-Item dist/LDM-ffmpeg-*.zip -ErrorAction SilentlyContinue
           }
           # One SHA256SUMS.txt for every file (each build wrote its own).
           Remove-Item dist/SHA256SUMS*.txt -ErrorAction SilentlyContinue
           $files = Get-ChildItem dist -File | Sort-Object Name
           $sums = $files | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
           Set-Content -Encoding ascii dist/SHA256SUMS.txt $sums
-          # Signed with MDM's release key (fingerprint 5826D399249DE856EA087D802E293C28E8A69D74):
-          # MDM updates itself only from a list it signed
-          # (crates/tools/src/update.rs; the public key is crates/tools/keys/mdm-release.asc).
-          if ($env:MDM_RELEASE_KEY) {
-            $key = Join-Path $env:RUNNER_TEMP "mdm-release.asc"
-            Set-Content -Encoding ascii $key $env:MDM_RELEASE_KEY
+          # Signed with LDM's release key (fingerprint 5826D399249DE856EA087D802E293C28E8A69D74):
+          # LDM updates itself only from a list it signed
+          # (crates/tools/src/update.rs; the public key is crates/tools/keys/LDM-release.asc).
+          if ($env:LDM_RELEASE_KEY) {
+            $key = Join-Path $env:RUNNER_TEMP "LDM-release.asc"
+            Set-Content -Encoding ascii $key $env:LDM_RELEASE_KEY
             gpg --batch --quiet --import $key
             Remove-Item $key
             gpg --batch --yes --detach-sign --local-user 5826D399249DE856EA087D802E293C28E8A69D74 `
@@ -491,17 +491,17 @@ jobs:
             if ($LASTEXITCODE) { throw "signing SHA256SUMS.txt failed" }
             gpg --batch --verify dist/SHA256SUMS.txt.sig dist/SHA256SUMS.txt
             if ($LASTEXITCODE) { throw "the signature of SHA256SUMS.txt doesn't verify" }
-            # The ffmpeg builds MDM installs (tools/release/ffmpeg-builds.txt, made by
-            # tools/release/ffmpeg_list.py), signed with the same key: MDM fetches this list from
+            # The ffmpeg builds LDM installs (tools/release/ffmpeg-builds.txt, made by
+            # tools/release/ffmpeg_list.py), signed with the same key: LDM fetches this list from
             # its latest release and installs only a build it names (crates/tools/src/ffmpeg.rs).
             # Beside SHA256SUMS.txt, not in it: a newer list signed between releases replaces it.
             Copy-Item tools/release/ffmpeg-builds.txt dist/ffmpeg-builds.txt
-            # MDM's own builds, published with this release, named first (`own` lines; an MDM from
+            # LDM's own builds, published with this release, named first (`own` lines; an LDM from
             # before them keeps taking BtbN's `build` lines).
-            if (Test-Path dist/mdm-ffmpeg-*.zip) {
+            if (Test-Path dist/LDM-ffmpeg-*.zip) {
               python3 tools/release/ffmpeg_list.py own --dist dist --tag "${{ github.ref_name }}" `
                 --repo "${{ github.repository }}" --list dist/ffmpeg-builds.txt
-              if ($LASTEXITCODE) { throw "naming MDM's own ffmpeg in ffmpeg-builds.txt failed" }
+              if ($LASTEXITCODE) { throw "naming LDM's own ffmpeg in ffmpeg-builds.txt failed" }
             }
             gpg --batch --yes --detach-sign --local-user 5826D399249DE856EA087D802E293C28E8A69D74 `
               --output dist/ffmpeg-builds.txt.sig dist/ffmpeg-builds.txt
@@ -509,7 +509,7 @@ jobs:
             gpg --batch --verify dist/ffmpeg-builds.txt.sig dist/ffmpeg-builds.txt
             if ($LASTEXITCODE) { throw "the signature of ffmpeg-builds.txt doesn't verify" }
           } else {
-            Write-Warning "MDM_RELEASE_KEY isn't set: this release is unsigned, MDM won't update to it by itself, and MDM can't install ffmpeg until a signed ffmpeg-builds.txt is added to it (tools/release/ffmpeg_list.py)."
+            Write-Warning "LDM_RELEASE_KEY isn't set: this release is unsigned, LDM won't update to it by itself, and LDM can't install ffmpeg until a signed ffmpeg-builds.txt is added to it (tools/release/ffmpeg_list.py)."
           }
           # Notes: the version's section of CHANGELOG.md ("## [X.Y.Z]" up to the next "## "),
           # else GitHub's list of changes since the last tag. First, the browser add-on's stores
@@ -519,7 +519,7 @@ jobs:
           $v = "${{ github.ref_name }}".TrimStart("v")
           $log = Get-Content CHANGELOG.md -Raw -ErrorAction SilentlyContinue
           $m = [regex]::Match("$log", "(?ms)^## \[$([regex]::Escape($v))\][^\n]*\n(.*?)(?=^## |\z)")
-          $title = "Mister Download Manager ${{ github.ref_name }}"
+          $title = "自由高速下载器 ${{ github.ref_name }}"
           $stores = "**The browser add-on:** [Add to Firefox](https://addons.mozilla.org/firefox/addon/mister-download-manager/) " +
             "(Zen, LibreWolf too) · [Add to Chrome, Edge, Brave, Opera, Vivaldi](https://chromewebstore.google.com/detail/mister-download-manager/ejoleppdfgjdndddcjoehopknmlglojp). " +
             "The stores' copy updates itself; ``-extension-chromium.zip`` is only for a Chromium browser that can't use its store.`n`n"
@@ -594,3 +594,4 @@ jobs:
           context: .
           push: true
           tags: ${{ steps.tags.outputs.tags }}
+

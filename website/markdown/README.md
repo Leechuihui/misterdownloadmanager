@@ -1,7 +1,7 @@
 # The website in Markdown, for AI tools and agents
 
 AI tools and agents read Markdown far more easily than a web page's HTML. Every page of
-misterdownloadmanager.com has a Markdown twin beside it, written by the site's build
+libredownloadmanager.com has a Markdown twin beside it, written by the site's build
 (`tools/website/build.py`, `markdown_twins()`; the conversion is `tools/website/pagemd.py`):
 
 | The page | Its Markdown |
@@ -27,7 +27,7 @@ characters a token). Everything else goes to the site untouched, the very same r
 twins themselves. A twin that is missing or fails, or any error, also gives the page itself
 (`passThroughOnException`; the route's failure mode would be fail open).
 
-It isn't on a route yet: on `misterdownloadmanager.com/*` it would run for every request the site
+It isn't on a route yet: on `libredownloadmanager.com/*` it would run for every request the site
 gets, pictures, styles and scripts included, well over a million a day, which Cloudflare's
 Workers plans count and bill. Nothing is lost without it: the twins are there to be read at their
 addresses.
@@ -44,3 +44,4 @@ python -I -m unittest discover -s test -p "test_*.py"    # the build's side
 
 Both read `test/paths.json`, the table of page addresses and their twins, so the build and the
 Worker never disagree on where a page's Markdown is.
+

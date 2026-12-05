@@ -8,9 +8,9 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use mdm_engine::hub::{self, Apis, HubError, Kind, Package, Site, Source};
-use mdm_engine::{Destination, Download, Error, Options, Request};
-use mdm_labserver::{Config, LabServer, hub as lab};
+use LDM_engine::hub::{self, Apis, HubError, Kind, Package, Site, Source};
+use LDM_engine::{Destination, Download, Error, Options, Request};
+use LDM_labserver::{Config, LabServer, hub as lab};
 use reqwest::header::{AUTHORIZATION, HeaderMap, HeaderValue};
 
 fn opts() -> Options {
@@ -312,3 +312,4 @@ async fn the_package_downloads_with_its_folders_and_digests() {
     assert!(root.join("onnx").join("deep").join("extra.bin").is_file());
     assert!(root.join("config.json").is_file());
 }
+

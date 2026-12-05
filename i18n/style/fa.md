@@ -1,4 +1,4 @@
-<!-- How Persian writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Persian writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - برای فرمان‌ها و دکمه‌های عملیاتی، صورت کوتاه و یکدستِ فعل را به کار ببرید؛ معمولاً مصدر بدون «کردن» مناسب است. از ترکیب چند صورت فعلی برای یک عمل پرهیز کنید. (Save → ذخیره; Open → باز کردن)
 - عنوان منوها را کوتاه و اسمی بنویسید؛ گزینه‌های اجرایی منو نیز مانند دکمه‌ها صورت کوتاه و همسان داشته باشند. (File → فایل; Add link → افزودن پیوند)
 - برچسب چک‌باکس باید روشن کند با انتخاب آن چه رفتاری فعال می‌شود. آن را به شکل عبارت توصیفی یا جملهٔ کوتاه بنویسید، نه فرمانی مستقل. (Start automatically → شروع خودکار; Open the file when the download finishes → پس از پایان بارگیری، فایل را باز کنید)
@@ -18,3 +18,4 @@
 - برای اصطلاح‌های فنی، برابر جاافتادهٔ فارسی را ترجیح دهید. وام‌واژهٔ رایج را فقط وقتی به کار ببرید که برابر فارسی نامأنوس یا مبهم باشد؛ در سراسر برنامه یک اصطلاح را ثابت نگه دارید. (link → پیوند; settings → تنظیمات)
 - در اعداد و متن‌های پویا، مقدار و جای‌نگهدار را حفظ کنید و واحد یا شمارنده را طوری بنویسید که پس از جایگزینی همچنان خوانا باشد. ({n} files → {n} فایل; {percent}% complete → {percent}٪ تکمیل شد)
 - در برچسب‌های کوتاهِ دکمه‌ها و منوها نقطهٔ پایانی نگذارید؛ جمله‌های توضیحی و پیام‌های کامل را با نشانه‌گذاری متناسب پایان دهید. (Cancel → لغو; بارگیری با موفقیت پایان یافت.)
+

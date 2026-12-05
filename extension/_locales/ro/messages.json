@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "自由高速下载器"
   },
   "description": {
-    "message": "Transferă descărcările din browser către Mister Download Manager."
+    "message": "Transferă descărcările din browser către 自由高速下载器."
   },
   "menu": {
-    "message": "Descărcați cu Mister Download Manager"
+    "message": "Descărcați cu 自由高速下载器"
   },
   "video_download": {
     "message": "Descărcați videoclipul"
@@ -30,19 +30,19 @@
     "message": "Setări buton..."
   },
   "video_sent": {
-    "message": "Trimis la Mister Download Manager"
+    "message": "Trimis la 自由高速下载器"
   },
   "menu_selected": {
-    "message": "Descărcați linkurile selectate cu Mister Download Manager"
+    "message": "Descărcați linkurile selectate cu 自由高速下载器"
   },
   "menu_all": {
-    "message": "Descărcați toate linkurile cu Mister Download Manager"
+    "message": "Descărcați toate linkurile cu 自由高速下载器"
   },
   "status_connected": {
-    "message": "Conectat la Mister Download Manager"
+    "message": "Conectat la 自由高速下载器"
   },
   "status_connected_version": {
-    "message": "Conectat la Mister Download Manager $version$",
+    "message": "Conectat la 自由高速下载器 $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -54,22 +54,22 @@
     "message": "Întrerupt: descărcările rămân în browser"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager nu este instalat sau integrarea browserului nu este configurată"
+    "message": "自由高速下载器 nu este instalat sau integrarea browserului nu este configurată"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager nu acceptă această copie a extensiei"
+    "message": "自由高速下载器 nu acceptă această copie a extensiei"
   },
   "status_not_running": {
-    "message": "Mister Download Manager nu a pornit la timp"
+    "message": "自由高速下载器 nu a pornit la timp"
   },
   "status_host_failed": {
-    "message": "Conexiunea la Mister Download Manager a eșuat"
+    "message": "Conexiunea la 自由高速下载器 a eșuat"
   },
   "status_too_large": {
     "message": "Detaliile acestei descărcări au fost prea mari pentru a fi transferate"
   },
   "status_update_app": {
-    "message": "Actualizați Mister Download Manager pentru a utiliza tot ce oferă această extensie"
+    "message": "Actualizați 自由高速下载器 pentru a utiliza tot ce oferă această extensie"
   },
   "popup_take": {
     "message": "Preluare descărcări din acest browser"
@@ -78,10 +78,10 @@
     "message": "Trimiteți descărcările prin proxy-ul sau extensia VPN a acestui browser"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager descarcă apoi prin același proxy ca și acest browser. Browserul vă va cere o singură dată să permiteți acest lucru; dezactivarea acestei opțiuni anulează permisiunea."
+    "message": "自由高速下载器 descarcă apoi prin același proxy ca și acest browser. Browserul vă va cere o singură dată să permiteți acest lucru; dezactivarea acestei opțiuni anulează permisiunea."
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager descarcă apoi prin același proxy ca acest browser. Cât timp această opțiune este dezactivată, extensia nu citește setările proxy ale browserului."
+    "message": "自由高速下载器 descarcă apoi prin același proxy ca acest browser. Cât timp această opțiune este dezactivată, extensia nu citește setările proxy ale browserului."
   },
   "popup_exclude_site": {
     "message": "Nu preluați niciodată descărcări de pe $site$",
@@ -102,7 +102,7 @@
     }
   },
   "popup_open": {
-    "message": "Deschideți Mister Download Manager"
+    "message": "Deschideți 自由高速下载器"
   },
   "popup_options": {
     "message": "Opțiuni..."
@@ -111,7 +111,7 @@
     "message": "Ajutor"
   },
   "popup_support": {
-    "message": "Susține MDM"
+    "message": "Susține LDM"
   },
   "popup_fix": {
     "message": "Cum se remediază"
@@ -159,7 +159,7 @@
     "message": "Opțiunea „Utilizare integrare avansată browser” este dezactivată în Opțiuni → General."
   },
   "declined_torrents": {
-    "message": "Este un torrent, iar „Deschideți linkurile magnet și fișierele .torrent cu Mister Download Manager” este dezactivat în setările Torrent."
+    "message": "Este un torrent, iar „Deschideți linkurile magnet și fișierele .torrent cu 自由高速下载器” este dezactivat în setările Torrent."
   },
   "declined_site_access": {
     "message": "Extensia nu are permisiunea de a citi acest site (accesul la site al browserului)."
@@ -204,16 +204,16 @@
     "message": "Nu există niciun videoclip de descărcat aici"
   },
   "video_playlist": {
-    "message": "O listă de videoclipuri: alegeți-le în Mister Download Manager"
+    "message": "O listă de videoclipuri: alegeți-le în 自由高速下载器"
   },
   "video_no_ytdlp": {
-    "message": "Mister Download Manager are nevoie de yt-dlp pentru acest videoclip"
+    "message": "自由高速下载器 are nevoie de yt-dlp pentru acest videoclip"
   },
   "video_too_long": {
     "message": "Căutarea a durat prea mult"
   },
   "video_busy": {
-    "message": "Mister Download Manager este ocupat cu alte videoclipuri"
+    "message": "自由高速下载器 este ocupat cu alte videoclipuri"
   },
   "video_queued": {
     "message": "Adăugat la coadă"
@@ -237,7 +237,7 @@
     "message": "Acest computer"
   },
   "popup_send_remote": {
-    "message": "Alt Mister Download Manager (un server)"
+    "message": "Alt 自由高速下载器 (un server)"
   },
   "popup_remote_code": {
     "message": "Cod de asociere"
@@ -249,7 +249,7 @@
     "message": "Asociați"
   },
   "popup_remote_help": {
-    "message": "Deschideți adresa o dată și acceptați certificatul, apoi introduceți un cod din Opțiuni, la distanță, Asociați un dispozitiv (sau misterdownloadmanager-cli pair)."
+    "message": "Deschideți adresa o dată și acceptați certificatul, apoi introduceți un cod din Opțiuni, la distanță, Asociați un dispozitiv (sau libredownloadmanager-cli pair)."
   },
   "status_remote": {
     "message": "Descărcările merg la $address$",
@@ -364,19 +364,19 @@
     "message": "Descărcați cea mai bună calitate"
   },
   "video_sending": {
-    "message": "Se trimite către MDM..."
+    "message": "Se trimite către LDM..."
   },
   "video_added": {
-    "message": "Adăugat la MDM"
+    "message": "Adăugat la LDM"
   },
   "video_show": {
     "message": "Afișați"
   },
   "video_no_answer": {
-    "message": "MDM nu a răspuns"
+    "message": "LDM nu a răspuns"
   },
-  "video_get_mdm": {
-    "message": "Obțineți MDM"
+  "video_get_LDM": {
+    "message": "Obțineți LDM"
   },
   "video_retry": {
     "message": "Reîncercați"
@@ -394,7 +394,7 @@
     "message": "Descărcați o parte de aici..."
   },
   "video_failed": {
-    "message": "Mister Download Manager nu este instalat sau nu a pornit"
+    "message": "自由高速下载器 nu este instalat sau nu a pornit"
   },
   "video_download_best": {
     "message": "Descărcați cea mai bună calitate"
@@ -418,7 +418,7 @@
     "message": "Uită"
   },
   "popup_gear": {
-    "message": "Opțiuni în Mister Download Manager"
+    "message": "Opțiuni în 自由高速下载器"
   },
   "popup_tabs": {
     "message": "Secțiuni pop-up"
@@ -451,7 +451,7 @@
     "message": "În pauză"
   },
   "popup_conn_update": {
-    "message": "Actualizați Mister Download Manager"
+    "message": "Actualizați 自由高速下载器"
   },
   "popup_conn_remote": {
     "message": "Se trimite la $server$",
@@ -502,7 +502,7 @@
     }
   },
   "popup_dl_remote": {
-    "message": "Acestea sunt descărcările aplicației Mister Download Manager de pe $server$. Deschideți fișierele acolo.",
+    "message": "Acestea sunt descărcările aplicației 自由高速下载器 de pe $server$. Deschideți fișierele acolo.",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -511,7 +511,7 @@
     }
   },
   "popup_dl_more": {
-    "message": "Se afișează cele mai noi $shown$ din $total$. Mister Download Manager le afișează pe toate.",
+    "message": "Se afișează cele mai noi $shown$ din $total$. 自由高速下载器 le afișează pe toate.",
     "placeholders": {
       "shown": {
         "content": "$1",
@@ -582,7 +582,7 @@
     "message": "Nicio descărcare încă"
   },
   "popup_dl_none_text": {
-    "message": "Ceea ce descărcați cu Mister Download Manager apare aici."
+    "message": "Ceea ce descărcați cu 自由高速下载器 apare aici."
   },
   "popup_dl_no_match": {
     "message": "Nimic nu se potrivește"
@@ -600,28 +600,28 @@
     "message": "Afișați toate descărcările"
   },
   "popup_list_off": {
-    "message": "Mister Download Manager nu rulează"
+    "message": "自由高速下载器 nu rulează"
   },
   "popup_list_off_text": {
     "message": "Porniți-l pentru a vedea descărcările aici."
   },
   "popup_list_start": {
-    "message": "Porniți Mister Download Manager"
+    "message": "Porniți 自由高速下载器"
   },
   "popup_list_old": {
-    "message": "Actualizați Mister Download Manager"
+    "message": "Actualizați 自由高速下载器"
   },
   "popup_list_old_text": {
     "message": "Această versiune nu poate lista încă descărcările aici."
   },
   "popup_list_busy": {
-    "message": "Mister Download Manager este ocupat. Se încearcă din nou..."
+    "message": "自由高速下载器 este ocupat. Se încearcă din nou..."
   },
   "popup_list_unreached": {
-    "message": "Nu se poate accesa Mister Download Manager"
+    "message": "Nu se poate accesa 自由高速下载器"
   },
   "popup_list_remote_unreachable": {
-    "message": "Nu se poate accesa Mister Download Manager la $server$",
+    "message": "Nu se poate accesa 自由高速下载器 la $server$",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -804,10 +804,10 @@
     "message": "Acest sistem nu poate face asta."
   },
   "popup_act_off": {
-    "message": "Mister Download Manager nu rulează."
+    "message": "自由高速下载器 nu rulează."
   },
   "popup_act_busy": {
-    "message": "Mister Download Manager nu a răspuns la timp. Încercați din nou."
+    "message": "自由高速下载器 nu a răspuns la timp. Încercați din nou."
   },
   "popup_act_failed": {
     "message": "Nu a funcționat. Încercați din nou."
@@ -934,3 +934,4 @@
     "message": "Niciunul"
   }
 }
+

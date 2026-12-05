@@ -1,17 +1,17 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Mister Download Manager website ratings and figures",
+    "title": "自由高速下载器 website ratings and figures",
     "version": "1.1.0",
-    "summary": "The star ratings visitors give Mister Download Manager on misterdownloadmanager.com, and the home page's live figures.",
-    "description": "Visitors of misterdownloadmanager.com rate Mister Download Manager from one to five stars on the home and download pages. Anyone may read the numbers, and the home page's live figures (the downloads from GitHub, the browser add-on's users). Rating and removing a rating are for the website's own pages: they need the site's Origin and a Cloudflare Turnstile token from a person on the page. One rating per visitor, kept as a salted hash of the IP address, never the address. Source: https://github.com/anefzaoui/misterdownloadmanager/tree/main/website/ratings",
+    "summary": "The star ratings visitors give 自由高速下载器 on libredownloadmanager.com, and the home page's live figures.",
+    "description": "Visitors of libredownloadmanager.com rate 自由高速下载器 from one to five stars on the home and download pages. Anyone may read the numbers, and the home page's live figures (the downloads from GitHub, the browser add-on's users). Rating and removing a rating are for the website's own pages: they need the site's Origin and a Cloudflare Turnstile token from a person on the page. One rating per visitor, kept as a salted hash of the IP address, never the address. Source: https://github.com/anefzaoui/libredownloadmanager/tree/main/website/ratings",
     "license": { "name": "GPL-3.0-or-later", "identifier": "GPL-3.0-or-later" },
-    "contact": { "url": "https://github.com/anefzaoui/misterdownloadmanager/issues" }
+    "contact": { "url": "https://github.com/anefzaoui/libredownloadmanager/issues" }
   },
-  "servers": [{ "url": "https://ratings.misterdownloadmanager.com" }],
+  "servers": [{ "url": "https://ratings.libredownloadmanager.com" }],
   "externalDocs": {
     "description": "How the ratings work, and the site's privacy policy",
-    "url": "https://misterdownloadmanager.com/agents.html#ratings"
+    "url": "https://libredownloadmanager.com/agents.html#ratings"
   },
   "paths": {
     "/api/stats": {
@@ -47,7 +47,7 @@
       "post": {
         "operationId": "rate",
         "summary": "Rate, or change the visitor's rating (the website's pages only)",
-        "description": "Needs `Origin: https://misterdownloadmanager.com` (or www.) and a Turnstile token from the page's widget. At most 8 ratings or removals a visitor in 10 minutes.",
+        "description": "Needs `Origin: https://libredownloadmanager.com` (or www.) and a Turnstile token from the page's widget. At most 8 ratings or removals a visitor in 10 minutes.",
         "requestBody": {
           "required": true,
           "content": {
@@ -156,3 +156,4 @@
     }
   }
 }
+

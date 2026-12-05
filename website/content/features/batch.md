@@ -3,8 +3,8 @@ name: Batch downloads
 title: Batch download numbered files and lists of links
 headline: A whole numbered series from one address.
 line: One address with an asterisk fetches a numbered series; a text file of links adds them all.
-lede: Files named photo001.jpg to photo150.jpg don't need 150 clicks. Write the address once with an asterisk where the number changes, and MDM queues every file. A list of links in a text file goes in just as easily.
-description: Batch downloads in Mister Download Manager: a numbered series of files from one address with an asterisk, or every link in a text file at once.
+lede: Files named photo001.jpg to photo150.jpg don't need 150 clicks. Write the address once with an asterisk where the number changes, and LDM queues every file. A list of links in a text file goes in just as easily.
+description: Batch downloads in 自由高速下载器: a numbered series of files from one address with an asterisk, or every link in a text file at once.
 group: downloading
 order: 80
 since: 0.1.0
@@ -30,7 +30,7 @@ command lists every one of them in Link grabber, ticked and ready to start.
 
 ## Straight into a queue
 
-The files go to a queue, not all at once. MDM asks which one, and that question can be turned
+The files go to a queue, not all at once. LDM asks which one, and that question can be turned
 off in **Options → Downloads**. From there the queue runs as many files at a time as you set,
 and the Scheduler can start it at night. See [Queues and the Scheduler](queues-and-scheduler.md).
 
@@ -44,7 +44,7 @@ what its downloads need. You can also drop a `.txt` or `.ef2` list on the downlo
 The other way works too: **Tasks → Export → To text file** writes one address per line, and
 **To IDM export file** writes an `.ef2` list.
 
-When an address is already in the list, MDM asks what to do, or follows the answer you chose in
+When an address is already in the list, LDM asks what to do, or follows the answer you chose in
 **Options → Downloads → If a duplicate download link is added**.
 
 ## Imports with more to see
@@ -60,5 +60,6 @@ batch download of links from a file host goes through your
 
 ## Links from anything you copy
 
-Copy a forum post or a list, in any shape, and MDM finds every link and opens them in Link
+Copy a forum post or a list, in any shape, and LDM finds every link and opens them in Link
 grabber, ticked and sorted. Magnet links are added as torrents.
+

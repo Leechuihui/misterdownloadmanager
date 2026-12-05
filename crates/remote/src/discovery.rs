@@ -1,14 +1,14 @@
-//! Finding the other MDMs on the local network (#2141): DNS-SD over multicast DNS, service
-//! `_mdm._tcp`. While its remote control listens on a local network address, an MDM announces
+//! Finding the other LDMs on the local network (#2141): DNS-SD over multicast DNS, service
+//! `_LDM._tcp`. While its remote control listens on a local network address, an LDM announces
 //! itself on those addresses; while Send to device's window is open, it looks for the others.
 //!
 //! Discovery only lists: a device found is never trusted for it. Sending still needs a pairing
 //! (its code, pake.rs), and the certificate pinned then; an announcement can be made by anyone on
 //! the network, so it carries nothing secret and gives nothing but a name and an address to try.
 //!
-//! An announcement: instance `mdm-<id>`, its addresses and port, and TXT `v=1`, `id=<id>`,
-//! `n=<name>` (the name it pairs under), `ed=<edition>`. The id is random for each run of MDM:
-//! nothing on the network can follow an install from one run to the next. A paired MDM is
+//! An announcement: instance `LDM-<id>`, its addresses and port, and TXT `v=1`, `id=<id>`,
+//! `n=<name>` (the name it pairs under), `ed=<edition>`. The id is random for each run of LDM:
+//! nothing on the network can follow an install from one run to the next. A paired LDM is
 //! recognised by its certificate, never by what it announces.
 //!
 //! Multicast DNS listens on every address (`0.0.0.0:5353`, as the protocol needs), which is
@@ -26,11 +26,11 @@ use std::time::{Duration, Instant};
 use crate::edition::Edition;
 
 /// The service type.
-pub const SERVICE: &str = "_mdm._tcp.local.";
+pub const SERVICE: &str = "_LDM._tcp.local.";
 /// How long a look goes on once nobody asks for its results.
 const LOOK: Duration = Duration::from_secs(60);
 
-/// An MDM found on the network.
+/// An LDM found on the network.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Found {
     /// The id it announces (random for each run of it).
@@ -85,7 +85,7 @@ fn new_daemon() -> Option<mdns_sd::ServiceDaemon> {
             // Only the local network's interfaces: never one the internet reaches.
             let _ = d.disable_interface(mdns_sd::IfKind::All);
             let _ = d.enable_interface(
-                crate::addrs::chosen("", &mdm_engine::net::adapters())
+                crate::addrs::chosen("", &LDM_engine::net::adapters())
                     .into_iter()
                     .map(mdns_sd::IfKind::Addr)
                     .collect::<Vec<_>>(),
@@ -134,7 +134,7 @@ impl Discovery {
         }
     }
 
-    /// Announce this MDM, `id`, as `name` at `addrs` (its remote control's) on `port`: on the
+    /// Announce this LDM, `id`, as `name` at `addrs` (its remote control's) on `port`: on the
     /// network, its local network addresses only (nothing for 127.0.0.1); within the process,
     /// any. The daemon, when one is needed, is made with the lock released.
     pub fn announce(
@@ -186,7 +186,7 @@ impl Discovery {
                     Edition::Play => "play",
                     _ => "full",
                 };
-                let instance = format!("mdm-{id}");
+                let instance = format!("LDM-{id}");
                 let host = format!("{instance}.local.");
                 let txt = [("v", "1"), ("id", id), ("n", name), ("ed", edition)];
                 let daemon = d.daemon.lock().unwrap().clone();
@@ -285,7 +285,7 @@ impl Discovery {
             return;
         };
         let started = std::thread::Builder::new()
-            .name("mdm-discovery".into())
+            .name("LDM-discovery".into())
             .spawn(move || look(&handle, &rx, &found, &looking, &daemon, &announced));
         if started.is_err() {
             *d.looking.lock().unwrap() = None;
@@ -362,3 +362,4 @@ fn read(s: &mdns_sd::ResolvedService) -> Option<Found> {
             .collect(),
     })
 }
+

@@ -10,15 +10,15 @@
 //! 3. the old part file (after a copy) and the old resume state are deleted.
 //!
 //! A resume state at the new place therefore means a whole part file is there with it. A move
-//! that fails undoes what it did, so the download stays where it was, whole; one that MDM's end
+//! that fails undoes what it did, so the download stays where it was, whole; one that LDM's end
 //! cut short is finished or undone by [`settle`] at the next start, by that same rule. Only the
-//! download's own `.mdm.part` and `.mdm.json` are ever touched, never a finished file.
+//! download's own `.LDM.part` and `.LDM.json` are ever touched, never a finished file.
 
 use std::io;
 use std::path::{Path, PathBuf};
 
-use mdm_engine::naming::part_path;
-use mdm_engine::state::{ResumeState, state_path};
+use LDM_engine::naming::part_path;
+use LDM_engine::state::{ResumeState, state_path};
 
 /// How files are renamed, copied and deleted, and how much room a folder has: the disk's own
 /// ([`Disk::REAL`]), or a test's (a copy that fails half-way, a drive that is full).
@@ -50,7 +50,7 @@ fn real_remove(p: &Path) -> io::Result<()> {
 }
 
 fn real_free(dir: &Path) -> Option<u64> {
-    mdm_engine::disk::volume_of(dir).map(|v| v.free)
+    LDM_engine::disk::volume_of(dir).map(|v| v.free)
 }
 
 /// A copy, flushed to the disk before it counts: a power cut after the original is deleted
@@ -71,12 +71,12 @@ fn make_folder(to: &Path) -> Result<(), String> {
     }
 }
 
-/// `len` bytes fit in `to`'s folder, with room to spare ([`mdm_engine::disk::MARGIN`], as a new
+/// `len` bytes fit in `to`'s folder, with room to spare ([`LDM_engine::disk::MARGIN`], as a new
 /// download leaves): else why not, before a byte is copied.
 fn fits(to: &Path, len: u64, disk: &Disk) -> Result<(), String> {
     let dir = to.parent().unwrap_or(Path::new("."));
     match (disk.free)(dir) {
-        Some(free) if free < len.saturating_add(mdm_engine::disk::MARGIN) => {
+        Some(free) if free < len.saturating_add(LDM_engine::disk::MARGIN) => {
             Err(crate::i18n::fmt(
                 // i18n: why a download's file could not be moved to another drive (after "The file could not be moved: "); {needed} and {free} are sizes ("1.2 GB")
                 crate::i18n::t(
@@ -98,7 +98,7 @@ fn fits(to: &Path, len: u64, disk: &Disk) -> Result<(), String> {
     }
 }
 
-/// Whether a finished file's move may still land ([`move_file`], `mover.rs`): open until MDM's
+/// Whether a finished file's move may still land ([`move_file`], `mover.rs`): open until LDM's
 /// end closes it, just before the list is written for the last time, so no file changes place
 /// after the list has said where it is.
 #[derive(Default)]
@@ -110,21 +110,21 @@ impl Gate {
     pub fn land<T>(&self, land: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
         let closed = self.0.lock().unwrap_or_else(|e| e.into_inner());
         if *closed {
-            // Only in the log: MDM is quitting, nobody is shown this.
-            return Err("MDM is closing".into());
+            // Only in the log: LDM is quitting, nobody is shown this.
+            return Err("LDM is closing".into());
         }
         land()
     }
 
-    /// No move lands from now on (MDM's end).
+    /// No move lands from now on (LDM's end).
     pub fn close(&self) {
         *self.0.lock().unwrap_or_else(|e| e.into_inner()) = true;
     }
 }
 
 /// Move a finished file to `to` (its name too): a rename on the same drive, else a copy (when it
-/// fits) under a temporary name beside `to` (`<name>.mdm.part`, held with `to`), which takes `to`'s
-/// name only once it is whole, then the original deleted. A copy cut short (MDM closed, a drive
+/// fits) under a temporary name beside `to` (`<name>.LDM.part`, held with `to`), which takes `to`'s
+/// name only once it is whole, then the original deleted. A copy cut short (LDM closed, a drive
 /// unplugged) never leaves a short file under the final name. A copy whose original can't go
 /// (open in another program) is taken back: the file stays in one place. The folder is made if it
 /// isn't there. The file lands (the rename, or the whole copy taking its name) only through
@@ -158,8 +158,8 @@ pub fn move_file(from: &Path, to: &Path, disk: &Disk, gate: &Gate) -> Result<(),
 /// there yet): its part file and resume state, the state rewritten to name its new place (the
 /// engine resumes only a state that names its own). Either all of it is at `new` (Ok), or all of
 /// it is still at `old` and the error says why. The caller has saved the list with both places
-/// first, holds both names ([`mdm_engine::naming::reserve`]), and has made sure the download no
-/// longer writes there ([`mdm_engine::naming::wait_settled`]). `had_data`: some of it had come in (its row's count);
+/// first, holds both names ([`LDM_engine::naming::reserve`]), and has made sure the download no
+/// longer writes there ([`LDM_engine::naming::wait_settled`]). `had_data`: some of it had come in (its row's count);
 /// one that hasn't started may have no folder yet, and only takes its new place.
 pub fn move_unfinished(old: &Path, new: &Path, had_data: bool, disk: &Disk) -> Result<(), String> {
     let (old_part, old_state) = (part_path(old), state_path(old));
@@ -259,7 +259,7 @@ pub fn move_unfinished(old: &Path, new: &Path, had_data: bool, disk: &Disk) -> R
     Ok(())
 }
 
-/// Where an unfinished download is after a move that MDM's end cut short (it was found with
+/// Where an unfinished download is after a move that LDM's end cut short (it was found with
 /// [`crate::model::Item::move_from`] at start): its new place when its resume state was written
 /// there (its part file came before it, whole), and what is left of it at the old place goes;
 /// else its old place, and what the move had put at the new one is taken back. Only the
@@ -290,8 +290,8 @@ pub fn settle(old: &Path, new: &Path, disk: &Disk) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mdm_engine::planner::SavedSegment;
-    use mdm_engine::state::Validators;
+    use LDM_engine::planner::SavedSegment;
+    use LDM_engine::state::Validators;
 
     const PART: &[u8] = b"0123456789abcdefghij";
 
@@ -443,7 +443,7 @@ mod tests {
         std::fs::write(to.join("file.bin"), b"someone's").unwrap();
         std::fs::write(part_path(&to.join("file (1).bin")), b"another's").unwrap();
         std::fs::write(state_path(&to.join("file (2).bin")), b"{}").unwrap();
-        let place = mdm_engine::naming::destination(&to, "file.bin");
+        let place = LDM_engine::naming::destination(&to, "file.bin");
         assert_eq!(place, to.join("file (3).bin"));
         let old = unfinished(&dir.path().join("a"), "file.bin");
         move_unfinished(&old, &place, true, &Disk::REAL).unwrap();
@@ -478,7 +478,7 @@ mod tests {
         assert!(to.parent().unwrap().is_dir());
     }
 
-    /// MDM ended during a move (the list names both places): the next start finds where it
+    /// LDM ended during a move (the list names both places): the next start finds where it
     /// is by the files, and clears the other place of them.
     #[test]
     fn a_move_cut_short_is_settled_by_its_files() {
@@ -505,7 +505,7 @@ mod tests {
         std::fs::write(state_path(&old), b"{}").unwrap();
         assert_eq!(settle(&old, &new, &Disk::REAL), new);
         assert_at(&new, &old);
-        // All done before MDM ended (only the list's last save missing).
+        // All done before LDM ended (only the list's last save missing).
         assert_eq!(settle(&old, &new, &Disk::REAL), new);
         assert_at(&new, &old);
     }
@@ -540,7 +540,7 @@ mod tests {
         assert!(!to.exists() && !part_path(&to).exists());
     }
 
-    /// Once MDM's end has closed the gate (its list written for the last time), a copy under way
+    /// Once LDM's end has closed the gate (its list written for the last time), a copy under way
     /// doesn't take its new name: the file stays where the list says it is.
     #[test]
     fn a_copy_that_ends_after_the_gate_closed_doesnt_land() {
@@ -556,3 +556,4 @@ mod tests {
         assert!(!to.exists() && !part_path(&to).exists());
     }
 }
+

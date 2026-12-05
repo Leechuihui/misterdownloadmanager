@@ -7,9 +7,9 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use egui::{Pos2, Ui, pos2};
-use mdm_tools::declared::Declared;
-use mdm_tools::resolve::{Choice, Looked, SoundLanguage, SubChoice, Video};
-use mdm_tools::video::{ALL_UPLOADERS, InfoSlot, Preloaded, Subs};
+use LDM_tools::declared::Declared;
+use LDM_tools::resolve::{Choice, Looked, SoundLanguage, SubChoice, Video};
+use LDM_tools::video::{ALL_UPLOADERS, InfoSlot, Preloaded, Subs};
 
 use crate::dialogs::{Outcome, window};
 use crate::model::Category;
@@ -35,7 +35,7 @@ pub struct VideoAdd {
     pub start_now: bool,
     /// What the browser's request for the page carried (its button), for yt-dlp to ask the
     /// same; none for an address typed or edited here.
-    pub context: mdm_ipc::Command,
+    pub context: LDM_ipc::Command,
     /// The subtitles to save with it (#68; none for a sound-only choice).
     pub subs: Subs,
     /// The Subtitles choice to remember for the next video (settings.video_subs); none when
@@ -43,7 +43,7 @@ pub struct VideoAdd {
     pub remember: Option<Subs>,
     /// A lookup from the browser's quality menu or this window, for the download's first run
     /// (videolookup.rs and the dialog's Helpers refresh).
-    pub preloaded: Option<mdm_tools::video::Preloaded>,
+    pub preloaded: Option<LDM_tools::video::Preloaded>,
     /// The user typed the file name (#1102): kept as typed; else it is the page's title, which
     /// is shortened to fit the path limits.
     pub named: bool,
@@ -51,7 +51,7 @@ pub struct VideoAdd {
     /// ([`whole_seconds`], `model::VideoSpec::duration`).
     pub duration: Option<u32>,
     /// Only this part of it (#1662); none for the whole video.
-    pub part: Option<mdm_tools::part::Part>,
+    pub part: Option<LDM_tools::part::Part>,
 }
 
 /// A looked-up length (`resolve::Video::duration`, seconds) as a video download keeps it: whole
@@ -71,9 +71,9 @@ fn same_refreshed_choice(old: &Choice, new: &Choice) -> bool {
             && old.fps == new.fps
             && old.codec == new.codec
             && old.range == new.range
-            && mdm_tools::resolve::is_compatible(old) == mdm_tools::resolve::is_compatible(new)
-            && mdm_tools::resolve::is_audio(old) == mdm_tools::resolve::is_audio(new)
-            && (!mdm_tools::resolve::is_audio(old) || old.ext == new.ext))
+            && LDM_tools::resolve::is_compatible(old) == LDM_tools::resolve::is_compatible(new)
+            && LDM_tools::resolve::is_audio(old) == LDM_tools::resolve::is_audio(new)
+            && (!LDM_tools::resolve::is_audio(old) || old.ext == new.ext))
 }
 
 fn refreshed_choice_index(old: &Choice, choices: &[Choice]) -> Option<usize> {
@@ -92,7 +92,7 @@ fn refreshed_choice_index(old: &Choice, choices: &[Choice]) -> Option<usize> {
 enum Tool {
     YtDlp,
     Ffmpeg,
-    /// The JavaScript runtime YouTube needs (#1448, #1470): MDM's own Node.js (#1570).
+    /// The JavaScript runtime YouTube needs (#1448, #1470): LDM's own Node.js (#1570).
     JsRuntime,
 }
 
@@ -108,18 +108,18 @@ impl Tool {
 }
 
 pub struct VideoDialog {
-    /// Send to (#2141): the paired MDMs' names (the app sets them each frame). A video goes as
+    /// Send to (#2141): the paired LDMs' names (the app sets them each frame). A video goes as
     /// its file: downloaded here, then handed over.
     pub peers: Vec<String>,
-    /// The MDM picked in Send to, by its place in `peers`.
+    /// The LDM picked in Send to, by its place in `peers`.
     pub send_to: Option<usize>,
     page: String,
     /// The browser's request context for `page` as it came (VideoAdd::context).
-    context: mdm_ipc::Command,
+    context: LDM_ipc::Command,
     from_browser: String,
     /// Save to.
     folder: String,
-    /// The Video and Music categories' folders MDM puts in Save to (#611): Music's while a
+    /// The Video and Music categories' folders LDM puts in Save to (#611): Music's while a
     /// sound-only choice is chosen, as long as Save to holds one of them (a folder typed or
     /// picked stays). No Music folder: the Music category was deleted, all goes as video.
     video_dir: String,
@@ -132,20 +132,20 @@ pub struct VideoDialog {
     shared: Option<crate::videolookup::Shared>,
     /// yt-dlp's answer to the last Look up, as it gave it, for the download chosen from it
     /// (#2201): its first run starts from it instead of reading the page again
-    /// (`mdm_tools::video::Preloaded`, as the browser's quality menu does).
+    /// (`LDM_tools::video::Preloaded`, as the browser's quality menu does).
     info: Option<InfoSlot>,
     /// The video the page looked up declares its own (#1076): what the download is added with
     /// (its address, the page as its Referer), while the address is still the one looked up.
     declared: Option<Declared>,
     /// The yt-dlp and the browser's context the look-up ran with (a list is listed with them).
-    looking: Option<(PathBuf, mdm_tools::proc::FromBrowser)>,
+    looking: Option<(PathBuf, LDM_tools::proc::FromBrowser)>,
     /// The page is a playlist or a channel: its videos (#69).
     list: Option<crate::playlistdlg::PlaylistView>,
     /// Adding that many was answered Yes: Download Now (true) or Later goes ahead.
     confirmed: Option<bool>,
-    install: Option<(Tool, Slot<mdm_tools::Installed>)>,
+    install: Option<(Tool, Slot<LDM_tools::Installed>)>,
     /// How far the helper installing has come (its bytes and its size), shown on the phone.
-    install_progress: Arc<mdm_tools::update::Progress>,
+    install_progress: Arc<LDM_tools::update::Progress>,
     /// The helper whose install failed last: the phone's page offers Try again for it.
     install_failed: Option<Tool>,
     /// The helpers found (read again when an install ends, not every frame: it reads files).
@@ -153,7 +153,7 @@ pub struct VideoDialog {
     /// The address the choices were looked up for (an edited one needs Look up again).
     looked_up: String,
     video: Option<(Video, Vec<Choice>)>,
-    preloaded: Option<mdm_tools::video::Preloaded>,
+    preloaded: Option<LDM_tools::video::Preloaded>,
     chosen: usize,
     /// The user picked a quality; automatic defaults may move when helpers change.
     quality_explicit: bool,
@@ -202,7 +202,7 @@ pub struct VideoDialog {
     /// From the browser's quality menu: Part ticked, From where the player was (seconds), for
     /// the video looked up.
     part_at: Option<u32>,
-    /// The file name MDM last gave (the choice's, with the part's words): File name follows the
+    /// The file name LDM last gave (the choice's, with the part's words): File name follows the
     /// choice and the part while it still holds it.
     auto_name: String,
     /// Drawn in a phone's layout (set each frame): the qualities are a sheet over the page.
@@ -278,14 +278,14 @@ const SOUND_ROW: f32 = 31.0;
 /// What is installed in the tools folder: (folder, yt-dlp, ffmpeg).
 type Tools = (
     Option<PathBuf>,
-    Option<mdm_tools::Installed>,
-    Option<mdm_tools::Installed>,
+    Option<LDM_tools::Installed>,
+    Option<LDM_tools::Installed>,
 );
 
 fn tools() -> Tools {
-    let dir = mdm_tools::tools_dir();
-    let ytdlp = dir.as_deref().and_then(mdm_tools::installed);
-    let ffmpeg = dir.as_deref().and_then(mdm_tools::ffmpeg::installed);
+    let dir = LDM_tools::tools_dir();
+    let ytdlp = dir.as_deref().and_then(LDM_tools::installed);
+    let ffmpeg = dir.as_deref().and_then(LDM_tools::ffmpeg::installed);
     (dir, ytdlp, ffmpeg)
 }
 
@@ -413,8 +413,8 @@ impl VideoDialog {
 
     /// Opened for `page` (Add URL was given a video's page, or the browser's button was
     /// clicked with `context`): looks it up at once.
-    pub fn for_page(folder: PathBuf, page: &str, mut context: mdm_ipc::Command) -> Self {
-        let own = mdm_tools::pages::video_address(page);
+    pub fn for_page(folder: PathBuf, page: &str, mut context: LDM_ipc::Command) -> Self {
+        let own = LDM_tools::pages::video_address(page);
         // An embedded player taken to the video's own page (#359): the site that embedded it
         // isn't that page's referer, and Dailymotion refuses its own page asked with one (403).
         if own != page {
@@ -488,11 +488,11 @@ impl VideoDialog {
     }
 
     /// The browser's context, while the address is still the one it came with.
-    fn context(&self) -> mdm_ipc::Command {
+    fn context(&self) -> LDM_ipc::Command {
         if self.page.trim() == self.from_browser {
             self.context.clone()
         } else {
-            mdm_ipc::Command::default()
+            LDM_ipc::Command::default()
         }
     }
 
@@ -594,38 +594,38 @@ impl VideoDialog {
         }
         // Its sound's languages (#1961): the one Options prefers when it has it, else the
         // original; a language chosen here for an earlier look-up of it stays.
-        let langs = mdm_tools::resolve::sound_languages(&v);
+        let langs = LDM_tools::resolve::sound_languages(&v);
         let kept = self
             .sound_langs
             .get(self.sound_pick)
             .and_then(|l| langs.iter().position(|n| n.code == l.code));
         let preferred = crate::settings::sound_language()
-            .and_then(|p| mdm_tools::resolve::pick_language(&langs, &p))
+            .and_then(|p| LDM_tools::resolve::pick_language(&langs, &p))
             .and_then(|l| langs.iter().position(|n| n.code == l.code));
         self.sound_pick = kept.or(preferred).unwrap_or(0);
         self.sound_langs = langs;
-        let choices = mdm_tools::resolve::choices_in(&v, merge, self.sound_code());
+        let choices = LDM_tools::resolve::choices_in(&v, merge, self.sound_code());
         // The best, as `video-get` takes it by default (#1240); on a phone, 1080p or less in
         // H.264 when there is one ([`phone_default`]).
         self.chosen = if self.phone {
             phone_default(&choices, &v.formats)
         } else {
-            mdm_tools::resolve::pick(&choices, None).map_or(0, |p| p.index)
+            LDM_tools::resolve::pick(&choices, None).map_or(0, |p| p.index)
         };
         self.sheet_scrolled = false;
         self.rows = Default::default();
         self.error = choices
             .is_empty()
             .then(|| crate::i18n::t("No video this can download on that page").into());
-        self.subs = mdm_tools::resolve::sub_choices(&v, crate::i18n::code());
+        self.subs = LDM_tools::resolve::sub_choices(&v, crate::i18n::code());
         self.sub_pick = pick_for(&self.subs, &self.pref);
         // Part's times (#1662): the whole video, From where the browser's player was when asked.
-        let length = mdm_tools::part::length(v.duration);
+        let length = LDM_tools::part::length(v.duration);
         let hours = length.is_some_and(|l| l >= 3600);
         let at = self.part_at.take();
         self.part_from =
-            mdm_tools::part::clock(at.unwrap_or(0).min(length.unwrap_or(u32::MAX)), hours);
-        self.part_to = length.map_or_else(String::new, |l| mdm_tools::part::clock(l, hours));
+            LDM_tools::part::clock(at.unwrap_or(0).min(length.unwrap_or(u32::MAX)), hours);
+        self.part_to = length.map_or_else(String::new, |l| LDM_tools::part::clock(l, hours));
         if at.is_some() && length.is_some() {
             self.part_on = true;
         }
@@ -678,10 +678,10 @@ impl VideoDialog {
             return;
         };
         let was = choices.get(self.chosen).map(|c| c.label.clone());
-        let again = mdm_tools::resolve::choices_in(&v, merge, self.sound_code());
+        let again = LDM_tools::resolve::choices_in(&v, merge, self.sound_code());
         self.chosen = was
             .and_then(|l| again.iter().position(|c| c.label == l))
-            .or_else(|| mdm_tools::resolve::pick(&again, None).map(|p| p.index))
+            .or_else(|| LDM_tools::resolve::pick(&again, None).map(|p| p.index))
             .unwrap_or(0);
         self.rows.show_row(self.chosen, 8);
         self.video = Some((v, again));
@@ -699,12 +699,12 @@ impl VideoDialog {
     }
 
     /// The part as typed (#1662): none while Part isn't ticked; why it can't be, else.
-    pub fn part(&self) -> Result<Option<mdm_tools::part::Part>, mdm_tools::part::Problem> {
+    pub fn part(&self) -> Result<Option<LDM_tools::part::Part>, LDM_tools::part::Problem> {
         if !self.part_on || self.list.is_some() {
             return Ok(None);
         }
         let duration = self.video.as_ref().and_then(|(v, _)| v.duration);
-        mdm_tools::part::Part::checked(&self.part_from, &self.part_to, self.part_exact, duration)
+        LDM_tools::part::Part::checked(&self.part_from, &self.part_to, self.part_exact, duration)
             .map(Some)
     }
 
@@ -740,7 +740,7 @@ impl VideoDialog {
             "subtitles": {"de": [{"name": "German"}], "pt-PT": [{"name": "Portuguese (Portugal)"}],
                 "ar": [{"name": "Arabic"}]},
             "automatic_captions": {"en-orig": [{"name": "English (Original)"}], "en": [{"name": "English"}]}}"#;
-        if let Some(v) = mdm_tools::resolve::parse(SAMPLE.as_bytes()) {
+        if let Some(v) = LDM_tools::resolve::parse(SAMPLE.as_bytes()) {
             self.page = "https://video.example/talk".into();
             self.looked_up = self.page.clone();
             self.auto_look = false;
@@ -785,7 +785,7 @@ impl VideoDialog {
             {"format_id": "299", "ext": "mp4", "height": 1080, "fps": 60, "vcodec": "avc1.64002A", "acodec": "none", "filesize": 412000000},
             {"format_id": "136", "ext": "mp4", "height": 720, "fps": 30, "vcodec": "avc1.4D401F", "acodec": "none", "filesize": 201000000}],
             "subtitles": {"de": [{"name": "German"}]}}"#;
-        if let Some(v) = mdm_tools::resolve::parse(SAMPLE.as_bytes()) {
+        if let Some(v) = LDM_tools::resolve::parse(SAMPLE.as_bytes()) {
             self.page = "https://video.example/talk".into();
             self.looked_up = self.page.clone();
             self.auto_look = false;
@@ -809,7 +809,7 @@ impl VideoDialog {
             {"format_id": "140", "ext": "m4a", "vcodec": "none", "acodec": "mp4a", "filesize": 29000000},
             {"format_id": "137", "ext": "mp4", "height": 1080, "vcodec": "avc1", "acodec": "none", "filesize": 412000000},
             {"format_id": "136", "ext": "mp4", "height": 720, "vcodec": "avc1", "acodec": "none", "filesize": 201000000}]}"#;
-        if let Some(mut v) = mdm_tools::resolve::parse(SAMPLE.as_bytes()) {
+        if let Some(mut v) = LDM_tools::resolve::parse(SAMPLE.as_bytes()) {
             v.needs_js_runtime = runtime_said;
             self.page = "https://video.example/talk".into();
             self.looked_up = self.page.clone();
@@ -978,7 +978,7 @@ impl VideoDialog {
         };
         // A playlist's quality chosen, a list or a video looked up: Save to follows (#611).
         self.follow_sound();
-        // Helpers... open: on Close, the helpers are read again (another program, or MDM's own).
+        // Helpers... open: on Close, the helpers are read again (another program, or LDM's own).
         if let Some(h) = &mut self.helpers
             && !matches!(h.show(ctx, rt), Outcome::Open)
         {
@@ -1015,16 +1015,16 @@ impl VideoDialog {
             return None;
         };
         let c = choices.get(self.chosen)?;
-        let name = mdm_engine::naming::sanitize(self.name.trim());
+        let name = LDM_engine::naming::sanitize(self.name.trim());
         let part = self.part().ok()?;
         // Not the name the choice gave it (the page's title, with the part's words): the user's
         // (#1102).
         let given = file_name(&self.video.as_ref()?.0.title, c);
         let given = match &part {
-            Some(p) => mdm_tools::part::named(&given, p),
+            Some(p) => LDM_tools::part::named(&given, p),
             None => given,
         };
-        let named = name != mdm_engine::naming::sanitize(given.trim());
+        let named = name != LDM_engine::naming::sanitize(given.trim());
         let duration = self.video.as_ref().and_then(|v| v.0.duration);
         let chosen = self.chosen_subs();
         // The video the page declares (#1076): its address, the page as its Referer.
@@ -1061,7 +1061,7 @@ impl VideoDialog {
                 .as_ref()
                 .and_then(|preloaded| {
                     (self.page.trim() == self.looked_up && preloaded.selector == c.selector).then(
-                        || mdm_tools::video::Preloaded {
+                        || LDM_tools::video::Preloaded {
                             slot: preloaded.slot.clone(),
                             selector: preloaded.selector.clone(),
                             label: preloaded.label.clone(),
@@ -1093,7 +1093,7 @@ impl VideoDialog {
             return Some(list.sound_only());
         }
         let (_, choices) = self.video.as_ref()?;
-        choices.get(self.chosen).map(mdm_tools::resolve::is_audio)
+        choices.get(self.chosen).map(LDM_tools::resolve::is_audio)
     }
 
     /// The category the download is listed under (#611), and whose folder "Change folder for
@@ -1107,7 +1107,7 @@ impl VideoDialog {
     }
 
     /// Save to goes to the Music category's folder when the choice turns sound-only, back to
-    /// Video's when it turns video again, but only while it holds the folder MDM put there: a
+    /// Video's when it turns video again, but only while it holds the folder LDM put there: a
     /// folder the user typed or picked is theirs (#611).
     fn follow_sound(&mut self) {
         let Some(sound) = self.sound_only() else {
@@ -1142,18 +1142,18 @@ impl VideoDialog {
         if self.list.is_some() || self.name.trim().is_empty() {
             return None;
         }
-        let name = mdm_engine::naming::sanitize(self.name.trim());
-        // The name MDM gave (the page's title) is shortened to fit when it is added; a typed
+        let name = LDM_engine::naming::sanitize(self.name.trim());
+        // The name LDM gave (the page's title) is shortened to fit when it is added; a typed
         // one is kept as typed, so it is the one checked.
         if let Some((v, choices)) = &self.video
             && let Some(c) = choices.get(self.chosen)
         {
             let given = file_name(&v.title, c);
             let given = match self.part() {
-                Ok(Some(p)) => mdm_tools::part::named(&given, &p),
+                Ok(Some(p)) => LDM_tools::part::named(&given, &p),
                 _ => given,
             };
-            if name == mdm_engine::naming::sanitize(given.trim()) {
+            if name == LDM_engine::naming::sanitize(given.trim()) {
                 return None;
             }
         }
@@ -1162,11 +1162,11 @@ impl VideoDialog {
             .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or_default();
         let dir = self.save_folder();
-        if mdm_engine::naming::stem_fits(&dir, &stem) {
+        if LDM_engine::naming::stem_fits(&dir, &stem) {
             return None;
         }
-        let limits = mdm_engine::naming::Limits::here();
-        let over = match mdm_engine::naming::stem_room(&dir) {
+        let limits = LDM_engine::naming::Limits::here();
+        let over = match LDM_engine::naming::stem_room(&dir) {
             Some(room) => limits.len(&stem).saturating_sub(room).max(1),
             None => limits.len(&stem),
         };
@@ -1199,15 +1199,15 @@ impl VideoDialog {
         self.follow_sound();
     }
 
-    /// File name says the part (`Talk (1m30s-4m10s).mp4`, #1662) while it holds the name MDM
+    /// File name says the part (`Talk (1m30s-4m10s).mp4`, #1662) while it holds the name LDM
     /// gave (a name typed stays as typed): its words follow the times, and go with Part.
     fn name_for_part(&mut self) {
         if !self.auto_name.is_empty() && self.name != self.auto_name {
             return;
         }
-        let bare = mdm_tools::part::unnamed(&self.name);
+        let bare = LDM_tools::part::unnamed(&self.name);
         let want = match self.part() {
-            Ok(Some(p)) => mdm_tools::part::named(&bare, &p),
+            Ok(Some(p)) => LDM_tools::part::named(&bare, &p),
             // Times being typed: the name waits for them.
             Err(_) => return,
             Ok(None) => bare,
@@ -1224,17 +1224,17 @@ impl VideoDialog {
         rt: &tokio::runtime::Handle,
         ctx: &egui::Context,
     ) {
-        let slot: Slot<mdm_tools::Installed> = Arc::new(Mutex::new(None));
+        let slot: Slot<LDM_tools::Installed> = Arc::new(Mutex::new(None));
         let (out, ctx) = (slot.clone(), ctx.clone());
         let net = crate::settings::own_net();
-        let progress: Arc<mdm_tools::update::Progress> = Arc::default();
+        let progress: Arc<LDM_tools::update::Progress> = Arc::default();
         self.install_progress = progress.clone();
         rt.spawn(async move {
             let p = Some(progress.as_ref());
             let res = match tool {
-                Tool::YtDlp => mdm_tools::install_latest(&dir, &net, p).await,
-                Tool::Ffmpeg => mdm_tools::ffmpeg::install_latest(&dir, &net, p).await,
-                Tool::JsRuntime => mdm_tools::jsruntime::install_latest(&dir, &net, p).await,
+                Tool::YtDlp => LDM_tools::install_latest(&dir, &net, p).await,
+                Tool::Ffmpeg => LDM_tools::ffmpeg::install_latest(&dir, &net, p).await,
+                Tool::JsRuntime => LDM_tools::jsruntime::install_latest(&dir, &net, p).await,
             };
             let name = tool.name();
             // What failed and what to do (#816): wrapped in the empty list below. A phone has
@@ -1320,8 +1320,8 @@ impl VideoDialog {
     /// address too (#359), the box then showing what is looked up.
     fn start_lookup(&mut self, ctx: &egui::Context, rt: &tokio::runtime::Handle, exe: PathBuf) {
         {
-            self.page = mdm_tools::pages::video_address(self.page.trim());
-            // A phone: a site signed in to in MDM's browser lends its cookies (signin.rs).
+            self.page = LDM_tools::pages::video_address(self.page.trim());
+            // A phone: a site signed in to in LDM's browser lends its cookies (signin.rs).
             #[cfg(target_os = "android")]
             self.use_sign_in();
             let slot: Slot<(Looked, Option<Declared>)> = Arc::new(Mutex::new(None));
@@ -1365,8 +1365,8 @@ impl VideoDialog {
         o: Pos2,
         rt: &tokio::runtime::Handle,
         dir: &Option<PathBuf>,
-        ytdlp: &Option<mdm_tools::Installed>,
-        ffmpeg: &Option<mdm_tools::Installed>,
+        ytdlp: &Option<LDM_tools::Installed>,
+        ffmpeg: &Option<LDM_tools::Installed>,
     ) -> Outcome<()> {
         let p = ui.painter().clone();
         let busy = self.lookup.is_some() || self.install.is_some();
@@ -1392,7 +1392,7 @@ impl VideoDialog {
         let merge_note = self
             .video
             .as_ref()
-            .filter(|(v, _)| ffmpeg.is_none() && mdm_tools::resolve::needs_merging(v))
+            .filter(|(v, _)| ffmpeg.is_none() && LDM_tools::resolve::needs_merging(v))
             .and(offer.as_ref())
             .map(|(_, _, msg)| *msg);
         if let Some(t) = installing {
@@ -1400,7 +1400,7 @@ impl VideoDialog {
             let msg = match t {
                 Tool::YtDlp => crate::i18n::t("Downloading and verifying yt-dlp..."),
                 Tool::Ffmpeg => crate::i18n::t("Downloading and verifying ffmpeg (about 7 MB)..."),
-                // i18n: in Download video: MDM downloads Node.js (a program's name) and checks it against its signed checksums
+                // i18n: in Download video: LDM downloads Node.js (a program's name) and checks it against its signed checksums
                 Tool::JsRuntime => {
                     crate::i18n::t("Downloading and verifying Node.js (40 to 60 MB)...")
                 }
@@ -1515,7 +1515,7 @@ impl VideoDialog {
                 .video
                 .as_ref()
                 .and_then(|(_, c)| c.get(self.chosen))
-                .is_some_and(|c| c.selector == mdm_tools::resolve::FLAC)
+                .is_some_and(|c| c.selector == LDM_tools::resolve::FLAC)
         {
             // The honest word on FLAC (#70): the site's sound is compressed with losses already.
             winui::fit(
@@ -1766,7 +1766,7 @@ impl VideoDialog {
                 r(o, helpers_at.0, buttons_y, helpers_at.1, 21.0),
             ]
         };
-        // A phone: the phone's buttons, Download Now in MDM's green (its go action).
+        // A phone: the phone's buttons, Download Now in LDM's green (its go action).
         let phone = crate::app::phone::active(ui.ctx());
         let button = |ui: &mut Ui, at: egui::Rect, label: &str, k: ButtonKind, go: bool| {
             if phone {
@@ -1787,11 +1787,11 @@ impl VideoDialog {
                 winui::button(ui, at, label, k, false, None)
             }
         };
-        // Where yt-dlp and ffmpeg come from: MDM's own copies or the person's (#51).
+        // Where yt-dlp and ffmpeg come from: LDM's own copies or the person's (#51).
         if button(
             ui,
             helpers_r,
-            // i18n: button in Download video: where MDM takes yt-dlp and ffmpeg from
+            // i18n: button in Download video: where LDM takes yt-dlp and ffmpeg from
             "Helpers...",
             ButtonKind::Normal,
             false,
@@ -1884,7 +1884,7 @@ const THUMB_H: f32 = 63.0;
 /// reel's 1080 is its width) that is an MP4 in H.264 when the page has one, else the best of
 /// 1080p or less, else the one nearest it; the sound alone only on a page with nothing else.
 /// 4K in AV1 is a big download most phones can't play smoothly (the desktop starts on the best).
-pub(crate) fn phone_default(choices: &[Choice], formats: &[mdm_tools::resolve::Format]) -> usize {
+pub(crate) fn phone_default(choices: &[Choice], formats: &[LDM_tools::resolve::Format]) -> usize {
     // The largest picture the page has, by its width and height: upright, the cap is as much
     // taller as the picture is.
     let cap = formats
@@ -1900,7 +1900,7 @@ pub(crate) fn phone_default(choices: &[Choice], formats: &[mdm_tools::resolve::F
                 1080
             }
         });
-    let fits = |c: &Choice| !mdm_tools::resolve::is_audio(c) && c.height.is_some_and(|h| h <= cap);
+    let fits = |c: &Choice| !LDM_tools::resolve::is_audio(c) && c.height.is_some_and(|h| h <= cap);
     let h264 =
         |c: &Choice| c.ext.eq_ignore_ascii_case("mp4") && c.codec.as_deref() == Some("H.264");
     // The highest that fits, the first listed of its height (the list comes best first).
@@ -1914,7 +1914,7 @@ pub(crate) fn phone_default(choices: &[Choice], formats: &[mdm_tools::resolve::F
     };
     best(&h264)
         .or_else(|| best(&|_| true))
-        .or_else(|| mdm_tools::resolve::pick(choices, Some(cap)).map(|p| p.index))
+        .or_else(|| LDM_tools::resolve::pick(choices, Some(cap)).map(|p| p.index))
         .unwrap_or(0)
 }
 
@@ -1925,8 +1925,8 @@ fn phone_rows(choices: &[Choice], chosen: usize) -> (Vec<usize>, Vec<usize>) {
     let (mut videos, mut sounds) = (Vec::new(), Vec::new());
     for (i, c) in choices.iter().enumerate() {
         let key = (
-            mdm_tools::resolve::is_audio(c),
-            mdm_tools::resolve::is_compatible(c),
+            LDM_tools::resolve::is_audio(c),
+            LDM_tools::resolve::is_compatible(c),
             c.height,
             c.codec.clone(),
             c.range.clone(),
@@ -1939,7 +1939,7 @@ fn phone_rows(choices: &[Choice], chosen: usize) -> (Vec<usize>, Vec<usize>) {
         if !seen.insert(key) && i != chosen {
             continue;
         }
-        if mdm_tools::resolve::is_audio(c) {
+        if LDM_tools::resolve::is_audio(c) {
             sounds.push(i);
         } else {
             videos.push(i);
@@ -1952,7 +1952,7 @@ fn phone_rows(choices: &[Choice], chosen: usize) -> (Vec<usize>, Vec<usize>) {
 /// compatible and the sound alone by their own names.
 fn phone_quality(c: &Choice) -> String {
     match c.height {
-        Some(h) if !mdm_tools::resolve::is_compatible(c) => match &c.range {
+        Some(h) if !LDM_tools::resolve::is_compatible(c) => match &c.range {
             Some(range) => format!("{h}p · {range}"),
             None => format!("{h}p"),
         },
@@ -1965,15 +1965,15 @@ fn phone_quality(c: &Choice) -> String {
 /// a file with no resolution known (a page's own video file) "Original quality", its container
 /// under it, never "MP4" over "MP4".
 fn phone_choice_title(c: &Choice) -> String {
-    if mdm_tools::resolve::is_audio(c) {
-        if let Some(kind) = c.label.strip_prefix(mdm_tools::resolve::AUDIO_ORIGINAL) {
+    if LDM_tools::resolve::is_audio(c) {
+        if let Some(kind) = c.label.strip_prefix(LDM_tools::resolve::AUDIO_ORIGINAL) {
             return crate::i18n::fmt(
                 // i18n: the phone's quality sheet, under its "Audio only" header: the site's own sound file as it is; {type} is WEBM, M4A…
                 crate::i18n::t("Original {type}"),
                 &[("type", &crate::i18n::ltr(kind.trim()))],
             );
         }
-        if let Some(kind) = c.label.strip_prefix(mdm_tools::resolve::AUDIO_ONLY) {
+        if let Some(kind) = c.label.strip_prefix(LDM_tools::resolve::AUDIO_ONLY) {
             return kind.trim().to_owned();
         }
     }
@@ -2023,7 +2023,7 @@ fn decode_thumbnail(bytes: &[u8]) -> Result<egui::ColorImage, String> {
 impl VideoDialog {
     /// The looked-up video's thumbnail, on a phone (its quality sheet's card): fetched once per
     /// look-up from the pictures yt-dlp's answer names (as a sound's cover is, #1962), through
-    /// MDM's own network settings; none until it comes, and none if it doesn't (a plain tile).
+    /// LDM's own network settings; none until it comes, and none if it doesn't (a plain tile).
     fn follow_thumbnail(&mut self, ctx: &egui::Context, rt: &tokio::runtime::Handle) {
         let done = self
             .thumb_slot
@@ -2054,7 +2054,7 @@ impl VideoDialog {
         };
         self.thumb_for = self.looked_up.clone();
         let urls = serde_json::from_slice::<serde_json::Value>(&json)
-            .map(|v| mdm_tools::cover::candidates(&v))
+            .map(|v| LDM_tools::cover::candidates(&v))
             .unwrap_or_default();
         if urls.is_empty() {
             return;
@@ -2063,7 +2063,7 @@ impl VideoDialog {
         let (out, ctx) = (slot.clone(), ctx.clone());
         let net = crate::settings::own_net();
         rt.spawn(async move {
-            let res = match mdm_tools::cover::fetch(&urls, &net).await {
+            let res = match LDM_tools::cover::fetch(&urls, &net).await {
                 Ok(bytes) => tokio::task::spawn_blocking(move || decode_thumbnail(&bytes))
                     .await
                     .map_err(|e| e.to_string())
@@ -2138,8 +2138,8 @@ impl VideoDialog {
     fn offer(
         &self,
         dir: &Option<PathBuf>,
-        ytdlp: &Option<mdm_tools::Installed>,
-        ffmpeg: &Option<mdm_tools::Installed>,
+        ytdlp: &Option<LDM_tools::Installed>,
+        ffmpeg: &Option<LDM_tools::Installed>,
     ) -> Option<(Tool, &'static str, &'static str)> {
         let runtime_note = self.runtime_note();
         match (ytdlp, ffmpeg) {
@@ -2160,16 +2160,16 @@ impl VideoDialog {
                     )
                 },
             )),
-            // #1448, #1470, #1570: YouTube said yt-dlp had no JavaScript runtime, and MDM has a
+            // #1448, #1470, #1570: YouTube said yt-dlp had no JavaScript runtime, and LDM has a
             // Node.js of its own to offer for this system (looked up again once it is installed).
             // Before ffmpeg: the line says what's missing is the runtime, and without one YouTube
             // may list nothing ffmpeg could join.
             (Some(_), _)
                 if runtime_note
-                    && mdm_tools::jsruntime::available()
+                    && LDM_tools::jsruntime::available()
                     && dir
                         .as_deref()
-                        .and_then(mdm_tools::node::installed)
+                        .and_then(LDM_tools::node::installed)
                         .is_none() =>
             {
                 Some((
@@ -2179,10 +2179,10 @@ impl VideoDialog {
                     js_runtime_note(),
                 ))
             }
-            // MDM installs ffmpeg on Windows only (its own build, #2316: x64, ARM64 and 32-bit);
+            // LDM installs ffmpeg on Windows only (its own build, #2316: x64, ARM64 and 32-bit);
             // elsewhere the system's package manager has it, and the note says so instead of a
-            // button. The second note is for a Windows processor MDM has no build for.
-            (Some(_), None) if mdm_tools::ffmpeg::available() => Some((
+            // button. The second note is for a Windows processor LDM has no build for.
+            (Some(_), None) if LDM_tools::ffmpeg::available() => Some((
                 Tool::Ffmpeg,
                 // i18n: button: download and install the ffmpeg program
                 crate::i18n::mark("Install ffmpeg"),
@@ -2191,9 +2191,9 @@ impl VideoDialog {
             (Some(_), None) if cfg!(windows) => Some((
                 Tool::Ffmpeg,
                 "",
-                // i18n: in Download video, on 32-bit Windows (no button: no ffmpeg build MDM can check exists for it); Helpers... is the button below
+                // i18n: in Download video, on 32-bit Windows (no button: no ffmpeg build LDM can check exists for it); Helpers... is the button below
                 crate::i18n::t(
-                    "The best qualities, MP3, Opus and FLAC need ffmpeg, which MDM has no copy of for 32-bit Windows: choose your own with Helpers...",
+                    "The best qualities, MP3, Opus and FLAC need ffmpeg, which LDM has no copy of for 32-bit Windows: choose your own with Helpers...",
                 ),
             )),
             (Some(_), None) => Some((
@@ -2528,7 +2528,7 @@ impl VideoDialog {
                 .video
                 .as_ref()
                 .and_then(|(_, c)| c.get(self.chosen))
-                .is_some_and(|c| mdm_tools::resolve::audio_conversion(&c.selector).is_some()),
+                .is_some_and(|c| LDM_tools::resolve::audio_conversion(&c.selector).is_some()),
         };
         let part = self.part_on && self.list.is_none();
         let can = ffmpeg && !converts && !part;
@@ -2551,7 +2551,7 @@ impl VideoDialog {
         let resp = winui::why_disabled(
             resp,
             ffmpeg && converts,
-            // i18n: why "Embed chapters" is greyed in Download video: the choice is a sound converted to MP3, Opus or FLAC, which MDM saves without chapters
+            // i18n: why "Embed chapters" is greyed in Download video: the choice is a sound converted to MP3, Opus or FLAC, which LDM saves without chapters
             "MP3, Opus and FLAC files are saved without chapters",
         );
         winui::why_disabled(
@@ -2628,7 +2628,7 @@ impl VideoDialog {
     fn part_row(&mut self, ui: &mut Ui, o: Pos2, bx: f32, ffmpeg: bool) -> bool {
         let p = ui.painter().clone();
         let duration = self.video.as_ref().and_then(|(v, _)| v.duration);
-        let length = mdm_tools::part::length(duration);
+        let length = LDM_tools::part::length(duration);
         let hours = length.is_some_and(|l| l >= 3600);
         let looked = self.video.as_ref().is_some_and(|(_, c)| !c.is_empty());
         let can = ffmpeg && self.list.is_none() && looked && length.is_some();
@@ -2696,11 +2696,11 @@ impl VideoDialog {
             },
         );
         let names = winui::sentence_names(template, &["from", "to"]);
-        use mdm_tools::part::Problem;
+        use LDM_tools::part::Problem;
         let from_ok = !matches!(problem, Some(Problem::NotATime))
-            || mdm_tools::part::parse_time(&self.part_from).is_some();
+            || LDM_tools::part::parse_time(&self.part_from).is_some();
         let to_ok = match problem {
-            Some(Problem::NotATime) => mdm_tools::part::parse_time(&self.part_to).is_some(),
+            Some(Problem::NotATime) => LDM_tools::part::parse_time(&self.part_to).is_some(),
             Some(Problem::Backwards | Problem::PastEnd(_)) => false,
             _ => true,
         };
@@ -2791,7 +2791,7 @@ impl VideoDialog {
         if active && let Some(i) = winui::radio_keys(ui, &[quick, exact]) {
             self.part_exact = i == 1;
         }
-        // File name says the part while it holds the name MDM gave.
+        // File name says the part while it holds the name LDM gave.
         self.name_for_part();
         can
     }
@@ -2827,7 +2827,7 @@ impl VideoDialog {
         let (sound, holds) = match &self.list {
             Some(list) => (
                 list.sound_only(),
-                mdm_tools::cover::holds_cover(list.sound_ext()),
+                LDM_tools::cover::holds_cover(list.sound_ext()),
             ),
             None => self
                 .video
@@ -2835,8 +2835,8 @@ impl VideoDialog {
                 .and_then(|(_, c)| c.get(self.chosen))
                 .map_or((false, false), |c| {
                     (
-                        mdm_tools::resolve::is_audio(c),
-                        mdm_tools::cover::holds_cover(&c.ext),
+                        LDM_tools::resolve::is_audio(c),
+                        LDM_tools::cover::holds_cover(&c.ext),
                     )
                 }),
         };
@@ -2900,7 +2900,7 @@ impl VideoDialog {
             .as_ref()
             .and_then(|(_, c)| c.get(self.chosen))
             .cloned();
-        let audio = choice.as_ref().is_some_and(mdm_tools::resolve::is_audio);
+        let audio = choice.as_ref().is_some_and(LDM_tools::resolve::is_audio);
         // A part's would be the whole video's, out of step with it (#1662).
         let on = !self.subs.is_empty() && !audio && !self.part_on;
         let items = sub_items(&self.subs, self.video.is_some());
@@ -2919,7 +2919,7 @@ impl VideoDialog {
         let chosen = on && self.sub_pick > 0;
         let holds = choice
             .as_ref()
-            .is_some_and(mdm_tools::resolve::holds_subtitles);
+            .is_some_and(LDM_tools::resolve::holds_subtitles);
         let mut embed = self.embed && chosen && ffmpeg && holds;
         let resp = winui::checkbox_until(
             ui,
@@ -2951,8 +2951,8 @@ impl VideoDialog {
 
 /// Why Download Now is greyed while Part's times can't be (#1662), in English (`why_disabled`
 /// translates it).
-fn part_problem_text(problem: mdm_tools::part::Problem) -> &'static str {
-    use mdm_tools::part::Problem;
+fn part_problem_text(problem: LDM_tools::part::Problem) -> &'static str {
+    use LDM_tools::part::Problem;
     match problem {
         // i18n: why Download Now is greyed in Download video: a Part box holds something that isn't a time
         Problem::NotATime => crate::i18n::mark("Type the times as 1:30 or 1:02:03"),
@@ -2972,7 +2972,7 @@ fn all_offered(subs: &[SubChoice]) -> bool {
     subs.iter().filter(|s| !s.automatic).count() >= 2
 }
 
-/// The Subtitles list (English where it is MDM's words; combo_light shows them translated):
+/// The Subtitles list (English where it is LDM's words; combo_light shows them translated):
 /// None, All the uploader's, then each language, the automatic ones marked.
 fn sub_items(subs: &[SubChoice], looked_up: bool) -> Vec<String> {
     let mut out = vec![if looked_up && subs.is_empty() {
@@ -3058,11 +3058,11 @@ fn subs_at(subs: &[SubChoice], pick: usize, embed: bool) -> Subs {
 /// sound-only choice; into the video only where its file type holds them (and with ffmpeg,
 /// which VideoJob checks).
 pub(crate) fn subs_for_choice(c: &Choice, chosen: &Subs) -> Subs {
-    if mdm_tools::resolve::is_audio(c) {
+    if LDM_tools::resolve::is_audio(c) {
         Subs::default()
     } else {
         Subs {
-            embed: chosen.embed && mdm_tools::resolve::holds_subtitles(c),
+            embed: chosen.embed && LDM_tools::resolve::holds_subtitles(c),
             ..chosen.clone()
         }
     }
@@ -3072,7 +3072,7 @@ pub(crate) fn subs_for_choice(c: &Choice, chosen: &Subs) -> Subs {
 /// the last video's choice (`pref`, settings.video_subs) where this video has that language
 /// ([`pick_for`]), else none. The browser's quality menu adds its choice with these.
 pub(crate) fn default_subs(v: &Video, c: &Choice, pref: &Subs) -> Subs {
-    let subs = mdm_tools::resolve::sub_choices(v, crate::i18n::code());
+    let subs = LDM_tools::resolve::sub_choices(v, crate::i18n::code());
     subs_for_choice(c, &subs_at(&subs, pick_for(&subs, pref), pref.embed))
 }
 
@@ -3088,7 +3088,7 @@ pub(crate) fn js_runtime_note() -> &'static str {
     )
 }
 
-/// The title of the page the browser played video `v` on (`mdm_ipc::Command::video_title`,
+/// The title of the page the browser played video `v` on (`LDM_ipc::Command::video_title`,
 /// trimmed), when yt-dlp knows `v` only by the address it looked up, `page` (on some servers
 /// that part is a long hash, #345), or only by the page's own title (`Video::page_titled`: it has
 /// no reader for the site, and a player embedded in another site's page has its own: "Watch
@@ -3100,7 +3100,7 @@ pub(crate) fn js_runtime_note() -> &'static str {
 /// listing: `Episode 31.mp4`): its video or sound extension is left out, as the choice's type
 /// follows the name (it was `Episode 31.mp4.mp4`, #622).
 pub(crate) fn page_title<'a>(
-    context: &'a mdm_ipc::Command,
+    context: &'a LDM_ipc::Command,
     v: &Video,
     page: &str,
 ) -> Option<&'a str> {
@@ -3110,7 +3110,7 @@ pub(crate) fn page_title<'a>(
         .map(|t| without_media_extension(t.trim()))
         .filter(|t| {
             !t.is_empty()
-                && (v.page_titled || mdm_tools::resolve::named_after_address(&v.title, page))
+                && (v.page_titled || LDM_tools::resolve::named_after_address(&v.title, page))
         })
 }
 
@@ -3118,7 +3118,7 @@ pub(crate) fn page_title<'a>(
 /// 31`); as it is otherwise, or when nothing would be left.
 fn without_media_extension(title: &str) -> &str {
     let media = |ext: &str| {
-        mdm_engine::naming::TYPES.iter().any(|(t, e)| {
+        LDM_engine::naming::TYPES.iter().any(|(t, e)| {
             e.eq_ignore_ascii_case(ext)
                 && (t.starts_with("video/") || t.starts_with("audio/") || *t == "application/ogg")
         })
@@ -3132,13 +3132,13 @@ fn without_media_extension(title: &str) -> &str {
 /// The file name a choice of type `c` gets for a video titled `title`: made safe, with the
 /// choice's type.
 pub(crate) fn file_name(title: &str, c: &Choice) -> String {
-    let stem = mdm_engine::naming::sanitize(title);
+    let stem = LDM_engine::naming::sanitize(title);
     format!("{stem}.{}", c.ext)
 }
 
 /// The Download video window's look-up of `page` with the browser's context: yt-dlp's, or, when
 /// yt-dlp read the page generically, the video the page declares its own (#1076,
-/// `mdm_tools::declared`, the page read as Options says MDM's own requests go), which the
+/// `LDM_tools::declared`, the page read as Options says LDM's own requests go), which the
 /// download then keeps as its address. A plain file's size is asked of its server, as yt-dlp
 /// doesn't say it (#320).
 /// yt-dlp's answer kept in `info` for the download chosen from it (#2201) when it
@@ -3147,7 +3147,7 @@ pub(crate) fn file_name(title: &str, c: &Choice) -> String {
 pub(crate) fn look_up(
     exe: &std::path::Path,
     page: &str,
-    browser: &mdm_tools::proc::FromBrowser,
+    browser: &LDM_tools::proc::FromBrowser,
     rt: &tokio::runtime::Handle,
     info: Option<&InfoSlot>,
 ) -> Result<(Looked, Option<Declared>), String> {
@@ -3165,12 +3165,12 @@ pub(crate) fn look_up(
     if let Some(why) = crate::edition::refused(page) {
         return Err(why);
     }
-    let reader = mdm_tools::streams::Engine {
+    let reader = LDM_tools::streams::Engine {
         handle: rt.clone(),
         opts: crate::settings::own_net(),
     };
     let (mut looked, kept, declared) =
-        mdm_tools::declared::look_up(exe, page, browser, &reader).map_err(|e| e.to_string())?;
+        LDM_tools::declared::look_up(exe, page, browser, &reader).map_err(|e| e.to_string())?;
     if let (Some(info), Looked::Video(_), None) = (info, &looked, &declared) {
         info.fill(kept.json, kept.without_cookies);
     }
@@ -3194,8 +3194,8 @@ pub(crate) fn look_up(
 /// The browser's request context `context` for the video a page declares (#1076, `d`), as its
 /// download keeps it: the page as its Referer, the browser's User-Agent and cookie jar, not the
 /// page's own Cookie header nor a stream's Origin (`Declared::browser`).
-fn declared_context(context: &mdm_ipc::Command, d: &Declared) -> mdm_ipc::Command {
-    mdm_ipc::Command {
+fn declared_context(context: &LDM_ipc::Command, d: &Declared) -> LDM_ipc::Command {
+    LDM_ipc::Command {
         referer: Some(d.page.clone()),
         origin: None,
         cookies: None,
@@ -3205,15 +3205,15 @@ fn declared_context(context: &mdm_ipc::Command, d: &Declared) -> mdm_ipc::Comman
 
 /// yt-dlp's look-up of `page` with the browser's context, as the browser's quality menu makes it
 /// (videolookup.rs), with its answer as it gave it, when it gave one (kept for the download
-/// chosen there, `mdm_tools::video::Preloaded`): a plain file's size is asked of its server, as
+/// chosen there, `LDM_tools::video::Preloaded`): a plain file's size is asked of its server, as
 /// yt-dlp doesn't say it (#320).
 pub(crate) fn look_up_kept(
     exe: &std::path::Path,
     page: &str,
-    browser: &mdm_tools::proc::FromBrowser,
+    browser: &LDM_tools::proc::FromBrowser,
     rt: &tokio::runtime::Handle,
-) -> (Result<Looked, String>, Option<mdm_tools::proc::LookedUp>) {
-    let (mut res, kept) = match mdm_tools::resolve::look_up_kept(exe, page, browser) {
+) -> (Result<Looked, String>, Option<LDM_tools::proc::LookedUp>) {
+    let (mut res, kept) = match LDM_tools::resolve::look_up_kept(exe, page, browser) {
         Ok((looked, out)) => (Ok(looked), Some(out)),
         Err(e) => (Err(e.to_string()), None),
     };
@@ -3230,8 +3230,8 @@ pub(crate) fn look_up_kept(
 }
 
 /// yt-dlp's view of the browser's request context.
-pub fn from_browser(c: &mdm_ipc::Command) -> mdm_tools::proc::FromBrowser {
-    mdm_tools::proc::FromBrowser {
+pub fn from_browser(c: &LDM_ipc::Command) -> LDM_tools::proc::FromBrowser {
+    LDM_tools::proc::FromBrowser {
         private: c.private,
         referer: c.referer.clone(),
         origin: c.origin.clone(),
@@ -3244,8 +3244,8 @@ pub fn from_browser(c: &mdm_ipc::Command) -> mdm_tools::proc::FromBrowser {
 }
 
 /// A saved row keeps its private origin when its memory-only browser context is gone.
-pub fn from_item(item: &crate::model::Item) -> mdm_tools::proc::FromBrowser {
-    mdm_tools::proc::FromBrowser {
+pub fn from_item(item: &crate::model::Item) -> LDM_tools::proc::FromBrowser {
+    LDM_tools::proc::FromBrowser {
         private: item.is_private_window(),
         ..from_browser(&item.context)
     }
@@ -3262,7 +3262,7 @@ pub(crate) fn private_auth_error(e: &str) -> Option<String> {
     .any(|s| lower.contains(s))
     .then(|| {
         let hint = crate::i18n::t(
-            // i18n: a private-window video's authentication failure: only cookies supplied by that private window may be used, even after restarting MDM
+            // i18n: a private-window video's authentication failure: only cookies supplied by that private window may be used, even after restarting LDM
             "Private-window downloads do not use Cookies for video sites from Options. Open the page in a private window, sign in there, and use its Download video button again.",
         );
         format!("{e}\n\n{hint}")
@@ -3270,7 +3270,7 @@ pub(crate) fn private_auth_error(e: &str) -> Option<String> {
 }
 
 /// Whose cookies a look-up actually used, for its error message as well as its arguments.
-pub(crate) fn request_error(e: &str, browser: &mdm_tools::proc::FromBrowser) -> String {
+pub(crate) fn request_error(e: &str, browser: &LDM_tools::proc::FromBrowser) -> String {
     if browser.private
         && let Some(message) = private_auth_error(e)
     {
@@ -3282,7 +3282,7 @@ pub(crate) fn request_error(e: &str, browser: &mdm_tools::proc::FromBrowser) -> 
             .as_deref()
             .is_some_and(|c| !c.trim().is_empty());
     let store = (!browser.private && !sent)
-        .then(mdm_tools::proc::browser_cookies)
+        .then(LDM_tools::proc::browser_cookies)
         .flatten();
     lookup_error(e, sent, store.as_ref())
 }
@@ -3293,7 +3293,7 @@ pub(crate) fn request_error(e: &str, browser: &mdm_tools::proc::FromBrowser) -> 
 fn direct_size(
     rt: &tokio::runtime::Handle,
     page: &str,
-    browser: &mdm_tools::proc::FromBrowser,
+    browser: &LDM_tools::proc::FromBrowser,
 ) -> Option<u64> {
     use reqwest::header::{COOKIE, HeaderMap, HeaderValue, ORIGIN, REFERER};
     let url = url::Url::parse(page).ok()?;
@@ -3311,7 +3311,7 @@ fn direct_size(
     if let Some(agent) = &browser.user_agent {
         opts.speak_as(agent.clone());
     }
-    rt.block_on(mdm_engine::probe(url, headers, &opts))
+    rt.block_on(LDM_engine::probe(url, headers, &opts))
         .ok()?
         .size
 }
@@ -3325,7 +3325,7 @@ const SIZES_MAX: usize = 16;
 /// their servers with the headers yt-dlp would send, all at once and within [`SIZES_WAIT`]:
 /// the qualities then show their size instead of "size unknown". One that doesn't answer in
 /// time, or doesn't say, stays without.
-fn server_sizes(rt: &tokio::runtime::Handle, v: &mut mdm_tools::resolve::Video) {
+fn server_sizes(rt: &tokio::runtime::Handle, v: &mut LDM_tools::resolve::Video) {
     use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
     let asks = v.sizes_to_ask();
     if asks.is_empty() {
@@ -3351,7 +3351,7 @@ fn server_sizes(rt: &tokio::runtime::Handle, v: &mut mdm_tools::resolve::Video) 
                 }
             }
             set.spawn(async move {
-                let size = mdm_engine::probe(url, headers, &opts).await.ok()?.size?;
+                let size = LDM_engine::probe(url, headers, &opts).await.ok()?.size?;
                 Some((index, size))
             });
         }
@@ -3394,14 +3394,14 @@ pub fn browser_label(name: &str) -> &'static str {
 pub(crate) fn lookup_error(
     e: &str,
     sent: bool,
-    store: Option<&mdm_tools::proc::BrowserCookies>,
+    store: Option<&LDM_tools::proc::BrowserCookies>,
 ) -> String {
     let lower = e.to_ascii_lowercase();
     let browser = store.map_or("?", |b| browser_label(&b.browser));
     let named = |text: &str| crate::i18n::fmt(crate::i18n::t(text), &[("browser", browser)]);
     // The browser's cookies yt-dlp couldn't read come first: the site's "sign in" that follows
     // is only their result.
-    if store.is_some() && mdm_tools::proc::cookie_trouble(&lower) {
+    if store.is_some() && LDM_tools::proc::cookie_trouble(&lower) {
         return if lower.contains("could not copy chrome cookie database") {
             // i18n: the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options (Chrome, Edge...), which holds them while it runs; {browser} = its name
             named(
@@ -3450,7 +3450,7 @@ pub(crate) fn lookup_error(
             // i18n: the Download video window: the site's bot check (Cloudflare) turned yt-dlp away and no browser cookies were used
             "The site's bot check (Cloudflare) refused yt-dlp. If the page opens in your browser, choose that browser in Options → Sites Logins → Cookies for video sites and look the page up again, or use the Download video button over the video."
         }
-    } else if mdm_tools::proc::untrusted_certificate(e) {
+    } else if LDM_tools::proc::untrusted_certificate(e) {
         // i18n: the Download video window: the site's certificate is trusted neither by yt-dlp nor by the computer (asked again with the computer's certificates, #955); usually an antivirus or a proxy that reads secure (HTTPS) connections signs sites with a certificate of its own
         "The site's certificate isn't trusted, by yt-dlp nor by this computer: an antivirus's web filter or a proxy that reads HTTPS may be in the way. Turn its HTTPS scanning off, or add its certificate to the computer's, then look the page up again."
     } else if lower.contains("drm") {
@@ -3458,17 +3458,17 @@ pub(crate) fn lookup_error(
         "This video is protected (DRM): no tool can save it."
     } else if lower.contains("unsupported url")
         // A phone: the page sent yt-dlp to the site's sign-in page (its address says so), which
-        // has no video: it is the sign-in that is missing (MDM's browser signs in, videophone.rs).
+        // has no video: it is the sign-in that is missing (LDM's browser signs in, videophone.rs).
         && !(cfg!(target_os = "android") && asks_sign_in(&lower))
     {
         if cfg!(target_os = "android") {
-            // i18n: the phone's Download video page: yt-dlp found no video on the page; "Video found" is the name of the button MDM's browser shows over a page that plays a video
-            "No video found on this page. Open it in MDM's browser, play the video, then tap Video found."
+            // i18n: the phone's Download video page: yt-dlp found no video on the page; "Video found" is the name of the button LDM's browser shows over a page that plays a video
+            "No video found on this page. Open it in LDM's browser, play the video, then tap Video found."
         } else {
             // i18n: the Download video window: yt-dlp found no video on the page
             "No video found on this page. Play the video, then use the Download video button over it."
         }
-    } else if mdm_tools::proc::cut_short(e) {
+    } else if LDM_tools::proc::cut_short(e) {
         // i18n: the Download video window: the site's page came cut short or the connection dropped while yt-dlp read it (asked twice already)
         "The site stopped sending the page partway through. Check the connection and look the page up again in a moment."
     } else if cfg!(target_os = "android")
@@ -3499,7 +3499,7 @@ pub(crate) fn lookup_error(
     } else if cfg!(target_os = "android") && lower.contains("rate-limit reached or login required")
     {
         // i18n: the phone's Download video page: Instagram gave nothing, which it does both when it wants the viewer signed in and when it limits requests for a while
-        "Instagram didn't give this video: it may want you signed in, or it is limiting requests for a while. Sign in with MDM's browser, or look it up again later."
+        "Instagram didn't give this video: it may want you signed in, or it is limiting requests for a while. Sign in with LDM's browser, or look it up again later."
     } else if asks_sign_in(&lower) {
         if store.is_some() {
             // i18n: the Download video window: the site asked for a sign-in although yt-dlp had the cookies of the browser chosen in Options; {browser} = its name
@@ -3511,8 +3511,8 @@ pub(crate) fn lookup_error(
             // i18n: the Download video window: the site asked for a sign-in although the browser's extension passed the page's cookies
             "The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again."
         } else if cfg!(target_os = "android") {
-            // i18n: the Download video window on a phone: the site lets only signed-in viewers have this video; the button under it opens the site in MDM's browser to sign in
-            "This site lets only signed-in viewers have this video. Sign in to it with MDM's browser, then try again."
+            // i18n: the Download video window on a phone: the site lets only signed-in viewers have this video; the button under it opens the site in LDM's browser to sign in
+            "This site lets only signed-in viewers have this video. Sign in to it with LDM's browser, then try again."
         } else {
             // i18n: the Download video window: the video needs the user to be signed in
             "This video needs you to be signed in. Use the Download video button over it in your browser, which passes your sign-in on, or choose your browser in Options → Sites Logins → Cookies for video sites."
@@ -3582,7 +3582,7 @@ pub(crate) fn choice_size(c: &Choice) -> (String, String) {
 
 /// A sound language's name (#1961): in its own words, then in English when they differ and the
 /// interface isn't in that language ("Deutsch · German", "हिन्दी · Hindi", "English"); the
-/// original marked, and an audio description said. A code MDM's table of languages doesn't know
+/// original marked, and an audio description said. A code LDM's table of languages doesn't know
 /// is shown as it is.
 pub(crate) fn sound_language_name(code: &str, original: bool) -> String {
     let lower = code.trim().to_ascii_lowercase();
@@ -3598,7 +3598,7 @@ pub(crate) fn sound_language_name(code: &str, original: bool) -> String {
         "jw" => "jv".to_owned(),
         _ => lang,
     };
-    let base = mdm_tools::resolve::base_language(&lang);
+    let base = LDM_tools::resolve::base_language(&lang);
     // A region the table names when the code has it (`pt-br`), else the language alone, its
     // region left out (the table's `es` is Spain's; a site's `es` may be Latin America's).
     let alone = |s: &str| s.split(" (").next().unwrap_or(s).trim().to_owned();
@@ -3611,7 +3611,7 @@ pub(crate) fn sound_language_name(code: &str, original: bool) -> String {
     let name = match named {
         Some((native, english))
             if english != alone(&native)
-                && mdm_tools::resolve::base_language(crate::i18n::code()) != base =>
+                && LDM_tools::resolve::base_language(crate::i18n::code()) != base =>
         {
             format!("{native} · {english}")
         }
@@ -3649,17 +3649,17 @@ pub(crate) fn sound_language_choices(chosen: &str) -> Vec<String> {
     ];
     let mut codes: Vec<String> = DUBBED.iter().map(|c| (*c).to_owned()).collect();
     for extra in [
-        mdm_tools::resolve::base_language(crate::i18n::code()),
+        LDM_tools::resolve::base_language(crate::i18n::code()),
         chosen.trim().to_owned(),
     ] {
-        if mdm_tools::resolve::language_code(&extra).is_some()
+        if LDM_tools::resolve::language_code(&extra).is_some()
             && !codes.iter().any(|c| c.eq_ignore_ascii_case(&extra))
         {
             codes.push(extra);
         }
     }
     let english = |c: &str| {
-        crate::i18n::info_of_language(&mdm_tools::resolve::base_language(c))
+        crate::i18n::info_of_language(&LDM_tools::resolve::base_language(c))
             .map_or_else(|| c.to_owned(), |i| i.english.to_owned())
     };
     codes.sort_by_key(|c| english(c));
@@ -3669,7 +3669,7 @@ pub(crate) fn sound_language_choices(chosen: &str) -> Vec<String> {
 /// A choice's label in the user's language: the audio choice's words translated, the rest (a
 /// resolution, a type) as they are, kept left to right.
 pub(crate) fn choice_label(label: &str) -> String {
-    if let Some(rest) = label.strip_prefix(mdm_tools::resolve::COMPATIBLE) {
+    if let Some(rest) = label.strip_prefix(LDM_tools::resolve::COMPATIBLE) {
         let height = rest.trim_start_matches([' ', '·']).trim();
         return crate::i18n::fmt(
             // i18n: a choice in the Download video window: the best H.264 video with AAC sound, an MP4 that every video editor, TV and phone plays; keep "(H.264 + AAC)" as it is; {height} is the resolution (1080p)
@@ -3677,14 +3677,14 @@ pub(crate) fn choice_label(label: &str) -> String {
             &[("height", &crate::i18n::ltr(height))],
         );
     }
-    if let Some(kind) = label.strip_prefix(mdm_tools::resolve::AUDIO_ORIGINAL) {
+    if let Some(kind) = label.strip_prefix(LDM_tools::resolve::AUDIO_ORIGINAL) {
         return crate::i18n::fmt(
             // i18n: a choice in the Download video window: only the sound, the site's own file as it is (not converted); {type} is WEBM, M4A…
             crate::i18n::t("Audio only, original {type}"),
             &[("type", &crate::i18n::ltr(kind.trim()))],
         );
     }
-    match label.strip_prefix(mdm_tools::resolve::AUDIO_ONLY) {
+    match label.strip_prefix(LDM_tools::resolve::AUDIO_ONLY) {
         Some(kind) => crate::i18n::fmt(
             // i18n: a choice in the Download video window: only the sound; {type} is MP3, M4A…
             crate::i18n::t("Audio only {type}"),
@@ -3756,7 +3756,7 @@ mod tests {
                 private
             );
             if private {
-                let cmd = mdm_tools::proc::ytdlp(
+                let cmd = LDM_tools::proc::ytdlp(
                     std::path::Path::new("yt-dlp"),
                     &[],
                     &args,
@@ -3764,7 +3764,7 @@ mod tests {
                 )
                 .unwrap();
                 assert!(!cmd.get_args().any(|a| a == "--cookies-from-browser"));
-                assert!(!mdm_tools::proc::has_cookies(&args));
+                assert!(!LDM_tools::proc::has_cookies(&args));
             } else {
                 assert!(args.is_empty(), "normal rows still allow Options' fallback");
             }
@@ -3798,7 +3798,7 @@ mod tests {
     #[test]
     fn a_private_video_authentication_error_explains_its_cookie_policy() {
         let refusal = "ERROR: Private video. Sign in to watch.";
-        let browser = mdm_tools::proc::FromBrowser {
+        let browser = LDM_tools::proc::FromBrowser {
             private: true,
             ..Default::default()
         };
@@ -3815,7 +3815,7 @@ mod tests {
     #[test]
     fn an_embedded_player_taken_to_its_page_drops_the_embedding_sites_referer() {
         let from = |page: &str| {
-            let context = mdm_ipc::Command {
+            let context = LDM_ipc::Command {
                 referer: Some("https://news.test/article".into()),
                 ..Default::default()
             };
@@ -3840,7 +3840,7 @@ mod tests {
         assert!(none.contains("Cookies for video sites"), "{none}");
         let sent = lookup_error(check, true, None);
         assert!(sent.contains("even with your browser's cookies"), "{sent}");
-        let firefox = mdm_tools::proc::BrowserCookies::new("firefox", "").unwrap();
+        let firefox = LDM_tools::proc::BrowserCookies::new("firefox", "").unwrap();
         let chrome_had = lookup_error(check, false, Some(&firefox));
         assert!(
             chrome_had.contains("even with Firefox's cookies"),
@@ -3863,15 +3863,15 @@ mod tests {
         assert_eq!(lookup_error(expired, false, None), expired);
     }
 
-    /// #229: yt-dlp's refusals and its trouble with a browser's cookies, in MDM's words, saying
+    /// #229: yt-dlp's refusals and its trouble with a browser's cookies, in LDM's words, saying
     /// which cookies it had.
     #[test]
     fn cookie_and_sign_in_errors_in_plain_words() {
         let bot = "yt-dlp failed: [youtube] A1WG3x-Ebpk: Sign in to confirm you're not a bot. Use --cookies-from-browser or --cookies for the authentication.";
         assert!(lookup_error(bot, false, None).contains("Cookies for video sites"));
         assert!(lookup_error(bot, true, None).contains("even with your browser's cookies"));
-        let firefox = mdm_tools::proc::BrowserCookies::new("firefox", "").unwrap();
-        let chrome = mdm_tools::proc::BrowserCookies::new("chrome", "").unwrap();
+        let firefox = LDM_tools::proc::BrowserCookies::new("firefox", "").unwrap();
+        let chrome = LDM_tools::proc::BrowserCookies::new("chrome", "").unwrap();
         assert_eq!(
             lookup_error(bot, false, Some(&firefox)),
             "The site wants you signed in, even with Firefox's cookies. Sign in to it in Firefox, then look the page up again."
@@ -4006,9 +4006,9 @@ mod tests {
     fn a_streams_file_is_named_after_its_page() {
         const STREAM: &str = r#"{"title": "master", "formats": [
             {"format_id": "hls-720", "ext": "mp4", "height": 720, "vcodec": "avc1", "acodec": "mp4a"}]}"#;
-        let video = || mdm_tools::resolve::parse(STREAM.as_bytes()).unwrap();
+        let video = || LDM_tools::resolve::parse(STREAM.as_bytes()).unwrap();
         let src = "https://cdn.test/v/hls/master.m3u8";
-        let context = mdm_ipc::Command {
+        let context = LDM_ipc::Command {
             video_page: Some(src.into()),
             video_title: Some("A talk: about download managers? ".into()),
             ..Default::default()
@@ -4030,7 +4030,7 @@ mod tests {
             {"format_id": "18", "ext": "mp4", "height": 360, "vcodec": "avc1", "acodec": "mp4a"}]}"#;
         let page = "https://videos.test/watch?v=1";
         let mut d = VideoDialog::for_page(PathBuf::from("."), page, context);
-        d.set_video(mdm_tools::resolve::parse(TITLED.as_bytes()).unwrap());
+        d.set_video(LDM_tools::resolve::parse(TITLED.as_bytes()).unwrap());
         assert_eq!(d.name, "Its own title.mp4");
     }
 
@@ -4043,9 +4043,9 @@ mod tests {
             {"format_id": "43", "ext": "webm", "height": 480, "vcodec": "vp8", "acodec": "vorbis"},
             {"format_id": "18", "ext": "mp4", "height": 360, "vcodec": "avc1", "acodec": "mp4a", "filesize": 61000000}],
             "subtitles": {"de": [{"name": "German"}], "fr": [{"name": "French"}]}}"#;
-        let v = mdm_tools::resolve::parse(TALK.as_bytes()).unwrap();
+        let v = LDM_tools::resolve::parse(TALK.as_bytes()).unwrap();
         let page = "https://videos.test/talk";
-        let with_title = mdm_ipc::Command {
+        let with_title = LDM_ipc::Command {
             video_page: Some(page.into()),
             video_title: Some(" The page's title ".into()),
             ..Default::default()
@@ -4055,9 +4055,9 @@ mod tests {
             s
         };
         for merge in [false, true] {
-            let choices = mdm_tools::resolve::choices(&v, merge);
+            let choices = LDM_tools::resolve::choices(&v, merge);
             assert!(choices.len() >= 2);
-            for context in [mdm_ipc::Command::default(), with_title.clone()] {
+            for context in [LDM_ipc::Command::default(), with_title.clone()] {
                 for pref in [
                     Subs::default(),
                     want(&["de"], false),
@@ -4071,7 +4071,7 @@ mod tests {
                     // yt-dlp's title is the page's own, which no browser title replaces.
                     assert_eq!(page_title(&context, &v, page), None);
                     d.video = Some((v.clone(), choices.clone()));
-                    d.subs = mdm_tools::resolve::sub_choices(&v, crate::i18n::code());
+                    d.subs = LDM_tools::resolve::sub_choices(&v, crate::i18n::code());
                     d.sub_pick = pick_for(&d.subs, &d.pref);
                     for (i, c) in choices.iter().enumerate() {
                         d.chosen = i;
@@ -4086,12 +4086,12 @@ mod tests {
                 }
             }
         }
-        let choices = mdm_tools::resolve::choices(&v, false);
+        let choices = LDM_tools::resolve::choices(&v, false);
         let mp4 = choices.iter().find(|c| c.ext == "mp4").unwrap();
         let webm = choices.iter().find(|c| c.ext == "webm").unwrap();
         let audio = choices
             .iter()
-            .find(|c| mdm_tools::resolve::is_audio(c))
+            .find(|c| LDM_tools::resolve::is_audio(c))
             .unwrap();
         assert_eq!(default_subs(&v, mp4, &want(&["de"], false)).langs, ["de"]);
         let fr = default_subs(&v, webm, &embed(want(&["fr"], false)));
@@ -4121,7 +4121,7 @@ mod tests {
             Some("The page's title")
         );
         assert_eq!(
-            page_title(&mdm_ipc::Command::default(), &hashed, page),
+            page_title(&LDM_ipc::Command::default(), &hashed, page),
             None
         );
     }
@@ -4140,11 +4140,11 @@ mod tests {
                     "formats": [{{"format_id": "0", "ext": "mp4", "url": "https://cdn.test/v.mp4"}}]}}"#
             )
         };
-        let context = mdm_ipc::Command {
+        let context = LDM_ipc::Command {
             video_title: Some("Renegade Immortal Episodio 167 Sub Español".into()),
             ..Default::default()
         };
-        let generic = mdm_tools::resolve::parse(answer("Generic").as_bytes()).unwrap();
+        let generic = LDM_tools::resolve::parse(answer("Generic").as_bytes()).unwrap();
         assert!(generic.page_titled);
         let title = page_title(&context, &generic, frame).unwrap();
         assert_eq!(title, "Renegade Immortal Episodio 167 Sub Español");
@@ -4157,18 +4157,18 @@ mod tests {
             "Renegade Immortal Episodio 167 Sub Español.mp4"
         );
         // A page's plain `<video>` in the frame: yt-dlp's HTML5 reader, the page's title too.
-        let html5 = mdm_tools::resolve::parse(answer("HTML5MediaEmbed").as_bytes()).unwrap();
+        let html5 = LDM_tools::resolve::parse(answer("HTML5MediaEmbed").as_bytes()).unwrap();
         assert_eq!(
             page_title(&context, &html5, frame),
             Some("Renegade Immortal Episodio 167 Sub Español")
         );
         // Nothing from the browser: yt-dlp's title stays.
         assert_eq!(
-            page_title(&mdm_ipc::Command::default(), &generic, frame),
+            page_title(&LDM_ipc::Command::default(), &generic, frame),
             None
         );
         // A site yt-dlp has a reader for: its title stays.
-        let known = mdm_tools::resolve::parse(answer("Youtube").as_bytes()).unwrap();
+        let known = LDM_tools::resolve::parse(answer("Youtube").as_bytes()).unwrap();
         assert!(!known.page_titled);
         assert_eq!(page_title(&context, &known, frame), None);
     }
@@ -4180,27 +4180,27 @@ mod tests {
             {"format_id":"18","ext":"mp4","height":360,"vcodec":"avc1","acodec":"mp4a"},
             {"format_id":"22","ext":"mp4","height":720,"vcodec":"avc1","acodec":"mp4a"}],
             "subtitles":{"pt-PT":[{"name":"Portuguese"}]}}"#;
-        let video = mdm_tools::resolve::parse(TALK.as_bytes()).unwrap();
+        let video = LDM_tools::resolve::parse(TALK.as_bytes()).unwrap();
         let page = url::Url::parse("https://video.example/talk").unwrap();
-        let context = mdm_ipc::Command {
+        let context = LDM_ipc::Command {
             referer: Some("https://browser.test/".into()),
             ..Default::default()
         };
-        let choices = mdm_tools::resolve::choices(&video, false);
+        let choices = LDM_tools::resolve::choices(&video, false);
         for choice in [
             choices.iter().find(|c| c.height == Some(360)).unwrap(),
             choices
                 .iter()
-                .find(|c| mdm_tools::resolve::is_audio(c))
+                .find(|c| LDM_tools::resolve::is_audio(c))
                 .unwrap(),
         ] {
-            let folder = std::env::temp_dir().join("mdm-browser-video");
-            let slot = mdm_tools::video::InfoSlot::new(std::time::Instant::now());
+            let folder = std::env::temp_dir().join("LDM-browser-video");
+            let slot = LDM_tools::video::InfoSlot::new(std::time::Instant::now());
             let add = VideoAdd {
                 page: page.clone(),
                 selector: choice.selector.clone(),
                 dest: folder.join("custom.mp4"),
-                category: if mdm_tools::resolve::is_audio(choice) {
+                category: if LDM_tools::resolve::is_audio(choice) {
                     Category::Music
                 } else {
                     Category::Video
@@ -4210,7 +4210,7 @@ mod tests {
                 context: context.clone(),
                 subs: Subs::default(),
                 remember: None,
-                preloaded: Some(mdm_tools::video::Preloaded {
+                preloaded: Some(LDM_tools::video::Preloaded {
                     slot,
                     selector: choice.selector.clone(),
                     label: choice.label.clone(),
@@ -4280,14 +4280,14 @@ mod tests {
                 std::env::temp_dir().join("edited-folder")
             );
             assert!(out.preloaded.is_some());
-            if mdm_tools::resolve::is_audio(choice) {
+            if LDM_tools::resolve::is_audio(choice) {
                 assert!(out.subs.langs.is_empty());
                 assert!(!out.subs.embed);
             } else {
                 assert_eq!(out.subs.langs, vec!["pt-PT"]);
                 assert!(out.subs.embed);
             }
-            if mdm_tools::resolve::is_audio(choice) {
+            if LDM_tools::resolve::is_audio(choice) {
                 assert!(subs_for_choice(choice, &d.chosen_subs()).langs.is_empty());
                 let video_pick = d
                     .video
@@ -4315,8 +4315,8 @@ mod tests {
             {"format_id":"22","ext":"mp4","height":720,"vcodec":"avc1","acodec":"mp4a"}]}"#;
         const WITHOUT_720: &str = r#"{"title":"A talk","formats":[
             {"format_id":"18","ext":"mp4","height":360,"vcodec":"avc1","acodec":"mp4a"}]}"#;
-        let video = mdm_tools::resolve::parse(WITH_720.as_bytes()).unwrap();
-        let refreshed = mdm_tools::resolve::parse(WITHOUT_720.as_bytes()).unwrap();
+        let video = LDM_tools::resolve::parse(WITH_720.as_bytes()).unwrap();
+        let refreshed = LDM_tools::resolve::parse(WITHOUT_720.as_bytes()).unwrap();
         let mut d = VideoDialog::blank(PathBuf::from("."));
         d.tools = Some((None, None, None));
         d.set_video_with_merge(video, false);
@@ -4356,7 +4356,7 @@ mod tests {
             {"format_id":"18","ext":"mp4","height":360,"vcodec":"avc1","acodec":"mp4a"},
             {"format_id":"v720","ext":"mp4","height":720,"vcodec":"avc1","acodec":"none"},
             {"format_id":"a","ext":"m4a","vcodec":"none","acodec":"mp4a"}]}"#;
-        let video = mdm_tools::resolve::parse(SPLIT.as_bytes()).unwrap();
+        let video = LDM_tools::resolve::parse(SPLIT.as_bytes()).unwrap();
         let mut d = VideoDialog::blank(PathBuf::from("."));
         d.tools = Some((None, None, None));
         d.set_video_with_merge(video, false);
@@ -4365,7 +4365,7 @@ mod tests {
         d.tools = Some((
             None,
             None,
-            Some(mdm_tools::Installed {
+            Some(LDM_tools::Installed {
                 version: "test".into(),
                 exe: PathBuf::from("ffmpeg"),
             }),
@@ -4383,7 +4383,7 @@ mod tests {
             {"format_id":"18","ext":"mp4","height":360,"vcodec":"avc1","acodec":"mp4a"},
             {"format_id":"v720","ext":"mp4","height":720,"vcodec":"avc1","acodec":"none"},
             {"format_id":"a","ext":"m4a","vcodec":"none","acodec":"mp4a"}]}"#;
-        let video = mdm_tools::resolve::parse(SPLIT.as_bytes()).unwrap();
+        let video = LDM_tools::resolve::parse(SPLIT.as_bytes()).unwrap();
         let mut d = VideoDialog::blank(PathBuf::from("."));
         d.tools = Some((None, None, None));
         d.set_video_with_merge(video, false);
@@ -4405,7 +4405,7 @@ mod tests {
         d.tools = Some((
             None,
             None,
-            Some(mdm_tools::Installed {
+            Some(LDM_tools::Installed {
                 version: "test".into(),
                 exe: PathBuf::from("ffmpeg"),
             }),
@@ -4428,7 +4428,7 @@ mod tests {
         };
         let compatible = Choice {
             selector: "18/compatible-fallback".into(),
-            label: format!("{} · 360p MP4 · H.264", mdm_tools::resolve::COMPATIBLE),
+            label: format!("{} · 360p MP4 · H.264", LDM_tools::resolve::COMPATIBLE),
             ..old.clone()
         };
         let refreshed = vec![compatible, old.clone()];
@@ -4441,7 +4441,7 @@ mod tests {
             {"format_id":"18","ext":"mp4","height":360,"vcodec":"avc1","acodec":"mp4a"},
             {"format_id":"v720","ext":"mp4","height":720,"vcodec":"avc1","acodec":"none"},
             {"format_id":"a","ext":"m4a","vcodec":"none","acodec":"mp4a"}]}"#;
-        let video = mdm_tools::resolve::parse(SPLIT.as_bytes()).unwrap();
+        let video = LDM_tools::resolve::parse(SPLIT.as_bytes()).unwrap();
         let mut d = VideoDialog::blank(PathBuf::from("."));
         d.tools = Some((None, None, None));
         d.set_video_with_merge(video, false);
@@ -4451,7 +4451,7 @@ mod tests {
             .unwrap()
             .1
             .iter()
-            .position(mdm_tools::resolve::is_audio)
+            .position(LDM_tools::resolve::is_audio)
             .unwrap();
         d.chosen = audio;
         d.quality_explicit = true;
@@ -4460,14 +4460,14 @@ mod tests {
         d.tools = Some((
             None,
             None,
-            Some(mdm_tools::Installed {
+            Some(LDM_tools::Installed {
                 version: "test".into(),
                 exe: PathBuf::from("ffmpeg"),
             }),
         ));
         d.refresh_video();
         let (video, choices) = d.video.as_ref().unwrap();
-        assert!(mdm_tools::resolve::is_audio(&choices[d.chosen]));
+        assert!(LDM_tools::resolve::is_audio(&choices[d.chosen]));
         assert_eq!(d.name, selected_name);
         assert_eq!(d.name, file_name(&video.title, &choices[d.chosen]));
         let best_video = choices
@@ -4483,7 +4483,7 @@ mod tests {
             {"format_id":"18","ext":"mp4","height":360,"vcodec":"avc1","acodec":"mp4a"},
             {"format_id":"v720","ext":"mp4","height":720,"vcodec":"avc1","acodec":"none"},
             {"format_id":"a","ext":"m4a","vcodec":"none","acodec":"mp4a"}]}"#;
-        let video = mdm_tools::resolve::parse(SPLIT.as_bytes()).unwrap();
+        let video = LDM_tools::resolve::parse(SPLIT.as_bytes()).unwrap();
         let mut d = VideoDialog::blank(PathBuf::from("."));
         d.tools = Some((None, None, None));
         d.set_video_with_merge(video, false);
@@ -4496,14 +4496,14 @@ mod tests {
         d.tools = Some((
             None,
             None,
-            Some(mdm_tools::Installed {
+            Some(LDM_tools::Installed {
                 version: "test".into(),
                 exe: PathBuf::from("ffmpeg"),
             }),
         ));
         d.refresh_video();
         let (video, choices) = d.video.as_ref().unwrap();
-        let expected = mdm_tools::part::named(
+        let expected = LDM_tools::part::named(
             &file_name(&video.title, &choices[d.chosen]),
             &d.part().unwrap().unwrap(),
         );
@@ -4513,7 +4513,7 @@ mod tests {
     #[test]
     fn browser_lookup_rejects_a_selector_absent_from_its_metadata() {
         const TALK: &str = r#"{"title":"A talk","formats":[{"format_id":"18","ext":"mp4","height":360,"vcodec":"avc1","acodec":"mp4a"}]}"#;
-        let video = mdm_tools::resolve::parse(TALK.as_bytes()).unwrap();
+        let video = LDM_tools::resolve::parse(TALK.as_bytes()).unwrap();
         let add = VideoAdd {
             page: url::Url::parse("https://video.example/talk").unwrap(),
             selector: "missing".into(),
@@ -4524,8 +4524,8 @@ mod tests {
             context: Default::default(),
             subs: Subs::default(),
             remember: None,
-            preloaded: Some(mdm_tools::video::Preloaded {
-                slot: mdm_tools::video::InfoSlot::new(std::time::Instant::now()),
+            preloaded: Some(LDM_tools::video::Preloaded {
+                slot: LDM_tools::video::InfoSlot::new(std::time::Instant::now()),
                 selector: "missing".into(),
                 label: String::new(),
                 merge: false,
@@ -4571,7 +4571,7 @@ mod tests {
             ("Report v2.0", "Report v2.0"),
             (".mp4", ".mp4"),
         ] {
-            let context = mdm_ipc::Command {
+            let context = LDM_ipc::Command {
                 video_title: Some(title.into()),
                 ..Default::default()
             };
@@ -4594,15 +4594,15 @@ mod tests {
         let film: serde_json::Value =
             serde_json::from_str(include_str!("../tests/data/embedded-player-title.json")).unwrap();
         let text = |k: &str| film[k].as_str().unwrap().to_owned();
-        let v = mdm_tools::resolve::parse(film["ytdlp"].to_string().as_bytes()).unwrap();
+        let v = LDM_tools::resolve::parse(film["ytdlp"].to_string().as_bytes()).unwrap();
         assert_eq!(v.title, "playlist");
-        let context = mdm_ipc::Command {
+        let context = LDM_ipc::Command {
             video_title: Some(text("sent")),
             ..Default::default()
         };
         let title = page_title(&context, &v, &text("stream")).unwrap();
         assert_eq!(title, text("sent"));
-        let best = &mdm_tools::resolve::choices(&v, true)[0];
+        let best = &LDM_tools::resolve::choices(&v, true)[0];
         assert_eq!(best.height, Some(2160));
         assert_eq!(file_name(title, best), text("file"));
     }
@@ -4630,7 +4630,7 @@ mod tests {
 
     /// The Video and Music categories' folders (not made: only their names are compared).
     fn dirs() -> (PathBuf, PathBuf) {
-        let base = std::env::temp_dir().join("mdm-611");
+        let base = std::env::temp_dir().join("LDM-611");
         (base.join("Video"), base.join("Music"))
     }
 
@@ -4646,7 +4646,7 @@ mod tests {
         // No helpers looked for on this computer: no merged qualities.
         d.tools = Some((None, None, None));
         d.looked_up = d.page.clone();
-        d.set_video(mdm_tools::resolve::parse(SAMPLE.as_bytes()).unwrap());
+        d.set_video(LDM_tools::resolve::parse(SAMPLE.as_bytes()).unwrap());
         d
     }
 
@@ -4769,10 +4769,10 @@ mod tests {
     /// The choices' rows: (a sound-only one, a video one).
     fn rows(d: &VideoDialog) -> (usize, usize) {
         let choices = &d.video.as_ref().unwrap().1;
-        let sound = choices.iter().position(mdm_tools::resolve::is_audio);
+        let sound = choices.iter().position(LDM_tools::resolve::is_audio);
         let video = choices
             .iter()
-            .position(|c| !mdm_tools::resolve::is_audio(c));
+            .position(|c| !LDM_tools::resolve::is_audio(c));
         (sound.unwrap(), video.unwrap())
     }
 
@@ -4791,7 +4791,7 @@ mod tests {
     }
 
     /// #1662: Part ticked, its times typed: the download is that part (its share of the size,
-    /// no subtitles), File name says it and follows the times while it is MDM's, and goes back
+    /// no subtitles), File name says it and follows the times while it is LDM's, and goes back
     /// with Part; a name typed stays. Times that can't be hold Download Now.
     #[test]
     fn a_part_is_added_with_its_name_and_size() {
@@ -4807,14 +4807,14 @@ mod tests {
         };
         assert_eq!(
             add.part,
-            Some(mdm_tools::part::Part {
+            Some(LDM_tools::part::Part {
                 from: 15,
                 to: 45,
                 exact: true
             })
         );
         assert_eq!(add.size, Some(3050), "half of 6100");
-        assert!(!add.named, "MDM's name, with the part's words");
+        assert!(!add.named, "LDM's name, with the part's words");
         assert!(add.subs.langs.is_empty());
         assert!(add.dest.ends_with("A talk (15s-45s).mp4"));
         // The times change: the name follows.
@@ -4824,14 +4824,14 @@ mod tests {
         // Times that can't be: nothing added, the name waits.
         d.part_to = "0:10".into();
         d.name_for_part();
-        assert_eq!(d.part(), Err(mdm_tools::part::Problem::Backwards));
+        assert_eq!(d.part(), Err(LDM_tools::part::Problem::Backwards));
         assert!(d.added().is_none());
         assert_eq!(d.name, "A talk (15s-50s).mp4");
         d.part_to = "1:01".into();
-        assert_eq!(d.part(), Err(mdm_tools::part::Problem::PastEnd(60)));
+        assert_eq!(d.part(), Err(LDM_tools::part::Problem::PastEnd(60)));
         d.part_from = "0:00".into();
         d.part_to = "1:00".into();
-        assert_eq!(d.part(), Err(mdm_tools::part::Problem::Whole));
+        assert_eq!(d.part(), Err(LDM_tools::part::Problem::Whole));
         // Untick: the whole video's name again.
         d.part_on = false;
         d.name_for_part();
@@ -4883,7 +4883,7 @@ mod tests {
     /// was, To the end.
     #[test]
     fn the_browsers_part_starts_where_the_player_was() {
-        let cmd = mdm_ipc::Command {
+        let cmd = LDM_ipc::Command {
             video_part_from: Some(20),
             ..Default::default()
         };
@@ -4892,7 +4892,7 @@ mod tests {
         d.tools = Some((None, None, None));
         d.looked_up = d.page.clone();
         d.set_video(
-            mdm_tools::resolve::parse(
+            LDM_tools::resolve::parse(
                 br#"{"title": "A talk", "duration": 60, "formats": [
                 {"format_id": "18", "ext": "mp4", "height": 360, "vcodec": "avc1", "acodec": "mp4a", "filesize": 6100}]}"#,
             )
@@ -4913,7 +4913,7 @@ mod tests {
         d.page = page.into();
         d.from_browser = page.into();
         d.looked_up = page.into();
-        d.context = mdm_ipc::Command {
+        d.context = LDM_ipc::Command {
             user_agent: Some("UA".into()),
             cookies: Some("session=1".into()),
             referer: Some("https://search.example/".into()),
@@ -4972,7 +4972,7 @@ mod tests {
     fn a_folder_the_user_chose_stays() {
         let mut d = looked_up(true);
         let (sound, film) = rows(&d);
-        let own = std::env::temp_dir().join("mdm-611").join("Talks");
+        let own = std::env::temp_dir().join("LDM-611").join("Talks");
         d.folder = own.display().to_string();
         choose(&mut d, sound);
         assert_eq!(d.save_folder(), own);
@@ -5024,7 +5024,7 @@ mod tests {
         // The sample's list has it second, picked by its name for the screenshots.
         let mut d = VideoDialog::blank(PathBuf::from("."));
         // ffmpeg there (never looked for on this computer): the merged qualities.
-        let ffmpeg = mdm_tools::Installed {
+        let ffmpeg = LDM_tools::Installed {
             version: "test".into(),
             exe: PathBuf::from("ffmpeg"),
         };
@@ -5043,19 +5043,19 @@ mod tests {
             {"format_id":"140","ext":"m4a","vcodec":"none","acodec":"mp4a.40.2"},
             {"format_id":"701","ext":"mp4","height":2160,"vcodec":"av01.0.13M.10","acodec":"none"},
             {"format_id":"299","ext":"mp4","height":1080,"vcodec":"avc1.64002A","acodec":"none"}]}"#;
-        let video = mdm_tools::resolve::parse(TALK.as_bytes()).unwrap();
-        let choices = mdm_tools::resolve::choices(&video, true);
+        let video = LDM_tools::resolve::parse(TALK.as_bytes()).unwrap();
+        let choices = LDM_tools::resolve::choices(&video, true);
         let choice = choices
             .iter()
-            .find(|choice| mdm_tools::resolve::is_compatible(choice))
+            .find(|choice| LDM_tools::resolve::is_compatible(choice))
             .unwrap();
         assert_eq!(choices[0].height, Some(2160));
         assert_ne!(choices[0].selector, choice.selector);
         assert!(choice.selector.starts_with("299+140/"));
 
         let page = url::Url::parse("https://video.example/talk").unwrap();
-        let folder = std::env::temp_dir().join("mdm-browser-video");
-        let slot = mdm_tools::video::InfoSlot::new(std::time::Instant::now());
+        let folder = std::env::temp_dir().join("LDM-browser-video");
+        let slot = LDM_tools::video::InfoSlot::new(std::time::Instant::now());
         let add = VideoAdd {
             page: page.clone(),
             selector: choice.selector.clone(),
@@ -5066,7 +5066,7 @@ mod tests {
             context: Default::default(),
             subs: Subs::default(),
             remember: None,
-            preloaded: Some(mdm_tools::video::Preloaded {
+            preloaded: Some(LDM_tools::video::Preloaded {
                 slot,
                 selector: choice.selector.clone(),
                 label: choice.label.clone(),
@@ -5076,7 +5076,7 @@ mod tests {
             duration: None,
             part: None,
         };
-        let ffmpeg = mdm_tools::Installed {
+        let ffmpeg = LDM_tools::Installed {
             version: "test".into(),
             exe: PathBuf::from("ffmpeg"),
         };
@@ -5154,7 +5154,7 @@ mod tests {
     #[test]
     fn a_dubbed_video_offers_its_languages() {
         let mut d = VideoDialog::blank(PathBuf::from("."));
-        let ffmpeg = mdm_tools::Installed {
+        let ffmpeg = LDM_tools::Installed {
             version: "test".into(),
             exe: PathBuf::from("ffmpeg"),
         };
@@ -5223,7 +5223,7 @@ mod tests {
         assert_eq!(phone_default(&list[6..], &[]), 0);
         // The desktop's own default stays the best (#1240).
         assert_eq!(
-            mdm_tools::resolve::pick(&list, None).map(|p| p.index),
+            LDM_tools::resolve::pick(&list, None).map(|p| p.index),
             Some(0)
         );
     }
@@ -5237,14 +5237,14 @@ mod tests {
             choice(Some(1280), Some("H.264"), "mp4", "b"),
             choice(Some(640), Some("H.264"), "mp4", "c"),
         ];
-        let upright = mdm_tools::resolve::Format {
+        let upright = LDM_tools::resolve::Format {
             video: true,
             width: Some(1080),
             height: Some(1920),
             ..Default::default()
         };
         assert_eq!(phone_default(&list, std::slice::from_ref(&upright)), 0);
-        let wide = mdm_tools::resolve::Format {
+        let wide = LDM_tools::resolve::Format {
             width: Some(1920),
             height: Some(1080),
             ..upright
@@ -5273,7 +5273,7 @@ mod tests {
     #[test]
     fn the_phones_sheet_keeps_the_pages_options() {
         let mut d = VideoDialog::blank(PathBuf::from("."));
-        let ffmpeg = mdm_tools::Installed {
+        let ffmpeg = LDM_tools::Installed {
             version: "test".into(),
             exe: PathBuf::from("ffmpeg"),
         };
@@ -5312,3 +5312,4 @@ mod tests {
         assert!(d.ready());
     }
 }
+

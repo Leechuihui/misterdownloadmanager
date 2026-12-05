@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "自由高速下载器"
   },
   "description": {
-    "message": "Passa a Mister Download Manager i download del browser."
+    "message": "Passa a 自由高速下载器 i download del browser."
   },
   "menu": {
-    "message": "Scarica con Mister Download Manager"
+    "message": "Scarica con 自由高速下载器"
   },
   "video_download": {
     "message": "Scarica video"
@@ -30,19 +30,19 @@
     "message": "Impostazioni pulsante..."
   },
   "video_sent": {
-    "message": "Inviato a Mister Download Manager"
+    "message": "Inviato a 自由高速下载器"
   },
   "menu_selected": {
-    "message": "Scarica i collegamenti selezionati con Mister Download Manager"
+    "message": "Scarica i collegamenti selezionati con 自由高速下载器"
   },
   "menu_all": {
-    "message": "Scarica tutti i collegamenti con Mister Download Manager"
+    "message": "Scarica tutti i collegamenti con 自由高速下载器"
   },
   "status_connected": {
-    "message": "Connesso a Mister Download Manager"
+    "message": "Connesso a 自由高速下载器"
   },
   "status_connected_version": {
-    "message": "Connesso a Mister Download Manager $version$",
+    "message": "Connesso a 自由高速下载器 $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -54,22 +54,22 @@
     "message": "In pausa: i download restano al browser"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager non è installato oppure la sua integrazione con i browser non è configurata"
+    "message": "自由高速下载器 non è installato oppure la sua integrazione con i browser non è configurata"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager non accetta questa copia dell'estensione"
+    "message": "自由高速下载器 non accetta questa copia dell'estensione"
   },
   "status_not_running": {
-    "message": "Mister Download Manager non si è avviato in tempo"
+    "message": "自由高速下载器 non si è avviato in tempo"
   },
   "status_host_failed": {
-    "message": "La connessione a Mister Download Manager non è riuscita"
+    "message": "La connessione a 自由高速下载器 non è riuscita"
   },
   "status_too_large": {
     "message": "I dati di questo download erano troppo grandi per essere trasferiti"
   },
   "status_update_app": {
-    "message": "Aggiorna Mister Download Manager per usare tutte le funzioni di questa estensione"
+    "message": "Aggiorna 自由高速下载器 per usare tutte le funzioni di questa estensione"
   },
   "popup_take": {
     "message": "Acquisisci i download da questo browser"
@@ -78,10 +78,10 @@
     "message": "Invia i download tramite il proxy o l'estensione VPN di questo browser"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager scaricherà così tramite lo stesso proxy di questo browser. Il browser ti chiederà l'autorizzazione una sola volta; disattivando l'opzione la revochi."
+    "message": "自由高速下载器 scaricherà così tramite lo stesso proxy di questo browser. Il browser ti chiederà l'autorizzazione una sola volta; disattivando l'opzione la revochi."
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager scaricherà così tramite lo stesso proxy di questo browser. Quando l'opzione è disattivata, l'estensione non legge il proxy del browser."
+    "message": "自由高速下载器 scaricherà così tramite lo stesso proxy di questo browser. Quando l'opzione è disattivata, l'estensione non legge il proxy del browser."
   },
   "popup_exclude_site": {
     "message": "Non acquisire mai download da $site$",
@@ -102,7 +102,7 @@
     }
   },
   "popup_open": {
-    "message": "Apri Mister Download Manager"
+    "message": "Apri 自由高速下载器"
   },
   "popup_options": {
     "message": "Opzioni..."
@@ -111,7 +111,7 @@
     "message": "Guida"
   },
   "popup_support": {
-    "message": "Sostieni MDM"
+    "message": "Sostieni LDM"
   },
   "popup_fix": {
     "message": "Come risolvere"
@@ -159,7 +159,7 @@
     "message": "L'opzione \"Usa l'integrazione avanzata con i browser\" è disattivata in Opzioni → Generale."
   },
   "declined_torrents": {
-    "message": "È un torrent e l'opzione Apri i link magnet e i file .torrent con Mister Download Manager è disattivata nelle impostazioni Torrent."
+    "message": "È un torrent e l'opzione Apri i link magnet e i file .torrent con 自由高速下载器 è disattivata nelle impostazioni Torrent."
   },
   "declined_site_access": {
     "message": "L'estensione non ha il permesso di leggere questo sito (accesso ai siti del browser)."
@@ -204,16 +204,16 @@
     "message": "Nessun video da scaricare qui"
   },
   "video_playlist": {
-    "message": "Un elenco di video: sceglili in Mister Download Manager"
+    "message": "Un elenco di video: sceglili in 自由高速下载器"
   },
   "video_no_ytdlp": {
-    "message": "Mister Download Manager richiede yt-dlp per questo video"
+    "message": "自由高速下载器 richiede yt-dlp per questo video"
   },
   "video_too_long": {
     "message": "La ricerca ha richiesto troppo tempo"
   },
   "video_busy": {
-    "message": "Mister Download Manager è occupato con altri video"
+    "message": "自由高速下载器 è occupato con altri video"
   },
   "video_queued": {
     "message": "Aggiunto alla coda"
@@ -237,7 +237,7 @@
     "message": "Questo computer"
   },
   "popup_send_remote": {
-    "message": "Un altro Mister Download Manager (un server)"
+    "message": "Un altro 自由高速下载器 (un server)"
   },
   "popup_remote_code": {
     "message": "Codice di associazione"
@@ -249,7 +249,7 @@
     "message": "Associa"
   },
   "popup_remote_help": {
-    "message": "Apri una volta il suo indirizzo e accetta il suo certificato, poi inserisci un codice da Opzioni → Remoto → Associa un dispositivo (o misterdownloadmanager-cli pair)."
+    "message": "Apri una volta il suo indirizzo e accetta il suo certificato, poi inserisci un codice da Opzioni → Remoto → Associa un dispositivo (o libredownloadmanager-cli pair)."
   },
   "status_remote": {
     "message": "I download vanno a $address$",
@@ -364,19 +364,19 @@
     "message": "Scarica la qualità migliore"
   },
   "video_sending": {
-    "message": "Invio a MDM..."
+    "message": "Invio a LDM..."
   },
   "video_added": {
-    "message": "Aggiunto a MDM"
+    "message": "Aggiunto a LDM"
   },
   "video_show": {
     "message": "Mostra"
   },
   "video_no_answer": {
-    "message": "MDM non ha risposto"
+    "message": "LDM non ha risposto"
   },
-  "video_get_mdm": {
-    "message": "Ottieni MDM"
+  "video_get_LDM": {
+    "message": "Ottieni LDM"
   },
   "video_retry": {
     "message": "Riprova"
@@ -394,7 +394,7 @@
     "message": "Scarica una parte da qui..."
   },
   "video_failed": {
-    "message": "Mister Download Manager non è installato o non si è avviato"
+    "message": "自由高速下载器 non è installato o non si è avviato"
   },
   "video_download_best": {
     "message": "Scarica migliore"
@@ -418,7 +418,7 @@
     "message": "Dimentica"
   },
   "popup_gear": {
-    "message": "Opzioni in Mister Download Manager"
+    "message": "Opzioni in 自由高速下载器"
   },
   "popup_tabs": {
     "message": "Sezioni del popup"
@@ -451,7 +451,7 @@
     "message": "In pausa"
   },
   "popup_conn_update": {
-    "message": "Aggiorna Mister Download Manager"
+    "message": "Aggiorna 自由高速下载器"
   },
   "popup_conn_remote": {
     "message": "Invio a $server$",
@@ -502,7 +502,7 @@
     }
   },
   "popup_dl_remote": {
-    "message": "Questi sono i download di Mister Download Manager su $server$. Apri lì i loro file.",
+    "message": "Questi sono i download di 自由高速下载器 su $server$. Apri lì i loro file.",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -511,7 +511,7 @@
     }
   },
   "popup_dl_more": {
-    "message": "I più recenti $shown$ di $total$. Mister Download Manager li elenca tutti.",
+    "message": "I più recenti $shown$ di $total$. 自由高速下载器 li elenca tutti.",
     "placeholders": {
       "shown": {
         "content": "$1",
@@ -582,7 +582,7 @@
     "message": "Ancora nessun download"
   },
   "popup_dl_none_text": {
-    "message": "Ciò che scarichi con Mister Download Manager viene visualizzato qui."
+    "message": "Ciò che scarichi con 自由高速下载器 viene visualizzato qui."
   },
   "popup_dl_no_match": {
     "message": "Nessuna corrispondenza"
@@ -600,28 +600,28 @@
     "message": "Mostra tutti i download"
   },
   "popup_list_off": {
-    "message": "Mister Download Manager non è in esecuzione"
+    "message": "自由高速下载器 non è in esecuzione"
   },
   "popup_list_off_text": {
     "message": "Avvialo per vedere qui i tuoi download."
   },
   "popup_list_start": {
-    "message": "Avvia Mister Download Manager"
+    "message": "Avvia 自由高速下载器"
   },
   "popup_list_old": {
-    "message": "Aggiorna Mister Download Manager"
+    "message": "Aggiorna 自由高速下载器"
   },
   "popup_list_old_text": {
     "message": "Questa versione non può ancora elencare qui i suoi download."
   },
   "popup_list_busy": {
-    "message": "Mister Download Manager è occupato. Riprovo..."
+    "message": "自由高速下载器 è occupato. Riprovo..."
   },
   "popup_list_unreached": {
-    "message": "Impossibile raggiungere Mister Download Manager"
+    "message": "Impossibile raggiungere 自由高速下载器"
   },
   "popup_list_remote_unreachable": {
-    "message": "Impossibile raggiungere Mister Download Manager su $server$",
+    "message": "Impossibile raggiungere 自由高速下载器 su $server$",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -804,10 +804,10 @@
     "message": "Il sistema non può farlo."
   },
   "popup_act_off": {
-    "message": "Mister Download Manager non è in esecuzione."
+    "message": "自由高速下载器 non è in esecuzione."
   },
   "popup_act_busy": {
-    "message": "Mister Download Manager non ha risposto in tempo. Riprova."
+    "message": "自由高速下载器 non ha risposto in tempo. Riprova."
   },
   "popup_act_failed": {
     "message": "L'operazione non è riuscita. Riprova."
@@ -934,3 +934,4 @@
     "message": "Nessuno"
   }
 }
+

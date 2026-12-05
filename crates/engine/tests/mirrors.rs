@@ -4,9 +4,9 @@
 
 use std::time::Duration;
 
-use mdm_engine::download::{Error, State};
-use mdm_engine::{Destination, Download, MirrorProblem, MirrorState, Options, Request, Snapshot};
-use mdm_labserver::{Config, Faults, LabServer, content};
+use LDM_engine::download::{Error, State};
+use LDM_engine::{Destination, Download, MirrorProblem, MirrorState, Options, Request, Snapshot};
+use LDM_labserver::{Config, Faults, LabServer, content};
 use reqwest::header::{self, HeaderMap, HeaderValue};
 
 async fn server(faults: &str) -> LabServer {
@@ -109,7 +109,7 @@ async fn a_mirror_on_another_host_gets_none_of_the_sites_credentials() {
     let path = "/gen/8M/m.bin?seed=11";
     let opts = Options {
         mirrors: vec![format!("http://mirror.test{path}").parse().unwrap()],
-        proxy: mdm_engine::Proxy::Manual {
+        proxy: LDM_engine::Proxy::Manual {
             url: lab.url(""),
             login: None,
             http: true,
@@ -200,7 +200,7 @@ async fn a_mirror_that_fails_midway_is_dropped_and_the_others_finish() {
     whole(&file, 9, 16 << 20);
     let m = &last.mirrors[0];
     // What happened, for when it doesn't go as it should.
-    let dump = |l: Vec<mdm_labserver::LogEntry>| -> String {
+    let dump = |l: Vec<LDM_labserver::LogEntry>| -> String {
         l.iter()
             .map(|e| {
                 format!(
@@ -302,3 +302,4 @@ async fn without_mirrors_nothing_changes() {
         "no word of mirrors"
     );
 }
+

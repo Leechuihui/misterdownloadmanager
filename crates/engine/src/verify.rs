@@ -48,7 +48,7 @@ pub enum Origin {
     /// is one of these, except in a resume state ([`state_hash`]).
     #[default]
     User,
-    /// Published by the file's site and fetched by MDM itself (Hugging Face's or GitHub's digest,
+    /// Published by the file's site and fetched by LDM itself (Hugging Face's or GitHub's digest,
     /// a helper's checksum list): as binding as the user's.
     Published,
     /// Announced by the server in the download's own answer (`Content-MD5`, `Digest`,
@@ -532,3 +532,4 @@ mod tests {
         assert_eq!(read.load(Ordering::Relaxed), 43);
     }
 }
+

@@ -1,6 +1,6 @@
 //! The aria2 RPC (#2171) end to end: the real app, headless, with its own data and download
 //! folders, its aria2 RPC on a free port of 127.0.0.1 (it listens nowhere else: a test copy is
-//! held to 127.0.0.1, `MDM_LOOPBACK_ONLY`), downloads from the lab server (127.0.0.1 too), driven
+//! held to 127.0.0.1, `LDM_LOOPBACK_ONLY`), downloads from the lab server (127.0.0.1 too), driven
 //! with plain JSON-RPC over HTTP and a WebSocket as aria2's programs drive aria2: add, see it
 //! finish, pause, unpause, remove, results cleared, a paused add kept with its GID across a
 //! restart.
@@ -10,11 +10,11 @@ use std::process::{Child, Command};
 use std::time::{Duration, Instant};
 
 use futures::{SinkExt, StreamExt};
-use mdm_labserver::{Config, Faults, LabServer};
+use LDM_labserver::{Config, Faults, LabServer};
 use serde_json::{Value, json};
 use tokio_tungstenite::tungstenite::Message;
 
-const APP: &str = env!("CARGO_BIN_EXE_misterdownloadmanager");
+const APP: &str = env!("CARGO_BIN_EXE_libredownloadmanager");
 const SECRET: &str = "integration-test-secret";
 
 /// A port free a moment ago on 127.0.0.1.
@@ -33,13 +33,13 @@ fn launch(data: &Path, downloads: &Path, port: u16) -> Child {
         .arg(data)
         .arg("--downloads")
         .arg(downloads)
-        .env("MDM_DATA_DIR", data)
-        .env("MDM_REMOTE", "off")
-        .env("MDM_LOOPBACK_ONLY", "1")
-        .env("MDM_OFFSCREEN", "1")
-        .env("MDM_ARIA2", "on")
-        .env("MDM_ARIA2_PORT", port.to_string())
-        .env("MDM_ARIA2_SECRET", SECRET)
+        .env("LDM_DATA_DIR", data)
+        .env("LDM_REMOTE", "off")
+        .env("LDM_LOOPBACK_ONLY", "1")
+        .env("LDM_OFFSCREEN", "1")
+        .env("LDM_ARIA2", "on")
+        .env("LDM_ARIA2_PORT", port.to_string())
+        .env("LDM_ARIA2_SECRET", SECRET)
         .stdout(std::process::Stdio::null())
         .spawn()
         .unwrap()
@@ -49,8 +49,8 @@ fn launch(data: &Path, downloads: &Path, port: u16) -> Child {
 fn quit(mut app: Child, data: &Path) {
     let _ = Command::new(APP)
         .arg("/exit")
-        .env("MDM_DATA_DIR", data)
-        .env("MDM_OFFSCREEN", "1")
+        .env("LDM_DATA_DIR", data)
+        .env("LDM_OFFSCREEN", "1")
         .status();
     let until = Instant::now() + Duration::from_secs(30);
     while app.try_wait().unwrap().is_none() {
@@ -144,7 +144,7 @@ async fn told(ws: &mut Socket, seen: &mut Vec<(String, String)>, method: &str, g
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn aria2_programs_drive_mdm() {
+async fn aria2_programs_drive_LDM() {
     let lab = LabServer::start(Config {
         faults: Faults::parse("").unwrap(),
         ..Config::default()
@@ -269,7 +269,7 @@ async fn aria2_programs_drive_mdm() {
     .await;
     rpc.status_until(kept, "paused", Duration::from_secs(10))
         .await;
-    // Cleared results stay in MDM's list, and out of aria2's view.
+    // Cleared results stay in LDM's list, and out of aria2's view.
     assert_eq!(rpc.ok("aria2.purgeDownloadResult", json!([])).await, "OK");
     assert_eq!(
         rpc.call("aria2.tellStatus", json!([gid])).await["error"]["code"],
@@ -318,7 +318,7 @@ async fn aria2_programs_drive_mdm() {
     assert!(file.exists(), "a cleared result keeps its file");
 }
 
-/// Without `MDM_ARIA2_SECRET`, a headless run makes a secret and keeps it in the data folder's
+/// Without `LDM_ARIA2_SECRET`, a headless run makes a secret and keeps it in the data folder's
 /// `aria2-secret`, readable by its user only, and says where it is: its output, often kept in a
 /// server's logs, never holds the secret itself.
 #[tokio::test(flavor = "multi_thread")]
@@ -331,13 +331,13 @@ async fn a_server_keeps_its_secret_out_of_its_output() {
         .arg(data.path())
         .arg("--downloads")
         .arg(downloads.path())
-        .env("MDM_DATA_DIR", data.path())
-        .env("MDM_REMOTE", "off")
-        .env("MDM_LOOPBACK_ONLY", "1")
-        .env("MDM_OFFSCREEN", "1")
-        .env("MDM_ARIA2", "on")
-        .env("MDM_ARIA2_PORT", port.to_string())
-        .env_remove("MDM_ARIA2_SECRET")
+        .env("LDM_DATA_DIR", data.path())
+        .env("LDM_REMOTE", "off")
+        .env("LDM_LOOPBACK_ONLY", "1")
+        .env("LDM_OFFSCREEN", "1")
+        .env("LDM_ARIA2", "on")
+        .env("LDM_ARIA2_PORT", port.to_string())
+        .env_remove("LDM_ARIA2_SECRET")
         .stdout(std::process::Stdio::piped())
         .spawn()
         .unwrap();
@@ -372,8 +372,8 @@ async fn a_server_keeps_its_secret_out_of_its_output() {
     }
     let _ = Command::new(APP)
         .arg("/exit")
-        .env("MDM_DATA_DIR", data.path())
-        .env("MDM_OFFSCREEN", "1")
+        .env("LDM_DATA_DIR", data.path())
+        .env("LDM_OFFSCREEN", "1")
         .status();
     let out = tokio::task::spawn_blocking(move || app.wait_with_output().unwrap())
         .await
@@ -382,3 +382,4 @@ async fn a_server_keeps_its_secret_out_of_its_output() {
     assert!(said.contains("aria2-secret"), "{said}");
     assert!(!said.contains(&secret), "the secret was printed");
 }
+

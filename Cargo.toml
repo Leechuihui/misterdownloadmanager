@@ -13,24 +13,24 @@ authors = ["Ahmed Nefzaoui"]
 publish = false
 
 [workspace.dependencies]
-mdm-adblock = { path = "crates/adblock" }
-mdm-aria2 = { path = "crates/aria2" }
-mdm-cli = { path = "crates/cli" }
-mdm-cnl = { path = "crates/cnl" }
-mdm-crash = { path = "crates/crash", default-features = false }
-mdm-debrid = { path = "crates/debrid" }
+LDM-adblock = { path = "crates/adblock" }
+LDM-aria2 = { path = "crates/aria2" }
+LDM-cli = { path = "crates/cli" }
+LDM-cnl = { path = "crates/cnl" }
+LDM-crash = { path = "crates/crash", default-features = false }
+LDM-debrid = { path = "crates/debrid" }
 # Without its browser-like connection unless asked (the app asks: its `browser-connection`).
-mdm-engine = { path = "crates/engine", default-features = false }
-mdm-extract = { path = "crates/extract" }
-mdm-geo = { path = "crates/geo" }
-mdm-ipc = { path = "crates/ipc" }
-mdm-labserver = { path = "crates/labserver" }
-mdm-mcp = { path = "crates/mcp" }
-mdm-remote = { path = "crates/remote" }
-mdm-tools = { path = "crates/tools" }
-mdm-torrent = { path = "crates/torrent" }
+LDM-engine = { path = "crates/engine", default-features = false }
+LDM-extract = { path = "crates/extract" }
+LDM-geo = { path = "crates/geo" }
+LDM-ipc = { path = "crates/ipc" }
+LDM-labserver = { path = "crates/labserver" }
+LDM-mcp = { path = "crates/mcp" }
+LDM-remote = { path = "crates/remote" }
+LDM-tools = { path = "crates/tools" }
+LDM-torrent = { path = "crates/torrent" }
 # The version and its forms (tools/release/version.py is its twin).
-mdm-version = { path = "crates/version" }
+LDM-version = { path = "crates/version" }
 
 # storytold craft-libs (D-003), pinned by commit.
 craft-atomic = { git = "https://github.com/storytold/craft-libs", rev = "3eb5b528b08211844bc5c95c5a4fd169894d52ff" }
@@ -41,13 +41,13 @@ craft-i18n = { git = "https://github.com/storytold/craft-libs", rev = "3eb5b528b
 # a clipboard of its own, and Ctrl+V / Cmd+V never sees what other programs copied).
 eframe = { version = "0.37.0", default-features = false, features = ["glow", "default_fonts", "accesskit", "clipboard"] }
 egui = "0.37.0"
-# The lock that keeps MDM's own clipboard reads and writes apart from egui's (main.rs, #629).
+# The lock that keeps LDM's own clipboard reads and writes apart from egui's (main.rs, #629).
 egui-winit = { version = "0.37.0", default-features = false }
 egui_extras = { version = "0.37.0", features = ["svg", "image"] }
 # The font parser egui reads fonts with, the same version: a system font is checked with it
 # before egui is given it, since egui stops on a configured font it can't read (theme.rs, #931).
 skrifa = { version = "0.44.0", default-features = false, features = ["std"] }
-# A font from the system for a script MDM's own font lists don't name (theme.rs, #1125): the
+# A font from the system for a script LDM's own font lists don't name (theme.rs, #1125): the
 # system's own choice (DirectWrite, CoreText) through fontique, in the same egui fork; the font
 # files are mapped, not read into memory.
 egui_system_font_provider = { git = "https://github.com/anefzaoui/egui.git", rev = "a85363f7280e384541454fc2ffc4294f9f76e386" }
@@ -110,13 +110,13 @@ sysinfo = { version = "0.40.0", default-features = false, features = ["disk"] }
 proptest = "1.12.0"
 # HTTP/1.1 only: each engine worker must be one real TCP connection (notes/ENGINE.md §4).
 # The browser-like connection (#668, crates/engine/src/browserlike.rs): a download whose site's
-# bot check refused MDM's own connection is asked once more the way a browser connects (its TLS
+# bot check refused LDM's own connection is asked once more the way a browser connects (its TLS
 # handshake, HTTP/2 settings and header order), on BoringSSL. Builds BoringSSL from source:
 # CMake, a C/C++ compiler, libclang and, on Windows, NASM.
 wreq = { version = "=0.16.4", default-features = false, features = ["webpki-roots", "tokio-rt", "socks", "stream", "gzip", "brotli", "zstd", "deflate"] }
 # emulation-compression: the profile's own Accept-Encoding, in Chrome's place and words (#1494).
 wreq-util = { version = "=0.2.1", default-features = false, features = ["emulation", "emulation-compression"] }
-# Its trusted certificates: Mozilla's (as wreq's own default) and the system's, which MDM's own
+# Its trusted certificates: Mozilla's (as wreq's own default) and the system's, which LDM's own
 # connection trusts too (an antivirus's or a company's HTTPS inspection adds its own there).
 rustls-native-certs = "0.8.5"
 webpki-root-certs = "1.0.11"
@@ -165,10 +165,10 @@ tokio = { version = "1.54.1", features = ["full"] }
 tokio-util = "0.7.20"
 percent-encoding = "2.3.2"
 url = { version = "2.5.8", features = ["serde"] }
-# Finding the other MDMs on the local network (#2200, crates/remote discovery.rs): DNS-SD over
+# Finding the other LDMs on the local network (#2200, crates/remote discovery.rs): DNS-SD over
 # multicast DNS, pure Rust, its own thread; without its async and log features.
 mdns-sd = { version = "0.22.0", default-features = false }
-# Pairing two MDMs over the code one shows (#2141, crates/remote pake.rs): SPAKE2 (RustCrypto),
+# Pairing two LDMs over the code one shows (#2141, crates/remote pake.rs): SPAKE2 (RustCrypto),
 # so the code never crosses the network and a relay between the two can't be paired.
 spake2 = "0.4.0"
 tracing = "0.1.44"
@@ -239,7 +239,7 @@ opt-level = 3
 # 90 ms on the emulator (a page waited seconds); optimised, microseconds. In dev too.
 [profile.dev.package.adblock]
 opt-level = 3
-[profile.dev.package.mdm-adblock]
+[profile.dev.package.LDM-adblock]
 opt-level = 3
 [profile.dev.package.regex]
 opt-level = 3
@@ -263,7 +263,7 @@ opt-level = 3
 opt-level = 3
 
 # Dependencies' debug info: file:line only, so backtraces still name them, in debug symbols a
-# fraction of the size (every test program links them all). MDM's own crates keep full debug
+# fraction of the size (every test program links them all). LDM's own crates keep full debug
 # info, for stepping through them in a debugger.
 [profile.dev.package."*"]
 debug = "line-tables-only"
@@ -280,11 +280,11 @@ overflow-checks = false
 overflow-checks = false
 
 # storytold's egui fork at the commit craft-libs pins (storytold/egui `next`, 932a73b2, D-003)
-# plus MDM's commits on anefzaoui/egui (branch mdm/next-2026-11-27; the earlier stack on 6d518fc7,
-# branches mdm-accesskit-windows to mdm-shared-texture-deltas, stays as it was). storytold's own
+# plus LDM's commits on anefzaoui/egui (branch LDM/next-2026-11-27; the earlier stack on 6d518fc7,
+# branches LDM-accesskit-windows to LDM-shared-texture-deltas, stays as it was). storytold's own
 # now give every window its AccessKit adapter before it is first shown, so screen readers read
 # the dialogs and menus (#89), and keep every window's texture changes in one queue for whichever
-# window paints first (#1639); MDM's: a dialog opened while the main window is minimized no
+# window paints first (#1639); LDM's: a dialog opened while the main window is minimized no
 # longer panics (emilk/egui#8470); a window's first accessibility request is answered with its
 # last tree (#131); Direct3D keeps only the graphics adapter in use (a laptop's other GPU sleeps)
 # and, on Intel Iris Xe, uploads no all-zero texel blocks (gfx-rs/wgpu#10651, #89); a hidden
@@ -292,7 +292,7 @@ overflow-checks = false
 # OpenGL without a usable configuration is an error, not a panic, so the next renderer is tried;
 # a main window built hidden stays hidden after its first frame (a start with the session waits
 # in the notification area, #226); a monitor that has just gone away has no size instead of a
-# panic (#335); the clipboard used by one thread at a time, egui's copy and paste and MDM's own
+# panic (#335); the clipboard used by one thread at a time, egui's copy and paste and LDM's own
 # reads (`egui_winit::clipboard::lock_system_clipboard`, #629); a dialog that changes its size is
 # drawn at the window's new size (its size applied before the pass, the Direct3D surface matched
 # to the window before painting, #471, by aniyow07); an OpenGL window's swap interval is chosen
@@ -303,34 +303,34 @@ overflow-checks = false
 # can't be shown) is painted again 100 ms later instead of a panic, the context kept, and the app
 # is told (`ViewportHooks::gl_paint_failed`, #1448); and a texture let go during a frame is freed
 # after the frame's last paint, not at a dialog's paint inside it (#1639); and (branch
-# mdm/eframe-wait-before-window, on top) a window event before the first window (Android: a
+# LDM/eframe-wait-before-window, on top) a window event before the first window (Android: a
 # configuration change in the first instants after a cold start) waits instead of ending the
-# app's loop (#2179); and (branch mdm/immediate-viewport-runs-its-ui, on top) a dialog whose
+# app's loop (#2179); and (branch LDM/immediate-viewport-runs-its-ui, on top) a dialog whose
 # window can't be made ready yet (a busy driver) runs its UI all the same and is tried again
 # 100 ms later, instead of egui's panic "the user callback was never called" (#2094).
 # craft-libs can take the same commits to share one egui again.
 [patch.crates-io]
 # librqbit 9.1.0 with per-torrent rate limits that change while a torrent runs (#39), and a
 # magnet lookup's progress counted (#92), and every socket bound to one address (`bind_ip`,
-# #143), and every HTTP client of a session built through MDM's TLS setup (`configure_http_client`:
+# #143), and every HTTP client of a session built through LDM's TLS setup (`configure_http_client`:
 # a system without CA certificates), and a DHT that stops asking a bootstrap node that never
 # answers once another one has, and loads its saved IPv6 nodes (#650), and a piece whose hash
 # check a pause cuts short queued again instead of lost (#706), and the peers that others name
-# asked of MDM before they are used (`peer_filter`), and a torrent made from a folder listing its
+# asked of LDM before they are used (`peer_filter`), and a torrent made from a folder listing its
 # files by name, until upstream has them (ikatson/rqbit); and upstream's own fixes not released
-# yet, from its main branch and its open pull requests (branch mdm/upstream-picks: a HAVE for
+# yet, from its main branch and its open pull requests (branch LDM/upstream-picks: a HAVE for
 # every finished piece, HTTP trackers' `interval`, the piece map saved on pause, UTF-8 names,
 # torrent ids handed out one at a time and more; their authors in ATTRIBUTION.md); and, on
-# top (branch mdm/net-resume-2), peers called again at once when the network comes back
+# top (branch LDM/net-resume-2), peers called again at once when the network comes back
 # (`Session::network_changed`, its watcher) and a pause's piece map on disk before it returns;
-# and (branch mdm/release-files) a paused torrent's files closed and a finished one's held
+# and (branch LDM/release-files) a paused torrent's files closed and a finished one's held
 # read-only on Windows (`TorrentStorage::close_files`, `on_file_completed`, ikatson/rqbit#369).
-# And (branch mdm/names-sanitize) each name of a torrent made a plain name for this system as it
+# And (branch LDM/names-sanitize) each name of a torrent made a plain name for this system as it
 # is read, instead of a torrent refused for a `/` or `\` inside one name (#2077). And (branch
-# mdm/drop-unselected-inflight) a piece in flight that no chosen file needs any more dropped when
-# the choice changes, its late chunks let go unwritten (#2247); and (branch mdm/utp-required)
+# LDM/drop-unselected-inflight) a piece in flight that no chosen file needs any more dropped when
+# the choice changes, its late chunks let go unwritten (#2247); and (branch LDM/utp-required)
 # `ListenerOptions::require_utp`: a start whose uTP can't bind fails instead of going on over
-# TCP alone, so MDM picks another port (#1589). Both together: branch mdm/utp-required-and-drop.
+# TCP alone, so LDM picks another port (#1589). Both together: branch LDM/utp-required-and-drop.
 # Every crate of that repository from the same commit.
 librqbit = { git = "https://github.com/anefzaoui/rqbit.git", rev = "ce99e75b75a9d03cf4eca2ff58c58f33e7af969f" }
 librqbit-bencode = { git = "https://github.com/anefzaoui/rqbit.git", rev = "ce99e75b75a9d03cf4eca2ff58c58f33e7af969f" }
@@ -361,10 +361,10 @@ winit = { git = "https://github.com/storytold/winit.git", rev = "a517b3846ee8457
 # wgpu-hal 30.0.1 (the v30.0.1 release commit) with one change: a window's Direct3D 12 swap chain
 # is made with DXGI_SCALING_NONE instead of STRETCH, so while a dialog resizes, Windows shows the
 # last frame unscaled until one of the new size comes, instead of stretching it (#471, by
-# aniyow07; branch mdm-dxgi-scaling-none). Every crate of that repository MDM uses comes from
+# aniyow07; branch LDM-dxgi-scaling-none). Every crate of that repository LDM uses comes from
 # the same commit, so there is one copy of each (wgpu-hal's own dependencies are paths in it).
 # Drop them when wgpu offers the scaling mode on SurfaceConfiguration (gfx-rs/wgpu#10196) and
-# MDM asks for it there; moving to a wgpu other than 30.0.1 needs the change on that release.
+# LDM asks for it there; moving to a wgpu other than 30.0.1 needs the change on that release.
 naga = { git = "https://github.com/anefzaoui/wgpu.git", rev = "1c6f336e239ff7bc46b4dec194f1d96d3d4f8e04" }
 naga-types = { git = "https://github.com/anefzaoui/wgpu.git", rev = "1c6f336e239ff7bc46b4dec194f1d96d3d4f8e04" }
 wgpu = { git = "https://github.com/anefzaoui/wgpu.git", rev = "1c6f336e239ff7bc46b4dec194f1d96d3d4f8e04" }
@@ -374,3 +374,5 @@ wgpu-core-deps-windows-linux-android = { git = "https://github.com/anefzaoui/wgp
 wgpu-hal = { git = "https://github.com/anefzaoui/wgpu.git", rev = "1c6f336e239ff7bc46b4dec194f1d96d3d4f8e04" }
 wgpu-naga-bridge = { git = "https://github.com/anefzaoui/wgpu.git", rev = "1c6f336e239ff7bc46b4dec194f1d96d3d4f8e04" }
 wgpu-types = { git = "https://github.com/anefzaoui/wgpu.git", rev = "1c6f336e239ff7bc46b4dec194f1d96d3d4f8e04" }
+
+

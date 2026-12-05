@@ -1,5 +1,5 @@
 //! #2032: a shared Google Drive folder listed for Link grabber from the lab's fake Drive
-//! (`mdm_labserver::drive`, on Google's host names, resolved to the lab server): its files and
+//! (`LDM_labserver::drive`, on Google's host names, resolved to the lab server): its files and
 //! its subfolders' with their folders and sizes, a Google Doc as its Office file, hostile names
 //! made plain or left out and never asked for, a folder seen twice read once, Drive's 50-item
 //! page said as possibly incomplete, a private folder with the browser's sign-in only; and the
@@ -8,10 +8,10 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use mdm_engine::hub::{self, Apis, HubError, Package, Site, Source};
-use mdm_engine::sites::gdrive;
-use mdm_engine::{Destination, Download, Options, Request};
-use mdm_labserver::{Config, LabServer, LogEntry, content, drive};
+use LDM_engine::hub::{self, Apis, HubError, Package, Site, Source};
+use LDM_engine::sites::gdrive;
+use LDM_engine::{Destination, Download, Options, Request};
+use LDM_labserver::{Config, LabServer, LogEntry, content, drive};
 use reqwest::header::{COOKIE, HeaderMap, HeaderValue};
 use url::Url;
 
@@ -236,3 +236,4 @@ async fn refusals_are_said_as_such() {
     let e = list(&s, "gone", HeaderMap::new()).await.unwrap_err();
     assert!(matches!(e, HubError::NotFound(Site::GoogleDrive)), "{e:?}");
 }
+

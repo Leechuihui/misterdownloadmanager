@@ -7,10 +7,10 @@ use std::net::IpAddr;
 use std::sync::Arc;
 use std::time::Duration;
 
-use mdm_engine::{Destination, Download, Options, Proxy, Request};
-use mdm_labserver::ftp::{FtpConfig, FtpServer};
-use mdm_labserver::socks::{SocksConfig, SocksServer};
-use mdm_labserver::{Config, LabServer, content};
+use LDM_engine::{Destination, Download, Options, Proxy, Request};
+use LDM_labserver::ftp::{FtpConfig, FtpServer};
+use LDM_labserver::socks::{SocksConfig, SocksServer};
+use LDM_labserver::{Config, LabServer, content};
 
 /// The name the sites go by: only the proxy knows it (or `Options::hosts`, for the tests where
 /// this computer looks it up).
@@ -238,3 +238,4 @@ async fn ftp_skips_an_http_proxy() {
     let o = opts(manual("http://127.0.0.1:9".into(), None));
     fetch(url, 3, o).await.unwrap();
 }
+

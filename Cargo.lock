@@ -4934,7 +4934,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-adblock"
+name = "LDM-adblock"
 version = "0.6.0-pre.1"
 dependencies = [
  "adblock",
@@ -4942,7 +4942,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-android"
+name = "LDM-android"
 version = "0.6.0-pre.1"
 dependencies = [
  "accesskit_winit",
@@ -4951,16 +4951,16 @@ dependencies = [
  "egui-winit",
  "jni 0.22.4",
  "log",
- "mdm-adblock",
- "mdm-app",
- "mdm-ipc",
- "mdm-tools",
+ "LDM-adblock",
+ "LDM-app",
+ "LDM-ipc",
+ "LDM-tools",
  "rustls-platform-verifier",
  "tracing",
 ]
 
 [[package]]
-name = "mdm-app"
+name = "LDM-app"
 version = "0.6.0-pre.1"
 dependencies = [
  "arboard",
@@ -4981,21 +4981,21 @@ dependencies = [
  "image",
  "libc",
  "md-5",
- "mdm-aria2",
- "mdm-cli",
- "mdm-cnl",
- "mdm-crash",
- "mdm-debrid",
- "mdm-engine",
- "mdm-extract",
- "mdm-filedialog",
- "mdm-geo",
- "mdm-ipc",
- "mdm-labserver",
- "mdm-remote",
- "mdm-tools",
- "mdm-torrent",
- "mdm-version",
+ "LDM-aria2",
+ "LDM-cli",
+ "LDM-cnl",
+ "LDM-crash",
+ "LDM-debrid",
+ "LDM-engine",
+ "LDM-extract",
+ "LDM-filedialog",
+ "LDM-geo",
+ "LDM-ipc",
+ "LDM-labserver",
+ "LDM-remote",
+ "LDM-tools",
+ "LDM-torrent",
+ "LDM-version",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
  "objc2-core-foundation",
@@ -5035,14 +5035,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-aria2"
+name = "LDM-aria2"
 version = "0.6.0-pre.1"
 dependencies = [
  "axum",
  "base64 0.23.1",
  "futures",
- "mdm-ipc",
- "mdm-remote",
+ "LDM-ipc",
+ "LDM-remote",
  "reqwest 0.13.5",
  "serde",
  "serde_json",
@@ -5053,16 +5053,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-cli"
+name = "LDM-cli"
 version = "0.6.0-pre.1"
 dependencies = [
  "anyhow",
  "clap",
  "ctrlc",
- "mdm-engine",
- "mdm-ipc",
- "mdm-tools",
- "mdm-torrent",
+ "LDM-engine",
+ "LDM-ipc",
+ "LDM-tools",
+ "LDM-torrent",
  "reqwest 0.13.5",
  "serde_json",
  "tempfile",
@@ -5072,7 +5072,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-cnl"
+name = "LDM-cnl"
 version = "0.6.0-pre.1"
 dependencies = [
  "aes",
@@ -5085,7 +5085,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-crash"
+name = "LDM-crash"
 version = "0.6.0-pre.1"
 dependencies = [
  "async-trait",
@@ -5093,7 +5093,7 @@ dependencies = [
  "chrono",
  "crash-handler",
  "libc",
- "mdm-engine",
+ "LDM-engine",
  "minidump",
  "minidump-processor",
  "minidump-unwind",
@@ -5111,14 +5111,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-debrid"
+name = "LDM-debrid"
 version = "0.6.0-pre.1"
 dependencies = [
  "bytes",
  "chrono",
  "futures",
- "mdm-engine",
- "mdm-labserver",
+ "LDM-engine",
+ "LDM-labserver",
  "reqwest 0.13.5",
  "serde",
  "serde_json",
@@ -5131,7 +5131,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-engine"
+name = "LDM-engine"
 version = "0.6.0-pre.1"
 dependencies = [
  "base64 0.23.1",
@@ -5150,7 +5150,7 @@ dependencies = [
  "httpdate",
  "hyper-util",
  "md-5",
- "mdm-labserver",
+ "LDM-labserver",
  "network-interface",
  "percent-encoding",
  "proptest",
@@ -5186,13 +5186,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-extract"
+name = "LDM-extract"
 version = "0.6.0-pre.1"
 dependencies = [
  "crc32fast",
  "flate2",
  "lzma-rust2",
- "mdm-engine",
+ "LDM-engine",
  "tar",
  "tempfile",
  "tracing",
@@ -5200,14 +5200,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-filedialog"
+name = "LDM-filedialog"
 version = "0.6.0-pre.1"
 dependencies = [
  "rfd",
 ]
 
 [[package]]
-name = "mdm-geo"
+name = "LDM-geo"
 version = "0.6.0-pre.1"
 dependencies = [
  "lzma-rust2",
@@ -5216,7 +5216,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-ipc"
+name = "LDM-ipc"
 version = "0.6.0-pre.1"
 dependencies = [
  "craft-atomic",
@@ -5229,7 +5229,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-labserver"
+name = "LDM-labserver"
 version = "0.6.0-pre.1"
 dependencies = [
  "anyhow",
@@ -5260,10 +5260,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-mcp"
+name = "LDM-mcp"
 version = "0.6.0-pre.1"
 dependencies = [
- "mdm-ipc",
+ "LDM-ipc",
  "rmcp",
  "schemars 1.2.3",
  "serde",
@@ -5274,25 +5274,25 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-nmhost"
+name = "LDM-nmhost"
 version = "0.6.0-pre.1"
 dependencies = [
  "chrono",
- "mdm-ipc",
+ "LDM-ipc",
  "serde",
  "serde_json",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
-name = "mdm-remote"
+name = "LDM-remote"
 version = "0.6.0-pre.1"
 dependencies = [
  "aws-lc-rs",
  "axum",
  "hex",
- "mdm-engine",
- "mdm-ipc",
+ "LDM-engine",
+ "LDM-ipc",
  "mdns-sd",
  "rcgen",
  "reqwest 0.13.5",
@@ -5309,7 +5309,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-tools"
+name = "LDM-tools"
 version = "0.6.0-pre.1"
 dependencies = [
  "aws-lc-rs",
@@ -5319,9 +5319,9 @@ dependencies = [
  "flate2",
  "futures",
  "hex",
- "mdm-engine",
- "mdm-ipc",
- "mdm-labserver",
+ "LDM-engine",
+ "LDM-ipc",
+ "LDM-labserver",
  "percent-encoding",
  "reqwest 0.13.5",
  "rustix 1.1.6",
@@ -5343,14 +5343,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-torrent"
+name = "LDM-torrent"
 version = "0.6.0-pre.1"
 dependencies = [
  "anyhow",
  "flate2",
  "librqbit",
  "librqbit-dualstack-sockets",
- "mdm-engine",
+ "LDM-engine",
  "reqwest 0.13.5",
  "serde_json",
  "socket2",
@@ -5363,7 +5363,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-version"
+name = "LDM-version"
 version = "0.6.0-pre.1"
 dependencies = [
  "serde_json",
@@ -11251,3 +11251,4 @@ dependencies = [
  "syn 3.0.10",
  "winnow 1.0.4",
 ]
+

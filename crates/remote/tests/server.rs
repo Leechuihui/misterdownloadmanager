@@ -4,7 +4,7 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use mdm_remote::{Config, Remote, Status};
+use LDM_remote::{Config, Remote, Status};
 
 /// A remote control on 127.0.0.1, any port, with a stand-in app that answers every command
 /// with `{"seen": …}` and records it.
@@ -13,11 +13,11 @@ fn start(
 ) -> (
     Remote,
     String,
-    Arc<Mutex<Vec<mdm_ipc::Command>>>,
+    Arc<Mutex<Vec<LDM_ipc::Command>>>,
     tempfile::TempDir,
 ) {
     let dir = tempfile::tempdir().unwrap();
-    let (tx, rx) = std::sync::mpsc::channel::<mdm_ipc::Incoming>();
+    let (tx, rx) = std::sync::mpsc::channel::<LDM_ipc::Incoming>();
     let seen = Arc::new(Mutex::new(Vec::new()));
     let log = seen.clone();
     std::thread::spawn(move || {
@@ -33,8 +33,8 @@ fn start(
             }
         }
     });
-    let sink = mdm_ipc::Sink::new(tx, Arc::new(|| {}));
-    let texts: mdm_remote::Texts = Arc::new(|lang: &str| mdm_remote::PageTexts {
+    let sink = LDM_ipc::Sink::new(tx, Arc::new(|| {}));
+    let texts: LDM_remote::Texts = Arc::new(|lang: &str| LDM_remote::PageTexts {
         lang: if lang.starts_with("de") {
             "de".into()
         } else {
@@ -44,13 +44,13 @@ fn start(
         texts: [("Pair".to_owned(), "Koppeln".to_owned())].into(),
     });
     // Tests listen on 127.0.0.1 only: anything else makes Windows ask about its firewall.
-    mdm_remote::loopback_only(true);
+    LDM_remote::loopback_only(true);
     let remote = Remote::new(rt.handle().clone(), dir.path().join("remote"), sink, texts);
     remote.apply(Config {
         on: true,
         port: 0,
         listen: "127.0.0.1".into(),
-        hosts: vec!["mdm.example".into()],
+        hosts: vec!["LDM.example".into()],
         ..Default::default()
     });
     let Status::Listening(addrs) = remote.status() else {
@@ -62,9 +62,9 @@ fn start(
     (remote, base, seen, dir)
 }
 
-/// A client that trusts `remote`'s own certificate only (pinned, as a paired MDM's are).
+/// A client that trusts `remote`'s own certificate only (pinned, as a paired LDM's are).
 fn client(remote: &Remote) -> reqwest::Client {
-    mdm_remote::client::pinned_client(&remote.fingerprint().unwrap()).unwrap()
+    LDM_remote::client::pinned_client(&remote.fingerprint().unwrap()).unwrap()
 }
 
 #[test]
@@ -111,7 +111,7 @@ fn pair_then_control() {
         };
         assert_eq!(pair("12345678").await.unwrap().status(), 410);
         let code = remote.start_pairing();
-        tokio::time::sleep(mdm_remote::pairing::PACE).await;
+        tokio::time::sleep(LDM_remote::pairing::PACE).await;
         let wrong = if code == "00000000" { "11111111" } else { "00000000" };
         let r = pair(wrong).await.unwrap();
         assert_eq!(r.status(), 403);
@@ -119,7 +119,7 @@ fn pair_then_control() {
         assert_eq!(body["left"], 4);
         // Too soon after a wrong one, even with the right code.
         assert_eq!(pair(&code).await.unwrap().status(), 429);
-        tokio::time::sleep(mdm_remote::pairing::PACE).await;
+        tokio::time::sleep(LDM_remote::pairing::PACE).await;
         let r = pair(&code).await.unwrap();
         assert_eq!(r.status(), 200);
         let body: serde_json::Value = r.json().await.unwrap();
@@ -205,7 +205,7 @@ fn pair_then_control() {
         let r = c
             .get(format!("{base}api/list"))
             .bearer_auth(&token)
-            .header("host", "mdm.example")
+            .header("host", "LDM.example")
             .send()
             .await
             .unwrap();
@@ -271,15 +271,15 @@ fn pair_then_control() {
 
 #[test]
 fn never_every_address() {
-    mdm_remote::loopback_only(true);
+    LDM_remote::loopback_only(true);
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (tx, _rx) = std::sync::mpsc::channel();
     let dir = tempfile::tempdir().unwrap();
-    let texts: mdm_remote::Texts = Arc::new(|_: &str| mdm_remote::PageTexts::default());
+    let texts: LDM_remote::Texts = Arc::new(|_: &str| LDM_remote::PageTexts::default());
     let remote = Remote::new(
         rt.handle().clone(),
         dir.path().to_owned(),
-        mdm_ipc::Sink::new(tx, Arc::new(|| {})),
+        LDM_ipc::Sink::new(tx, Arc::new(|| {})),
         texts,
     );
     for listen in ["0.0.0.0", "::", "203.0.113.9"] {
@@ -293,3 +293,4 @@ fn never_every_address() {
         assert_eq!(remote.status(), Status::NoAddress, "{listen}");
     }
 }
+

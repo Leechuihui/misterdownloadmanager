@@ -1,4 +1,4 @@
-<!-- How Hebrew writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Hebrew writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Commands, buttons, and action menu items use a concise masculine singular imperative. Use the same verb for the same action throughout the app. (Download — הורד; Pause — השהה)
 - Checkbox labels describe a setting or outcome; do not phrase them as commands. Use a short noun phrase. (Start downloads automatically — הפעלה אוטומטית של הורדות; Show notifications — הצגת הודעות)
 - Address the user directly only when needed. Hebrew has no formal second-person distinction; use masculine singular imperative as the conventional UI form, or an infinitive/noun phrase to avoid addressing the user. (Enter a URL — הזן כתובת URL; To continue — להמשך)
@@ -18,3 +18,4 @@
 - Preserve placeholders exactly and place them where they read naturally in Hebrew. Ensure the surrounding noun agrees with the displayed number and use the product's plural rules. ({n} files — {n} קבצים; {n} active downloads — {n} הורדות פעילות)
 - Use the same Hebrew term for the same concept in buttons, menus, statuses, and help text. Distinguish an action from its noun form where Hebrew requires it. (Pause — השהה; pause (noun) — השהיה; Upload — העלה; upload (noun) — העלאה)
 - Avoid unnecessary abbreviations and literal English syntax. If a short label would be ambiguous, use a slightly fuller Hebrew phrase. (Check for updates — בדוק אם קיימים עדכונים; Not a literal fragment: בדוק עדכונים)
+

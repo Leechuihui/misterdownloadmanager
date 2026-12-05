@@ -1,11 +1,11 @@
 //! aria2's WebSocket notifications (`aria2.onDownloadStart`…), from two snapshots of the
-//! downloads: what changed between them. MDM's engine has no aria2 events of its own, so the
+//! downloads: what changed between them. LDM's engine has no aria2 events of its own, so the
 //! server looks at the downloads every second while a WebSocket is open (and at once after a
 //! call that changed something), and says what moved.
 
 use std::collections::HashMap;
 
-use mdm_ipc::aria2::Snapshot;
+use LDM_ipc::aria2::Snapshot;
 
 /// Each download's status (and whether a torrent only shares now), by GID.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -75,7 +75,7 @@ pub fn diff(before: &Seen, now: &Snapshot) -> Vec<(&'static str, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mdm_ipc::aria2::{Row, TorrentRow};
+    use LDM_ipc::aria2::{Row, TorrentRow};
 
     fn snap(rows: &[(&str, &str)]) -> Snapshot {
         Snapshot {
@@ -141,3 +141,4 @@ mod tests {
         assert!(diff(&Seen::of(&s), &s).is_empty());
     }
 }
+

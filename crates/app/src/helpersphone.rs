@@ -2,8 +2,8 @@
 //! from phonekit's parts: a row for each helper (yt-dlp, ffmpeg, gallery-dl, Node.js) with its
 //! version and how its updates stand; a tap offers what can be done with it (Install, Update,
 //! Go back to the version before). Check for updates checks them all. A phone has no program
-//! of the person's to choose (the desktop's "Choose..."): MDM's own copies only. The Play
-//! edition has no Helpers (its helpers come built into the app, `mdm_tools::freeze_helpers`).
+//! of the person's to choose (the desktop's "Choose..."): LDM's own copies only. The Play
+//! edition has no Helpers (its helpers come built into the app, `LDM_tools::freeze_helpers`).
 
 use super::*;
 use crate::app::phone::Ico;
@@ -154,7 +154,7 @@ impl Programs {
             ui,
             // i18n: the phone's Helpers: what the page is about
             crate::i18n::t(
-                "MDM downloads its own copies of these programs, checked against their publishers' signatures, and keeps them up to date.",
+                "LDM downloads its own copies of these programs, checked against their publishers' signatures, and keeps them up to date.",
             ),
             Type::BodyMedium.font(),
             t.on_surface_variant,
@@ -198,3 +198,4 @@ impl Programs {
         }
     }
 }
+

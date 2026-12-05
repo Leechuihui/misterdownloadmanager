@@ -2157,18 +2157,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-aria2"
+name = "LDM-aria2"
 version = "0.5.2"
 dependencies = [
  "base64",
- "mdm-ipc",
+ "LDM-ipc",
  "serde",
  "serde_json",
  "url",
 ]
 
 [[package]]
-name = "mdm-cnl"
+name = "LDM-cnl"
 version = "0.5.2"
 dependencies = [
  "aes",
@@ -2180,7 +2180,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-engine"
+name = "LDM-engine"
 version = "0.5.2"
 dependencies = [
  "base64",
@@ -2226,38 +2226,38 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-extract"
+name = "LDM-extract"
 version = "0.5.2"
 dependencies = [
  "crc32fast",
  "flate2",
  "lzma-rust2",
- "mdm-engine",
+ "LDM-engine",
  "tar",
  "tracing",
  "zip",
 ]
 
 [[package]]
-name = "mdm-fuzz"
+name = "LDM-fuzz"
 version = "0.0.0"
 dependencies = [
  "aes",
  "base64",
  "libfuzzer-sys",
- "mdm-aria2",
- "mdm-cnl",
- "mdm-engine",
- "mdm-extract",
- "mdm-ipc",
- "mdm-tools",
- "mdm-torrent",
+ "LDM-aria2",
+ "LDM-cnl",
+ "LDM-engine",
+ "LDM-extract",
+ "LDM-ipc",
+ "LDM-tools",
+ "LDM-torrent",
  "serde_json",
  "url",
 ]
 
 [[package]]
-name = "mdm-ipc"
+name = "LDM-ipc"
 version = "0.5.2"
 dependencies = [
  "craft-atomic",
@@ -2269,7 +2269,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-tools"
+name = "LDM-tools"
 version = "0.5.2"
 dependencies = [
  "aws-lc-rs",
@@ -2279,8 +2279,8 @@ dependencies = [
  "flate2",
  "futures",
  "hex",
- "mdm-engine",
- "mdm-ipc",
+ "LDM-engine",
+ "LDM-ipc",
  "percent-encoding",
  "reqwest",
  "rustix",
@@ -2301,14 +2301,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdm-torrent"
+name = "LDM-torrent"
 version = "0.5.2"
 dependencies = [
  "anyhow",
  "flate2",
  "librqbit",
  "librqbit-dualstack-sockets",
- "mdm-engine",
+ "LDM-engine",
  "reqwest",
  "serde_json",
  "socket2",
@@ -4685,3 +4685,4 @@ dependencies = [
  "log",
  "simd-adler32",
 ]
+

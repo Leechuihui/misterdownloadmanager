@@ -12,7 +12,7 @@
 # android/RELEASING.md).
 #
 # A pull request runs it only when the Android app is affected (the `plan` job,
-# tools/ci/affected.py: mdm-android or a crate it builds with, android/, its tools); main and
+# tools/ci/affected.py: LDM-android or a crate it builds with, android/, its tools); main and
 # manual runs always do.
 name: Android
 
@@ -169,7 +169,7 @@ jobs:
           gradle-version: ${{ env.GRADLE_VERSION }}
 
       # Android's own views (the browser's chrome, the launch screen) take the phone's colours
-      # from mdm_tokens.xml: it must be what phonekit.rs's palettes say.
+      # from LDM_tokens.xml: it must be what phonekit.rs's palettes say.
       - name: Design tokens
         run: python3 -I tools/android/phone-tokens.py --check
 
@@ -184,18 +184,18 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
 
-      # MDM's own ffmpeg for the emulator's ABI (cached by its recipe; built when it changed).
+      # LDM's own ffmpeg for the emulator's ABI (cached by its recipe; built when it changed).
       - uses: ./.github/actions/ffmpeg-android
         with:
           abis: x86_64
 
-      # The host's libraries for the desktop build of mdm-app (its tests, below) and CMake and
+      # The host's libraries for the desktop build of LDM-app (its tests, below) and CMake and
       # libclang for BoringSSL, built from source for Android too; ffprobe for the smoke test's
       # look at the video it downloads.
       - name: Linux libraries
         timeout-minutes: 20
         run: |
-          echo 'Acquire::Retries "3"; Acquire::http::Timeout "30"; Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/80-mdm-ci >/dev/null
+          echo 'Acquire::Retries "3"; Acquire::http::Timeout "30"; Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/80-LDM-ci >/dev/null
           sudo apt-get update
           sudo apt-get install -y libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev \
             libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev cmake libclang-dev ffmpeg
@@ -212,12 +212,12 @@ jobs:
       # notifications' thread with no frames drawn, the links shared to the app, the Play
       # edition's refusals.
       - name: Android core tests
-        run: "cargo test -p mdm-app --features android-core --lib -- android:: edition::"
+        run: "cargo test -p LDM-app --features android-core --lib -- android:: edition::"
 
       # Both editions, for the emulator (x86_64), optimised without the release build's
       # whole-program optimisation (the android-ci profile, Cargo.toml).
       - name: Debug APKs (full and play)
-        run: gradle -p android assembleFullDebug assemblePlayDebug -Pmdm.abis=x86_64 -Pmdm.cargoProfile=android-ci --no-daemon
+        run: gradle -p android assembleFullDebug assemblePlayDebug -PLDM.abis=x86_64 -PLDM.cargoProfile=android-ci --no-daemon
 
       - name: APKs' contents
         run: |
@@ -226,12 +226,12 @@ jobs:
             ls -l "$apk"
             unzip -l "$apk" | grep -E 'lib/|AndroidManifest' | sort -k4
           done
-          # Both carry the helpers, MDM's own ffmpeg among them (no zip of it, nor its licences
+          # Both carry the helpers, LDM's own ffmpeg among them (no zip of it, nor its licences
           # missing); only the Play edition carries its frozen yt-dlp.
           play=android/app/build/outputs/apk/play/debug/app-play-debug.apk
           full=android/app/build/outputs/apk/full/debug/app-full-debug.apk
           for apk in "$play" "$full"; do
-            unzip -l "$apk" | grep -q "/libmdm.so" || { echo "$apk lacks libmdm.so" >&2; exit 1; }
+            unzip -l "$apk" | grep -q "/libLDM.so" || { echo "$apk lacks libLDM.so" >&2; exit 1; }
             for lib in libpython.so libqjs.so lib7zz.so; do
               unzip -l "$apk" | grep -q "/$lib" || echo "::warning::$apk lacks $lib"
             done
@@ -252,7 +252,7 @@ jobs:
 
       - name: Lab server
         run: |
-          cargo build -p mdm-labserver
+          cargo build -p LDM-labserver
           ./target/debug/labserver --bind 127.0.0.1:8090 > "$RUNNER_TEMP/labserver.log" 2>&1 &
           for i in $(seq 30); do curl -fs http://127.0.0.1:8090/ > /dev/null && exit 0; sleep 1; done
           echo "the lab server didn't answer" >&2
@@ -375,11 +375,11 @@ jobs:
       - name: Linux packages
         timeout-minutes: 20
         run: |
-          echo 'Acquire::Retries "3"; Acquire::http::Timeout "30"; Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/80-mdm-ci >/dev/null
+          echo 'Acquire::Retries "3"; Acquire::http::Timeout "30"; Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/80-LDM-ci >/dev/null
           sudo apt-get update
           sudo apt-get install -y cmake libclang-dev
 
-      # MDM's own ffmpeg for each ABI built (cached by its recipe; built when it changed).
+      # LDM's own ffmpeg for each ABI built (cached by its recipe; built when it changed).
       - uses: ./.github/actions/ffmpeg-android
         with:
           abis: ${{ env.ABIS }}
@@ -406,3 +406,4 @@ jobs:
           name: android-release-unsigned
           path: ${{ runner.temp }}/release
           if-no-files-found: error
+

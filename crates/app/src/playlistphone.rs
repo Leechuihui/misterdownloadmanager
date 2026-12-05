@@ -60,7 +60,7 @@ impl PlaylistView {
                 crate::i18n::t("Only the first {n} videos are listed."),
                 &[(
                     "n",
-                    &crate::i18n::integer(mdm_tools::playlist::MAX_ENTRIES as u64),
+                    &crate::i18n::integer(LDM_tools::playlist::MAX_ENTRIES as u64),
                 )],
             );
             kit::paragraph(
@@ -108,7 +108,7 @@ impl PlaylistView {
                 && let Some(l) = self.listing.take()
             {
                 l.cancel();
-                self.more = self.entries.len() < mdm_tools::playlist::MAX_ENTRIES
+                self.more = self.entries.len() < LDM_tools::playlist::MAX_ENTRIES
                     && (self.paged || self.short());
             }
         } else if self.more {
@@ -164,3 +164,4 @@ impl PlaylistView {
         }
     }
 }
+

@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "自由高速下载器"
   },
   "description": {
-    "message": "Menyerahkan muat turun daripada pelayar kepada Mister Download Manager."
+    "message": "Menyerahkan muat turun daripada pelayar kepada 自由高速下载器."
   },
   "menu": {
-    "message": "Muat turun dengan Mister Download Manager"
+    "message": "Muat turun dengan 自由高速下载器"
   },
   "video_download": {
     "message": "Muat turun video"
@@ -30,19 +30,19 @@
     "message": "Tetapan butang..."
   },
   "video_sent": {
-    "message": "Dihantar ke Mister Download Manager"
+    "message": "Dihantar ke 自由高速下载器"
   },
   "menu_selected": {
-    "message": "Muat turun pautan terpilih dengan Mister Download Manager"
+    "message": "Muat turun pautan terpilih dengan 自由高速下载器"
   },
   "menu_all": {
-    "message": "Muat turun semua pautan dengan Mister Download Manager"
+    "message": "Muat turun semua pautan dengan 自由高速下载器"
   },
   "status_connected": {
-    "message": "Bersambung ke Mister Download Manager"
+    "message": "Bersambung ke 自由高速下载器"
   },
   "status_connected_version": {
-    "message": "Bersambung ke Mister Download Manager $version$",
+    "message": "Bersambung ke 自由高速下载器 $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -54,22 +54,22 @@
     "message": "Dijeda: muat turun kekal bersama penyemak imbas"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager tidak dipasang, atau penyepaduan penyemak imbasnya tidak disediakan"
+    "message": "自由高速下载器 tidak dipasang, atau penyepaduan penyemak imbasnya tidak disediakan"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager tidak menerima salinan sambungan ini"
+    "message": "自由高速下载器 tidak menerima salinan sambungan ini"
   },
   "status_not_running": {
-    "message": "Mister Download Manager tidak bermula tepat pada masanya"
+    "message": "自由高速下载器 tidak bermula tepat pada masanya"
   },
   "status_host_failed": {
-    "message": "Sambungan ke Mister Download Manager gagal"
+    "message": "Sambungan ke 自由高速下载器 gagal"
   },
   "status_too_large": {
     "message": "Butiran muat turun ini terlalu besar untuk diserahkan"
   },
   "status_update_app": {
-    "message": "Kemas kini Mister Download Manager untuk menggunakan semua yang ditawarkan oleh sambungan ini"
+    "message": "Kemas kini 自由高速下载器 untuk menggunakan semua yang ditawarkan oleh sambungan ini"
   },
   "popup_take": {
     "message": "Ambil muat turun daripada penyemak imbas ini"
@@ -78,10 +78,10 @@
     "message": "Hantar muat turun melalui proksi atau sambungan VPN pelayar ini"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager kemudian memuat turun melalui proksi yang sama seperti pelayar ini. Pelayar meminta anda sekali untuk membenarkannya; mematikan ini akan menarik balik kebenaran itu."
+    "message": "自由高速下载器 kemudian memuat turun melalui proksi yang sama seperti pelayar ini. Pelayar meminta anda sekali untuk membenarkannya; mematikan ini akan menarik balik kebenaran itu."
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager kemudian memuat turun melalui proksi yang sama dengan pelayar ini. Apabila pilihan ini dimatikan, sambungan tidak membaca proksi pelayar."
+    "message": "自由高速下载器 kemudian memuat turun melalui proksi yang sama dengan pelayar ini. Apabila pilihan ini dimatikan, sambungan tidak membaca proksi pelayar."
   },
   "popup_exclude_site": {
     "message": "Jangan sekali-kali mengambil muat turun daripada $site$",
@@ -102,7 +102,7 @@
     }
   },
   "popup_open": {
-    "message": "Buka Mister Download Manager"
+    "message": "Buka 自由高速下载器"
   },
   "popup_options": {
     "message": "Pilihan..."
@@ -111,7 +111,7 @@
     "message": "Bantuan"
   },
   "popup_support": {
-    "message": "Sokong MDM"
+    "message": "Sokong LDM"
   },
   "popup_fix": {
     "message": "Cara membetulkannya"
@@ -159,7 +159,7 @@
     "message": "Guna penyepaduan penyemak imbas lanjutan dimatikan dalam Pilihan → Umum."
   },
   "declined_torrents": {
-    "message": "Ia adalah torrent, dan Buka pautan magnet dan fail .torrent dengan Mister Download Manager dimatikan dalam Tetapan Torrent."
+    "message": "Ia adalah torrent, dan Buka pautan magnet dan fail .torrent dengan 自由高速下载器 dimatikan dalam Tetapan Torrent."
   },
   "declined_site_access": {
     "message": "Sambungan tidak dibenarkan membaca tapak ini (akses tapak penyemak imbas)."
@@ -204,16 +204,16 @@
     "message": "Tiada video untuk dimuat turun di sini"
   },
   "video_playlist": {
-    "message": "Senarai video: pilih video dalam Mister Download Manager"
+    "message": "Senarai video: pilih video dalam 自由高速下载器"
   },
   "video_no_ytdlp": {
-    "message": "Mister Download Manager memerlukan yt-dlp untuk video ini"
+    "message": "自由高速下载器 memerlukan yt-dlp untuk video ini"
   },
   "video_too_long": {
     "message": "Pencarian mengambil masa terlalu lama"
   },
   "video_busy": {
-    "message": "Mister Download Manager sedang sibuk dengan video lain"
+    "message": "自由高速下载器 sedang sibuk dengan video lain"
   },
   "video_queued": {
     "message": "Ditambah pada baris gilir"
@@ -237,7 +237,7 @@
     "message": "Komputer ini"
   },
   "popup_send_remote": {
-    "message": "Mister Download Manager lain (pelayan)"
+    "message": "自由高速下载器 lain (pelayan)"
   },
   "popup_remote_code": {
     "message": "Kod pasangan"
@@ -249,7 +249,7 @@
     "message": "Pasangkan"
   },
   "popup_remote_help": {
-    "message": "Buka alamatnya sekali dan terima sijilnya, kemudian masukkan kod dari Pilihannya, Jauh, Pasangkan peranti (atau misterdownloadmanager-cli pair)."
+    "message": "Buka alamatnya sekali dan terima sijilnya, kemudian masukkan kod dari Pilihannya, Jauh, Pasangkan peranti (atau libredownloadmanager-cli pair)."
   },
   "status_remote": {
     "message": "Muat turun pergi ke $address$",
@@ -364,19 +364,19 @@
     "message": "Muat turun kualiti terbaik"
   },
   "video_sending": {
-    "message": "Menghantar ke MDM..."
+    "message": "Menghantar ke LDM..."
   },
   "video_added": {
-    "message": "Ditambah ke MDM"
+    "message": "Ditambah ke LDM"
   },
   "video_show": {
     "message": "Tunjuk"
   },
   "video_no_answer": {
-    "message": "MDM tidak menjawab"
+    "message": "LDM tidak menjawab"
   },
-  "video_get_mdm": {
-    "message": "Dapatkan MDM"
+  "video_get_LDM": {
+    "message": "Dapatkan LDM"
   },
   "video_retry": {
     "message": "Cuba lagi"
@@ -394,7 +394,7 @@
     "message": "Muat turun sebahagian dari sini..."
   },
   "video_failed": {
-    "message": "Mister Download Manager tidak dipasang atau tidak bermula"
+    "message": "自由高速下载器 tidak dipasang atau tidak bermula"
   },
   "video_download_best": {
     "message": "Muat turun terbaik"
@@ -418,7 +418,7 @@
     "message": "Lupakan"
   },
   "popup_gear": {
-    "message": "Pilihan dalam Mister Download Manager"
+    "message": "Pilihan dalam 自由高速下载器"
   },
   "popup_tabs": {
     "message": "Bahagian tetingkap timbul"
@@ -451,7 +451,7 @@
     "message": "Dijeda"
   },
   "popup_conn_update": {
-    "message": "Kemas kini Mister Download Manager"
+    "message": "Kemas kini 自由高速下载器"
   },
   "popup_conn_remote": {
     "message": "Menghantar ke $server$",
@@ -502,7 +502,7 @@
     }
   },
   "popup_dl_remote": {
-    "message": "Ini ialah muat turun Mister Download Manager di $server$. Buka failnya di sana.",
+    "message": "Ini ialah muat turun 自由高速下载器 di $server$. Buka failnya di sana.",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -511,7 +511,7 @@
     }
   },
   "popup_dl_more": {
-    "message": "$shown$ yang terbaharu daripada $total$. Mister Download Manager menyenaraikan kesemuanya.",
+    "message": "$shown$ yang terbaharu daripada $total$. 自由高速下载器 menyenaraikan kesemuanya.",
     "placeholders": {
       "shown": {
         "content": "$1",
@@ -582,7 +582,7 @@
     "message": "Belum ada muat turun"
   },
   "popup_dl_none_text": {
-    "message": "Apa-apa yang anda muat turun dengan Mister Download Manager akan muncul di sini."
+    "message": "Apa-apa yang anda muat turun dengan 自由高速下载器 akan muncul di sini."
   },
   "popup_dl_no_match": {
     "message": "Tiada padanan"
@@ -600,28 +600,28 @@
     "message": "Tunjukkan semua muat turun"
   },
   "popup_list_off": {
-    "message": "Mister Download Manager tidak berjalan"
+    "message": "自由高速下载器 tidak berjalan"
   },
   "popup_list_off_text": {
     "message": "Mulakan aplikasi untuk melihat muat turun anda di sini."
   },
   "popup_list_start": {
-    "message": "Mulakan Mister Download Manager"
+    "message": "Mulakan 自由高速下载器"
   },
   "popup_list_old": {
-    "message": "Kemas kini Mister Download Manager"
+    "message": "Kemas kini 自由高速下载器"
   },
   "popup_list_old_text": {
     "message": "Versi ini belum dapat menyenaraikan muat turunnya di sini."
   },
   "popup_list_busy": {
-    "message": "Mister Download Manager sibuk. Mencuba lagi..."
+    "message": "自由高速下载器 sibuk. Mencuba lagi..."
   },
   "popup_list_unreached": {
-    "message": "Tidak dapat mencapai Mister Download Manager"
+    "message": "Tidak dapat mencapai 自由高速下载器"
   },
   "popup_list_remote_unreachable": {
-    "message": "Tidak dapat mencapai Mister Download Manager di $server$",
+    "message": "Tidak dapat mencapai 自由高速下载器 di $server$",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -804,10 +804,10 @@
     "message": "Sistem ini tidak dapat melakukan itu."
   },
   "popup_act_off": {
-    "message": "Mister Download Manager tidak berjalan."
+    "message": "自由高速下载器 tidak berjalan."
   },
   "popup_act_busy": {
-    "message": "Mister Download Manager tidak menjawab tepat pada masanya. Cuba lagi."
+    "message": "自由高速下载器 tidak menjawab tepat pada masanya. Cuba lagi."
   },
   "popup_act_failed": {
     "message": "Itu tidak berjaya. Cuba lagi."
@@ -934,3 +934,4 @@
     "message": "Tiada"
   }
 }
+

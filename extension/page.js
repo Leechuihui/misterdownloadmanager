@@ -1,4 +1,4 @@
-// Mister Download Manager's link watcher (a content script, in every page and frame):
+// 自由高速下载器's link watcher (a content script, in every page and frame):
 //  - a link clicked with Alt held (Option on a Mac) is the browser's to download (background.js
 //    leaves its download alone), the key the app's help names for it. The background hears of
 //    it as the button goes down, before the browser can start a download. The link is then
@@ -9,13 +9,13 @@
 //    that comes after it stays the browser's. Firefox does nothing with that click (it saves
 //    the link only with browser.altClickSave set, off by default);
 //  - plain clicks on `magnet:?` links are held here when Torrent settings open magnet links with
-//    MDM (message `magnet`); if MDM does not take it, the click goes on to the browser/OS (#2025);
+//    LDM (message `magnet`); if LDM does not take it, the click goes on to the browser/OS (#2025);
 //  - Safari only: it has no downloads API, so background.js can't take a download from the
 //    browser. The click on a link to a file type Options lists is held here instead and offered
 //    to the app (message `link`); if the app doesn't take it, the click goes on as if never held.
 (() => {
   // One watcher per page: a copy cut off from the extension (after an update) gives way.
-  const prev = globalThis.__mdmPage;
+  const prev = globalThis.__LDMPage;
   if (prev && typeof prev === "object" && prev.alive()) return;
   if (prev && typeof prev.stop === "function") prev.stop();
   const ext = globalThis.browser ?? globalThis.chrome;
@@ -38,7 +38,7 @@
   let takesMagnets = false;
   const learn = (rules) => {
     noTorrents = Boolean(rules && rules.torrents === false);
-    // Only the switch that opens magnet links with MDM (`magnets`, #1958); rules stored before
+    // Only the switch that opens magnet links with LDM (`magnets`, #1958); rules stored before
     // it follow `torrents`, as background.js takesMagnets does.
     takesMagnets = Boolean(
       rules && rules.capture && (rules.magnets === undefined ? rules.torrents !== false : rules.magnets !== false),
@@ -85,7 +85,7 @@
     const name = a.getAttribute("download") || "";
     tell({ type: "link", url: a.href, ...(name ? { name } : {}) }).then((reply) => {
       if (reply && reply.taken) return;
-      // Not the app's (Options, an excluded site, MDM not running): the click as it was, its
+      // Not the app's (Options, an excluded site, LDM not running): the click as it was, its
       // Cmd/Shift/Ctrl too (a new tab or window stays one). This one isn't trusted, so `note`
       // leaves it alone.
       const keys = { ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey };
@@ -124,7 +124,7 @@
   // stopped, so it happens once. Alt with Ctrl, Cmd or Shift (a new tab or window), the middle
   // button: the browser's own, as they are. A `download` link is followed as such (the browser
   // downloads it, under its name).
-  // A plain click on a magnet:? link is offered to MDM while Torrent settings take torrents (#2025).
+  // A plain click on a magnet:? link is offered to LDM while Torrent settings take torrents (#2025).
   const follow = (e) => {
     if (e.button !== 0 || e.defaultPrevented) return;
     if (e.altKey) {
@@ -169,7 +169,7 @@
   // After the page's own listeners on the link and its document: a click bubbles to the window
   // last.
   addEventListener("click", follow, false);
-  globalThis.__mdmPage = {
+  globalThis.__LDMPage = {
     alive: () => Boolean(ext.runtime?.id),
     stop: () => {
       removeEventListener("pointerdown", press, true);
@@ -180,3 +180,4 @@
     },
   };
 })();
+

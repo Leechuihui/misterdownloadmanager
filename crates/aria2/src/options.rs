@@ -1,8 +1,8 @@
 //! aria2's options as its RPC methods take them (a struct of option names and values, each a
-//! string; `header` may be an array), read into what MDM does with them. The names are aria2's
+//! string; `header` may be an array), read into what LDM does with them. The names are aria2's
 //! documented ones (its manual's "Input File" list, and the global options
 //! `aria2.changeGlobalOption` lists); a name aria2 wouldn't take there is refused, one it takes
-//! that MDM has no use for is accepted and ignored. No option runs anything: aria2's
+//! that LDM has no use for is accepted and ignored. No option runs anything: aria2's
 //! `on-download-*` commands are never run (accepted and ignored).
 
 use std::path::PathBuf;
@@ -153,7 +153,7 @@ const NOT_CHANGED: &[&str] = &[
 /// [`INPUT`]'s options `aria2.changeGlobalOption` refuses.
 const NOT_GLOBAL: &[&str] = &["checksum", "index-out", "out", "pause", "select-file"];
 
-/// The commands aria2 runs on a download's events: MDM never runs one (accepted, ignored).
+/// The commands aria2 runs on a download's events: LDM never runs one (accepted, ignored).
 pub const HOOKS: &[&str] = &[
     "on-bt-download-complete",
     "on-download-complete",
@@ -171,7 +171,7 @@ pub const MAX_HEADERS: usize = 64;
 pub const MAX_PATH: usize = 4096;
 /// The most files a torrent's `select-file` may name.
 pub const MAX_SELECTED: usize = 100_000;
-/// The most connections asked for (MDM keeps a download within its own limit).
+/// The most connections asked for (LDM keeps a download within its own limit).
 pub const MAX_CONNECTIONS: u32 = 128;
 
 /// Headers a program may not set: the request's own framing, which the engine writes.
@@ -221,7 +221,7 @@ impl AddOptions {
     }
 
     /// The proxy for `uri`: `https-proxy` for an https address, `http-proxy` for http, else
-    /// `all-proxy`. None: MDM's own (Options → Proxy / Socks).
+    /// `all-proxy`. None: LDM's own (Options → Proxy / Socks).
     pub fn proxy_for(&self, uri: &str) -> Option<String> {
         let scheme = uri.split(':').next().unwrap_or("").to_ascii_lowercase();
         let own = match scheme.as_str() {
@@ -348,7 +348,7 @@ pub fn selected(s: &str) -> Result<Vec<usize>, String> {
     Ok(out)
 }
 
-/// aria2's `checksum` (`sha-256=…`) as MDM's (`sha256:…`).
+/// aria2's `checksum` (`sha-256=…`) as LDM's (`sha256:…`).
 fn checksum(s: &str) -> Result<String, String> {
     let bad = || "checksum: TYPE=DIGEST (md5, sha-1, sha-256 or sha-512)".to_owned();
     let (kind, digest) = s.trim().split_once('=').ok_or_else(bad)?;
@@ -398,12 +398,12 @@ pub fn read_add(opts: Option<&Value>) -> Result<AddOptions, String> {
         match name.as_str() {
             "gid" => {
                 let g = s.trim().to_ascii_lowercase();
-                if !mdm_ipc::aria2::is_gid(&g) {
+                if !LDM_ipc::aria2::is_gid(&g) {
                     return Err("gid: 16 hexadecimal digits".into());
                 }
-                // MDM's own downloads' GIDs (`gid_of`) are never given out.
-                if g.starts_with(mdm_ipc::aria2::OWN_GIDS) {
-                    return Err("gid: GIDs starting 6d646d are MDM's own".into());
+                // LDM's own downloads' GIDs (`gid_of`) are never given out.
+                if g.starts_with(LDM_ipc::aria2::OWN_GIDS) {
+                    return Err("gid: GIDs starting 6d646d are LDM's own".into());
                 }
                 out.gid = Some(g);
             }
@@ -440,7 +440,7 @@ pub fn read_add(opts: Option<&Value>) -> Result<AddOptions, String> {
             "pause" => out.pause = flag(name, &s)?,
             "select-file" => out.select = Some(selected(&s)?),
             "checksum" => out.checksum = Some(checksum(&s)?),
-            // Accepted, as aria2 does, and left to MDM's own settings.
+            // Accepted, as aria2 does, and left to LDM's own settings.
             _ => {}
         }
     }
@@ -448,11 +448,11 @@ pub fn read_add(opts: Option<&Value>) -> Result<AddOptions, String> {
 }
 
 /// The options of `aria2.changeOption` (`global` false) or `aria2.changeGlobalOption`.
-pub fn read_change(opts: &Value, global: bool) -> Result<mdm_ipc::aria2::Change, String> {
+pub fn read_change(opts: &Value, global: bool) -> Result<LDM_ipc::aria2::Change, String> {
     let Value::Object(map) = opts else {
         return Err("options must be a struct".into());
     };
-    let mut out = mdm_ipc::aria2::Change::default();
+    let mut out = LDM_ipc::aria2::Change::default();
     let (mut split, mut per_server) = (None, None);
     for (name, v) in map {
         let n = name.as_str();
@@ -480,8 +480,8 @@ pub fn read_change(opts: &Value, global: bool) -> Result<mdm_ipc::aria2::Change,
             ("max-connection-per-server", false) => {
                 per_server = Some(count(name, &s, MAX_CONNECTIONS)?);
             }
-            // Accepted and ignored: aria2's own settings MDM has no use for (its log, its
-            // session file), the commands it would run (never run), and what MDM's Options
+            // Accepted and ignored: aria2's own settings LDM has no use for (its log, its
+            // session file), the commands it would run (never run), and what LDM's Options
             // decide (a new download's folder).
             _ => {}
         }
@@ -494,7 +494,7 @@ pub fn read_change(opts: &Value, global: bool) -> Result<mdm_ipc::aria2::Change,
 }
 
 /// The struct of `aria2.getGlobalOption`, from the app's numbers.
-pub fn global(g: &mdm_ipc::aria2::Global, port: u16, network: bool, pages: bool) -> Value {
+pub fn global(g: &LDM_ipc::aria2::Global, port: u16, network: bool, pages: bool) -> Value {
     let mut m = Map::new();
     let mut put = |k: &str, v: String| {
         m.insert(k.to_owned(), Value::String(v));
@@ -633,3 +633,4 @@ mod tests {
         assert!(read_change(&json!({"rpc-secret": "x"}), true).is_err());
     }
 }
+

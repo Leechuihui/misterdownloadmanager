@@ -1,7 +1,7 @@
-//! `libmdm.so`: Mister Download Manager on Android. The Android project (android/) runs it in a
+//! `libLDM.so`: 自由高速下载器 on Android. The Android project (android/) runs it in a
 //! GameActivity (`MainActivity`), whose native thread starts here, in [`android_main`]: the app's
 //! folders are set, HTTPS is given Android's certificate checks, the helper programs the APK
-//! carries are unpacked, and then the app runs as on the desktop (`mdm_app::android::run`).
+//! carries are unpacked, and then the app runs as on the desktop (`LDM_app::android::run`).
 
 #![cfg(target_os = "android")]
 // `android_main` is an exported C function and the activity's folders come through JNI: this
@@ -23,7 +23,7 @@ fn android_main(app: AndroidApp) {
     android_logger::init_once(
         android_logger::Config::default()
             .with_max_level(log::LevelFilter::Info)
-            .with_tag("mdm"),
+            .with_tag("LDM"),
     );
     let folders = match folders(&app) {
         Ok(f) => f,
@@ -33,21 +33,21 @@ fn android_main(app: AndroidApp) {
         }
     };
     // The list, settings and logs: the app's private files.
-    mdm_ipc::set_data_dir(folders.data.clone());
-    // Downloads: the phone's Download folder, MDM's own folder in it.
+    LDM_ipc::set_data_dir(folders.data.clone());
+    // Downloads: the phone's Download folder, LDM's own folder in it.
     if let Some(public) = &folders.downloads {
-        mdm_app::android::set_downloads_dir(public.join("MisterDownloadManager"));
+        LDM_app::android::set_downloads_dir(public.join("libredownloadmanager"));
     }
     // yt-dlp's Python, ffmpeg, QuickJS and 7-Zip from the APK, unpacked on a thread of their own.
-    mdm_tools::android::init(&folders.native_lib, &folders.data, &folders.cache);
-    if let Err(e) = mdm_app::android::run(app) {
+    LDM_tools::android::init(&folders.native_lib, &folders.data, &folders.cache);
+    if let Err(e) = LDM_app::android::run(app) {
         log::error!("the app stopped: {e}");
     }
 }
 
 /// Where the app keeps and finds things.
 struct Folders {
-    /// `getFilesDir()/mdm`: the list, settings, logs, the helpers once unpacked.
+    /// `getFilesDir()/LDM`: the list, settings, logs, the helpers once unpacked.
     data: PathBuf,
     /// `getCacheDir()`: temporary files.
     cache: PathBuf,
@@ -63,7 +63,7 @@ fn folders(app: &AndroidApp) -> Result<Folders, String> {
     let data = app
         .internal_data_path()
         .ok_or("no internal data folder")?
-        .join("mdm");
+        .join("LDM");
     // SAFETY: android-activity's JavaVM and its activity, a global reference that outlives this.
     let vm = unsafe { JavaVM::from_raw(app.vm_as_ptr().cast()) };
     vm.attach_current_thread(|env| -> jni::errors::Result<Result<Folders, String>> {
@@ -154,37 +154,37 @@ fn cache_dir(env: &mut Env, context: &JObject) -> jni::errors::Result<PathBuf> {
 /// `MainActivity.nativeBack()`: the system's back gesture or button reached the activity's back
 /// dispatcher (Android 13 and later send no key for it); the app closes the window in front.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativeBack(
+pub extern "system" fn Java_com_libredownloadmanager_android_MainActivity_nativeBack(
     _env: *mut jni::sys::JNIEnv,
     _this: jni::sys::jobject,
 ) {
-    mdm_app::android::back_pressed();
+    LDM_app::android::back_pressed();
 }
 
 /// `MainActivity.nativeEnding()`: the activity is being destroyed. Its native side then waits for
-/// `android_main` to return, so the app closes first (`mdm_app::android::activity_ending`).
+/// `android_main` to return, so the app closes first (`LDM_app::android::activity_ending`).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativeEnding(
+pub extern "system" fn Java_com_libredownloadmanager_android_MainActivity_nativeEnding(
     _env: *mut jni::sys::JNIEnv,
     _this: jni::sys::jobject,
 ) {
-    mdm_app::android::activity_ending();
+    LDM_app::android::activity_ending();
 }
 
 /// `MainActivity.nativeDetached()`: the activity is destroyed while downloads run, and the app
-/// goes on without a screen (`mdm_app::android::activity_detached`).
+/// goes on without a screen (`LDM_app::android::activity_detached`).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativeDetached(
+pub extern "system" fn Java_com_libredownloadmanager_android_MainActivity_nativeDetached(
     _env: *mut jni::sys::JNIEnv,
     _this: jni::sys::jobject,
 ) {
-    mdm_app::android::activity_detached();
+    LDM_app::android::activity_detached();
 }
 
 /// `MainActivity.nativeHost(platform)`: Kotlin's `Platform` (the keystore, exact alarms, wake
 /// locks and the downloads' foreground service), given to the app as its host once per process.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativeHost<'local>(
+pub extern "system" fn Java_com_libredownloadmanager_android_MainActivity_nativeHost<'local>(
     mut env: jni::EnvUnowned<'local>,
     _this: JObject<'local>,
     platform: JObject<'local>,
@@ -194,7 +194,7 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativ
             vm: env.get_java_vm()?,
             platform: env.new_global_ref(&platform)?,
         };
-        mdm_app::android::set_host(std::sync::Arc::new(host));
+        LDM_app::android::set_host(std::sync::Arc::new(host));
         Ok(())
     })
     .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
@@ -255,7 +255,7 @@ impl JavaHost {
     }
 }
 
-impl mdm_app::android::Host for JavaHost {
+impl LDM_app::android::Host for JavaHost {
     fn keychain(
         &self,
         op: &str,
@@ -269,9 +269,9 @@ impl mdm_app::android::Host for JavaHost {
     fn wake_at(&self, at: Option<i64>) -> Result<(), String> {
         let at = at.map(|t| t.to_string());
         let kind = self.call("wakeAt", [at.as_deref(), None, None, None])?;
-        // Settings → Alarms & reminders doesn't allow MDM's exact alarms (#2476).
+        // Settings → Alarms & reminders doesn't allow LDM's exact alarms (#2476).
         if kind.as_deref() == Some("inexact") {
-            log::info!("the start time's alarm is inexact: Alarms & reminders is off for MDM");
+            log::info!("the start time's alarm is inexact: Alarms & reminders is off for LDM");
         }
         Ok(())
     }
@@ -358,99 +358,99 @@ impl mdm_app::android::Host for JavaHost {
 }
 
 /// `MainActivity.nativeEditorAction()`: the soft keyboard's action key (Done, Go), which the
-/// app takes as Enter (`mdm_app::android::editor_action`).
+/// app takes as Enter (`LDM_app::android::editor_action`).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativeEditorAction(
+pub extern "system" fn Java_com_libredownloadmanager_android_MainActivity_nativeEditorAction(
     _env: *mut jni::sys::JNIEnv,
     _this: jni::sys::jobject,
 ) {
-    mdm_app::android::editor_action();
+    LDM_app::android::editor_action();
 }
 
-/// `MainActivity.nativeLinks(text)`: text another app handed MDM (Share, or a link opened with
-/// it); its links go to the app ([`mdm_app::android::links_given`]).
+/// `MainActivity.nativeLinks(text)`: text another app handed LDM (Share, or a link opened with
+/// it); its links go to the app ([`LDM_app::android::links_given`]).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativeLinks<'local>(
+pub extern "system" fn Java_com_libredownloadmanager_android_MainActivity_nativeLinks<'local>(
     mut env: jni::EnvUnowned<'local>,
     _this: JObject<'local>,
     text: JString<'local>,
 ) {
     env.with_env(|env| -> jni::errors::Result<()> {
         let text = text.try_to_string(env)?;
-        mdm_app::android::links_given(&text);
+        LDM_app::android::links_given(&text);
         Ok(())
     })
     .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
 }
 
 /// `StopReceiver.nativeStopAll()`: the service's notification's Stop All. The downloads stop at
-/// once, the app in front or not (`mdm_app::android::notices`).
+/// once, the app in front or not (`LDM_app::android::notices`).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_StopReceiver_nativeStopAll(
+pub extern "system" fn Java_com_libredownloadmanager_android_StopReceiver_nativeStopAll(
     _env: *mut jni::sys::JNIEnv,
     _this: jni::sys::jobject,
 ) {
-    mdm_app::android::notices::stop_all();
+    LDM_app::android::notices::stop_all();
 }
 
 /// `StopReceiver.nativeResume(id)`: a paused download's notification's Resume (the window
-/// resumes it, `mdm_app::android::notices::take_resumes`).
+/// resumes it, `LDM_app::android::notices::take_resumes`).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_StopReceiver_nativeResume(
+pub extern "system" fn Java_com_libredownloadmanager_android_StopReceiver_nativeResume(
     _env: *mut jni::sys::JNIEnv,
     _this: jni::sys::jobject,
     id: jni::sys::jlong,
 ) {
     if let Ok(id) = u64::try_from(id) {
-        mdm_app::android::notices::resume(id);
+        LDM_app::android::notices::resume(id);
     }
 }
 
 /// `StopReceiver.nativeCancel(id)`: a download's notification's Cancel.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_StopReceiver_nativeCancel(
+pub extern "system" fn Java_com_libredownloadmanager_android_StopReceiver_nativeCancel(
     _env: *mut jni::sys::JNIEnv,
     _this: jni::sys::jobject,
     id: jni::sys::jlong,
 ) {
     if let Ok(id) = u64::try_from(id) {
-        mdm_app::android::notices::cancel(id);
+        LDM_app::android::notices::cancel(id);
     }
 }
 
 /// `StopReceiver.nativeStop(id)`: a download's own notification's Stop.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_StopReceiver_nativeStop(
+pub extern "system" fn Java_com_libredownloadmanager_android_StopReceiver_nativeStop(
     _env: *mut jni::sys::JNIEnv,
     _this: jni::sys::jobject,
     id: jni::sys::jlong,
 ) {
     // A notification's id is a download's; a negative one is none of them.
     if let Ok(id) = u64::try_from(id) {
-        mdm_app::android::notices::stop(id);
+        LDM_app::android::notices::stop(id);
     }
 }
 
-/// `MainActivity.nativeFile(path)`: a `.torrent` another app handed MDM, copied into the app's
-/// cache ([`mdm_app::android::file_given`]).
+/// `MainActivity.nativeFile(path)`: a `.torrent` another app handed LDM, copied into the app's
+/// cache ([`LDM_app::android::file_given`]).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativeFile<'local>(
+pub extern "system" fn Java_com_libredownloadmanager_android_MainActivity_nativeFile<'local>(
     mut env: jni::EnvUnowned<'local>,
     _this: JObject<'local>,
     path: JString<'local>,
 ) {
     env.with_env(|env| -> jni::errors::Result<()> {
         let path = path.try_to_string(env)?;
-        mdm_app::android::file_given(&path);
+        LDM_app::android::file_given(&path);
         Ok(())
     })
     .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
 }
 
 /// `MainActivity.nativeTestDownload(url)`: the emulator's smoke test, in a debug build only
-/// (`MainActivity` checks): `url` downloaded at once ([`mdm_app::android::test_download`]).
+/// (`MainActivity` checks): `url` downloaded at once ([`LDM_app::android::test_download`]).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativeTestDownload<
+pub extern "system" fn Java_com_libredownloadmanager_android_MainActivity_nativeTestDownload<
     'local,
 >(
     mut env: jni::EnvUnowned<'local>,
@@ -459,7 +459,7 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativ
 ) {
     env.with_env(|env| -> jni::errors::Result<()> {
         let url = url.try_to_string(env)?;
-        mdm_app::android::test_download(&url);
+        LDM_app::android::test_download(&url);
         Ok(())
     })
     .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
@@ -467,9 +467,9 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativ
 
 /// `MainActivity.nativeTestQueue(urls)`: the emulator's queue test, in a debug build only
 /// (`MainActivity` checks): the addresses (separated by spaces) added to the main queue, which
-/// starts ([`mdm_app::android::test_queue`]).
+/// starts ([`LDM_app::android::test_queue`]).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativeTestQueue<
+pub extern "system" fn Java_com_libredownloadmanager_android_MainActivity_nativeTestQueue<
     'local,
 >(
     mut env: jni::EnvUnowned<'local>,
@@ -478,7 +478,7 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativ
 ) {
     env.with_env(|env| -> jni::errors::Result<()> {
         let urls = urls.try_to_string(env)?;
-        mdm_app::android::test_queue(&urls);
+        LDM_app::android::test_queue(&urls);
         Ok(())
     })
     .resolve::<jni::errors::ThrowRuntimeExAndDefault>()
@@ -486,22 +486,22 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativ
 
 /// `MainActivity.nativeDisplay(density, fontScale, animatorScale)`: the display's density, the
 /// user's font scale and the animations' scale (0: "Remove animations"), at the start and at
-/// each configuration change ([`mdm_app::android::display_changed`]).
+/// each configuration change ([`LDM_app::android::display_changed`]).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativeDisplay(
+pub extern "system" fn Java_com_libredownloadmanager_android_MainActivity_nativeDisplay(
     _env: *mut jni::sys::JNIEnv,
     _this: jni::sys::jobject,
     density: jni::sys::jfloat,
     font_scale: jni::sys::jfloat,
     animator_scale: jni::sys::jfloat,
 ) {
-    mdm_app::android::display_changed(density, font_scale, animator_scale);
+    LDM_app::android::display_changed(density, font_scale, animator_scale);
 }
 
 /// `MainActivity.nativeInsets(top, bottom, left, right)`: the system bars' and the cutout's
-/// insets over the window, in pixels ([`mdm_app::android::insets_changed`]).
+/// insets over the window, in pixels ([`LDM_app::android::insets_changed`]).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativeInsets(
+pub extern "system" fn Java_com_libredownloadmanager_android_MainActivity_nativeInsets(
     _env: *mut jni::sys::JNIEnv,
     _this: jni::sys::jobject,
     top: jni::sys::jint,
@@ -509,28 +509,29 @@ pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativ
     left: jni::sys::jint,
     right: jni::sys::jint,
 ) {
-    mdm_app::android::insets_changed(top, bottom, left, right);
+    LDM_app::android::insets_changed(top, bottom, left, right);
 }
 
 /// `MainActivity.nativeKeyboard(px)`: the soft keyboard's height over the window
-/// ([`mdm_app::android::keyboard_changed`]).
+/// ([`LDM_app::android::keyboard_changed`]).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativeKeyboard(
+pub extern "system" fn Java_com_libredownloadmanager_android_MainActivity_nativeKeyboard(
     _env: *mut jni::sys::JNIEnv,
     _this: jni::sys::jobject,
     px: jni::sys::jint,
 ) {
-    mdm_app::android::keyboard_changed(px);
+    LDM_app::android::keyboard_changed(px);
 }
 
 /// `MainActivity.nativeVisible(visible)`: `onStart` (true) and `onStop` (false)
-/// ([`mdm_app::android::visible_changed`]).
+/// ([`LDM_app::android::visible_changed`]).
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_misterdownloadmanager_android_MainActivity_nativeVisible(
+pub extern "system" fn Java_com_libredownloadmanager_android_MainActivity_nativeVisible(
     _env: *mut jni::sys::JNIEnv,
     _this: jni::sys::jobject,
     visible: jni::sys::jint,
 ) {
     // An int (1 in front, 0 not): jboolean's Rust type differs between jni-sys versions.
-    mdm_app::android::visible_changed(visible != 0);
+    LDM_app::android::visible_changed(visible != 0);
 }
+

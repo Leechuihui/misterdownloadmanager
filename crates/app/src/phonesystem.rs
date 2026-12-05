@@ -15,7 +15,7 @@ use crate::phonekit::{self as kit, Bar, Dialog, DialogOut, Nav, Row, Trailing};
 pub(crate) enum SystemPage {
     /// One queue, by its name (stored, as the app keeps it).
     Queue(QueuePage),
-    /// The first start: what MDM does, its language, Get started.
+    /// The first start: what LDM does, its language, Get started.
     Welcome,
     /// Help: the guide's pages and quick answers.
     Help,
@@ -132,7 +132,7 @@ fn days_text(days: &[bool; 7]) -> String {
         .join(", ")
 }
 
-/// Whether a start time opens the app on time: Android's Alarms & reminders allows MDM's exact
+/// Whether a start time opens the app on time: Android's Alarms & reminders allows LDM's exact
 /// alarms (#2476). Elsewhere there is no such setting.
 fn exact_alarms() -> bool {
     #[cfg(target_os = "android")]
@@ -145,7 +145,7 @@ fn exact_alarms() -> bool {
     }
 }
 
-/// Android's Alarms & reminders page for MDM.
+/// Android's Alarms & reminders page for LDM.
 fn ask_exact_alarms() {
     #[cfg(target_os = "android")]
     if !crate::android::ask_exact_alarms() {
@@ -158,11 +158,11 @@ fn alarms_dialog() -> Dialog {
     Dialog::confirm(
         // i18n: the phone's dialog after a queue's start time is set: title
         crate::i18n::t("Start the queue on time?"),
-        // i18n: the phone's dialog after a queue's start time is set, when Android's "Alarms & reminders" doesn't allow MDM's alarms; "Alarms & reminders" is the name of Android's setting
+        // i18n: the phone's dialog after a queue's start time is set, when Android's "Alarms & reminders" doesn't allow LDM's alarms; "Alarms & reminders" is the name of Android's setting
         crate::i18n::t(
-            "To open Mister Download Manager at the start time, Android needs it allowed in Alarms & reminders. Without it, the queue may start a few minutes early, or late while the phone sleeps.",
+            "To open 自由高速下载器 at the start time, Android needs it allowed in Alarms & reminders. Without it, the queue may start a few minutes early, or late while the phone sleeps.",
         ),
-        // i18n: the phone's dialog's button: opens Android's "Alarms & reminders" setting for MDM
+        // i18n: the phone's dialog's button: opens Android's "Alarms & reminders" setting for LDM
         crate::i18n::t("Open settings"),
         false,
     )
@@ -320,7 +320,7 @@ fn notifications() -> &'static str {
     }
 }
 
-/// Android's settings of MDM's notifications.
+/// Android's settings of LDM's notifications.
 fn open_notification_settings() {
     #[cfg(target_os = "android")]
     if let Err(e) = crate::android::open_with_system("notifications", "") {
@@ -337,7 +337,7 @@ fn online_key() -> egui::Id {
 }
 
 impl App {
-    /// Each frame of the phone's layout: the browser's bottom bar asking for one of MDM's pages,
+    /// Each frame of the phone's layout: the browser's bottom bar asking for one of LDM's pages,
     /// Back from Download video opened from the browser going back to it, the first download
     /// asking for notifications, and downloads that failed for want of a network tried again when
     /// it is back.
@@ -491,11 +491,11 @@ impl App {
                 egui::Rect::from_min_size(pos2(at.min.x, y), at.size()),
                 egui::Id::unique("phone-notice-notifications"),
                 Ico::Bell,
-                // i18n: the phone's notice over the downloads when Android's notifications of MDM are off
+                // i18n: the phone's notice over the downloads when Android's notifications of LDM are off
                 crate::i18n::t(
                     "Notifications are off. You won't see how downloads go, and Android may stop them when you leave the app.",
                 ),
-                // i18n: the phone's notice's button: turn MDM's notifications on in Android's settings
+                // i18n: the phone's notice's button: turn LDM's notifications on in Android's settings
                 Some(crate::i18n::t("Allow")),
                 true,
             );
@@ -933,10 +933,10 @@ impl App {
                 if let Some(k) = kit::day_toggles(ui, id("days"), &labels, &on) {
                     tap = Tap::Day(order[k]);
                 }
-                // Without Alarms & reminders, Android opens MDM in the 10 minutes before the
+                // Without Alarms & reminders, Android opens LDM in the 10 minutes before the
                 // start, or later while the phone sleeps (#2476): said, and a tap to allow it.
                 if !exact_alarms() {
-                    // i18n: the phone's queue page: a row under the start time when Android's "Alarms & reminders" doesn't allow MDM's alarms; a tap opens that setting
+                    // i18n: the phone's queue page: a row under the start time when Android's "Alarms & reminders" doesn't allow LDM's alarms; a tap opens that setting
                     let r = Row::new(crate::i18n::t("Allow alarms for an exact start"))
                         // i18n: the phone's queue page: under "Allow alarms for an exact start"
                         .summary(crate::i18n::t(
@@ -1375,7 +1375,7 @@ impl App {
         close_page
     }
 
-    /// The first start's page: what MDM does, its language, Get started. True when it closes.
+    /// The first start's page: what LDM does, its language, Get started. True when it closes.
     fn phone_welcome(&mut self, ui: &mut Ui, full: egui::Rect) -> bool {
         let t = kit::tones();
         ui.painter().rect_filled(full, 0.0, t.surface);
@@ -1402,7 +1402,7 @@ impl App {
                 ui.add_space(24.0);
                 let g = kit::layout(
                     ui,
-                    crate::i18n::t("Welcome to Mister Download Manager"),
+                    crate::i18n::t("Welcome to 自由高速下载器"),
                     kit::Type::HeadlineSmall.font(),
                     t.on_surface,
                     w - 48.0,
@@ -1430,7 +1430,7 @@ impl App {
                         crate::i18n::t("Share a link to it"),
                         // i18n: the phone's first start: under "Share a link to it"
                         crate::i18n::t(
-                            "From any app, Share a link and choose Mister Download Manager.",
+                            "From any app, Share a link and choose 自由高速下载器.",
                         ),
                     ),
                     (
@@ -1475,12 +1475,12 @@ impl App {
                 if kit::row(ui, egui::Id::unique("phone-welcome-lang"), &r).clicked() {
                     language = true;
                 }
-                // Links other apps open go to MDM's browser when it opens them by default (M13).
+                // Links other apps open go to LDM's browser when it opens them by default (M13).
                 let r = Row::new(
-                    // i18n: the phone's first start: a row that opens Android's "Open by default" settings of MDM
-                    crate::i18n::t("Open links with Mister Download Manager"),
+                    // i18n: the phone's first start: a row that opens Android's "Open by default" settings of LDM
+                    crate::i18n::t("Open links with 自由高速下载器"),
                 )
-                // i18n: the phone's first start: under "Open links with Mister Download Manager"
+                // i18n: the phone's first start: under "Open links with 自由高速下载器"
                 .summary(crate::i18n::t("In Android's settings: Open by default"))
                 .icon(Ico::Link)
                 .trailing(Trailing::Chevron);
@@ -1515,7 +1515,7 @@ impl App {
         go
     }
 
-    /// Help: quick answers, then the guide's pages (in MDM's browser), Report a problem. True
+    /// Help: quick answers, then the guide's pages (in LDM's browser), Report a problem. True
     /// when it closes.
     fn phone_help(&mut self, ui: &mut Ui, full: egui::Rect) -> bool {
         let mut open: Option<&'static str> = None;
@@ -1528,7 +1528,7 @@ impl App {
                     // i18n: the phone's Help page: a question
                     crate::i18n::t("How do I download from another app?"),
                     // i18n: the phone's Help page: the answer to "How do I download from another app?"
-                    crate::i18n::t("Share the link (or the page) and choose Mister Download Manager. Or copy it, open the app and tap Add link."),
+                    crate::i18n::t("Share the link (or the page) and choose 自由高速下载器. Or copy it, open the app and tap Add link."),
                 ),
                 (
                     // i18n: the phone's Help page: a question
@@ -1639,7 +1639,7 @@ impl App {
                     Some(Ok(crate::help::Found::Latest)) => (
                         crate::i18n::fmt(
                             crate::i18n::t(
-                                "You have the latest version of Mister Download Manager ({version}).",
+                                "You have the latest version of 自由高速下载器 ({version}).",
                             ),
                             &[("version", &version)],
                         ),
@@ -1650,7 +1650,7 @@ impl App {
                         (
                             crate::i18n::fmt(
                                 crate::i18n::t(
-                                    "Mister Download Manager {version} is available (released {date}).",
+                                    "自由高速下载器 {version} is available (released {date}).",
                                 ),
                                 &[("version", &rel.version), ("date", &rel.date)],
                             ),
@@ -1740,7 +1740,7 @@ fn crash_file() -> Option<std::path::PathBuf> {
     if !cfg!(target_os = "android") {
         return None;
     }
-    Some(mdm_ipc::data_dir()?.join("crash.log"))
+    Some(LDM_ipc::data_dir()?.join("crash.log"))
 }
 
 impl App {
@@ -1763,7 +1763,7 @@ impl App {
                     ui,
                     // i18n: the phone's crash report: what happened last time
                     crate::i18n::t(
-                        "Mister Download Manager closed unexpectedly last time. Sending the report helps fix it: it opens GitHub's form, filled in, and you send it there.",
+                        "自由高速下载器 closed unexpectedly last time. Sending the report helps fix it: it opens GitHub's form, filled in, and you send it there.",
                     ),
                     kit::Type::BodyLarge.font(),
                     t.on_surface,
@@ -1892,3 +1892,4 @@ mod tests {
         assert_eq!(plain_error("disk full"), "disk full");
     }
 }
+

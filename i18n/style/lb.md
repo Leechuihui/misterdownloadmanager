@@ -1,4 +1,4 @@
-<!-- How Luxembourgish writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Luxembourgish writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Use the verb in the infinitive for commands, button labels and menu actions. Keep labels short and omit terminal punctuation. (Eroflueden; Späicheren)
 - Phrase check box labels as short actions or conditions, not as questions. Omit the full stop. (Beim Start automatesch eroflueden)
 - Address the user formally as „Dir“; capitalize the pronoun and related forms such as „Är“. Keep this register consistent. (Wielt Ären Download-Dossier aus.)
@@ -18,3 +18,4 @@
 - Avoid unnecessary articles in short status and menu fragments, but use them in full sentences when natural. (Download fäerdeg; Den Download ass fäerdeg.)
 - Use a hyphen in a compound only when it improves readability or separates a technical name; otherwise write ordinary compounds together. (Download-Dossier; Dateinumm)
 - Keep short interface wording neutral and unambiguous; do not add politeness formulas to every command. (Ofbriechen; Wielt en Dossier aus.)
+

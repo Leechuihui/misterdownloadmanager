@@ -1,4 +1,4 @@
-//! `misterdownloadmanager --headless` (#157): MDM on a server (a NAS, Docker, Unraid), without a
+//! `libredownloadmanager --headless` (#157): LDM on a server (a NAS, Docker, Unraid), without a
 //! window. The same app runs (its list, queues, Scheduler, limits, torrents, the automation API
 //! and the remote control), driven by a loop instead of the window's frames; downloads come from
 //! the remote control's page, the browser extension pointed at it, or the command line.
@@ -8,21 +8,21 @@
 //!
 //! | Flag | Environment | |
 //! |---|---|---|
-//! | `--data <dir>` | `MDM_DATA_DIR` | the data folder (list, settings, certificate, devices) |
-//! | `--downloads <dir>` | `MDM_DOWNLOADS` | where downloads go (each category's folder inside) |
-//! | `--port <n>` | `MDM_REMOTE_PORT` | the remote control's port (8463) |
-//! | `--listen <addr>` | `MDM_REMOTE_LISTEN` | where it listens: "" every local network address |
-//! | `--hosts <names>` | `MDM_REMOTE_HOSTS` | names besides addresses it answers to (a NAS's) |
-//! | | `MDM_REMOTE_URL` | the page's address as people open it (a container's isn't) |
-//! | `--categories <list>` | `MDM_CATEGORIES` | comma-separated custom categories (`Name` or `Name:EXT1 EXT2` or `Name:EXT1:/dir`) |
-//! | `--aria2 on` | `MDM_ARIA2` | the aria2 RPC (#2171): `on` (off by default) |
-//! | `--aria2-port <n>` | `MDM_ARIA2_PORT` | its port (6800) |
-//! | | `MDM_ARIA2_SECRET` | its secret (else the one saved, else a new one): see [`ARIA2_SECRET_FILE`] |
-//! | `--aria2-network on` | `MDM_ARIA2_NETWORK` | it takes calls from the local network too |
-//! | `--aria2-pages on` | `MDM_ARIA2_PAGES` | web pages of other sites may call it (AriaNg) |
+//! | `--data <dir>` | `LDM_DATA_DIR` | the data folder (list, settings, certificate, devices) |
+//! | `--downloads <dir>` | `LDM_DOWNLOADS` | where downloads go (each category's folder inside) |
+//! | `--port <n>` | `LDM_REMOTE_PORT` | the remote control's port (8463) |
+//! | `--listen <addr>` | `LDM_REMOTE_LISTEN` | where it listens: "" every local network address |
+//! | `--hosts <names>` | `LDM_REMOTE_HOSTS` | names besides addresses it answers to (a NAS's) |
+//! | | `LDM_REMOTE_URL` | the page's address as people open it (a container's isn't) |
+//! | `--categories <list>` | `LDM_CATEGORIES` | comma-separated custom categories (`Name` or `Name:EXT1 EXT2` or `Name:EXT1:/dir`) |
+//! | `--aria2 on` | `LDM_ARIA2` | the aria2 RPC (#2171): `on` (off by default) |
+//! | `--aria2-port <n>` | `LDM_ARIA2_PORT` | its port (6800) |
+//! | | `LDM_ARIA2_SECRET` | its secret (else the one saved, else a new one): see [`ARIA2_SECRET_FILE`] |
+//! | `--aria2-network on` | `LDM_ARIA2_NETWORK` | it takes calls from the local network too |
+//! | `--aria2-pages on` | `LDM_ARIA2_PAGES` | web pages of other sites may call it (AriaNg) |
 //!
-//! The remote control is on (that is the point); `MDM_REMOTE=off` turns it off. With no device
-//! paired yet, a pairing code is printed at start; `misterdownloadmanager-cli pair` prints
+//! The remote control is on (that is the point); `LDM_REMOTE=off` turns it off. With no device
+//! paired yet, a pairing code is printed at start; `libredownloadmanager-cli pair` prints
 //! another.
 
 use std::path::PathBuf;
@@ -55,14 +55,14 @@ pub fn main(args: Vec<String>) -> ExitCode {
     // A Windows server has no console for a windowed program: the one it was started from.
     #[cfg(windows)]
     crate::win32::cli_console(None);
-    if let Some(dir) = setting(&args, "data", "MDM_DATA_DIR") {
-        mdm_ipc::set_data_dir(PathBuf::from(dir));
+    if let Some(dir) = setting(&args, "data", "LDM_DATA_DIR") {
+        LDM_ipc::set_data_dir(PathBuf::from(dir));
     }
-    let Some(data) = mdm_ipc::data_dir() else {
+    let Some(data) = LDM_ipc::data_dir() else {
         eprintln!("No data folder: give one with --data <folder>.");
         return ExitCode::FAILURE;
     };
-    if let Err(e) = mdm_ipc::private_dir(&data) {
+    if let Err(e) = LDM_ipc::private_dir(&data) {
         eprintln!(
             "The data folder {} can't be used: {e}{}",
             data.display(),
@@ -70,19 +70,19 @@ pub fn main(args: Vec<String>) -> ExitCode {
         );
         return ExitCode::FAILURE;
     }
-    let Some(_instance) = mdm_ipc::instance_lock() else {
+    let Some(_instance) = LDM_ipc::instance_lock() else {
         eprintln!(
-            "Another Mister Download Manager uses the data folder {}.",
+            "Another 自由高速下载器 uses the data folder {}.",
             data.display()
         );
         return ExitCode::FAILURE;
     };
-    mdm_crash::logs::init(&data, mdm_crash::logs::APP);
+    LDM_crash::logs::init(&data, LDM_crash::logs::APP);
     // The default browser, looked for once on a thread of its own (logged): its User-Agent is
     // the one links added by hand go with (#668).
     crate::defaultbrowser::start();
     tracing::info!(
-        "Mister Download Manager {} ({}) starting without a window",
+        "自由高速下载器 {} ({}) starting without a window",
         crate::help::VERSION,
         crate::help::COMMIT
     );
@@ -94,17 +94,17 @@ pub fn main(args: Vec<String>) -> ExitCode {
     let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(move || {
         let _ = wake_tx.try_send(());
     });
-    let sink = mdm_ipc::Sink::new(tx.clone(), wake.clone());
+    let sink = LDM_ipc::Sink::new(tx.clone(), wake.clone());
     let to_ipc = wake.clone();
-    if let Err(e) = mdm_ipc::serve(tx, move || to_ipc()) {
+    if let Err(e) = LDM_ipc::serve(tx, move || to_ipc()) {
         eprintln!("The command channel could not open: {e}");
     }
 
     let rt = crate::runtime().expect("tokio runtime");
     let mut loaded = crate::store::load();
     let s = &mut loaded.settings;
-    s.remote_on = !std::env::var("MDM_REMOTE").is_ok_and(|v| v.eq_ignore_ascii_case("off"));
-    if let Some(p) = setting(&args, "port", "MDM_REMOTE_PORT") {
+    s.remote_on = !std::env::var("LDM_REMOTE").is_ok_and(|v| v.eq_ignore_ascii_case("off"));
+    if let Some(p) = setting(&args, "port", "LDM_REMOTE_PORT") {
         match p.trim().parse::<u16>() {
             Ok(p) if p > 0 => s.remote_port = p,
             _ => {
@@ -113,30 +113,30 @@ pub fn main(args: Vec<String>) -> ExitCode {
             }
         }
     }
-    if let Some(l) = setting(&args, "listen", "MDM_REMOTE_LISTEN") {
+    if let Some(l) = setting(&args, "listen", "LDM_REMOTE_LISTEN") {
         s.remote_listen = l.trim().to_owned();
     }
     // No one to ask: the language is the system's, and nothing opens a window.
     s.language_asked = true;
     s.show_start_dialog = false;
     s.show_complete = false;
-    let hosts = setting(&args, "hosts", "MDM_REMOTE_HOSTS");
+    let hosts = setting(&args, "hosts", "LDM_REMOTE_HOSTS");
     crate::remote::set_hosts(hosts.as_deref());
-    if let Some(cats) = setting(&args, "categories", "MDM_CATEGORIES") {
+    if let Some(cats) = setting(&args, "categories", "LDM_CATEGORIES") {
         apply_categories(s, &cats);
     }
-    // The aria2 RPC (#2171): a NAS's AriaNg or a script hands downloads to MDM.
+    // The aria2 RPC (#2171): a NAS's AriaNg or a script hands downloads to LDM.
     let on = |name, var| setting(&args, name, var).map(|v| v.trim().eq_ignore_ascii_case("on"));
-    if let Some(v) = on("aria2", "MDM_ARIA2") {
+    if let Some(v) = on("aria2", "LDM_ARIA2") {
         s.aria2_on = v;
     }
-    if let Some(v) = on("aria2-network", "MDM_ARIA2_NETWORK") {
+    if let Some(v) = on("aria2-network", "LDM_ARIA2_NETWORK") {
         s.aria2_network = v;
     }
-    if let Some(v) = on("aria2-pages", "MDM_ARIA2_PAGES") {
+    if let Some(v) = on("aria2-pages", "LDM_ARIA2_PAGES") {
         s.aria2_pages = v;
     }
-    if let Some(p) = setting(&args, "aria2-port", "MDM_ARIA2_PORT") {
+    if let Some(p) = setting(&args, "aria2-port", "LDM_ARIA2_PORT") {
         match p.trim().parse::<u16>() {
             Ok(p) if p > 0 => s.aria2_port = p,
             _ => {
@@ -145,11 +145,11 @@ pub fn main(args: Vec<String>) -> ExitCode {
             }
         }
     }
-    if let Ok(secret) = std::env::var("MDM_ARIA2_SECRET") {
+    if let Ok(secret) = std::env::var("LDM_ARIA2_SECRET") {
         let secret = secret.trim();
         if secret.len() < crate::app::aria2::MIN_SECRET || secret.contains(char::is_whitespace) {
             eprintln!(
-                "MDM_ARIA2_SECRET needs at least {} characters and no spaces",
+                "LDM_ARIA2_SECRET needs at least {} characters and no spaces",
                 crate::app::aria2::MIN_SECRET
             );
             return ExitCode::FAILURE;
@@ -162,7 +162,7 @@ pub fn main(args: Vec<String>) -> ExitCode {
             s.aria2_token = crate::app::aria2::new_secret();
         }
         let file = data.join(ARIA2_SECRET_FILE);
-        if let Err(e) = mdm_ipc::private_write(&file, s.aria2_token.as_bytes()) {
+        if let Err(e) = LDM_ipc::private_write(&file, s.aria2_token.as_bytes()) {
             eprintln!(
                 "The aria2 RPC's secret could not be written to {}: {e}",
                 file.display()
@@ -170,7 +170,7 @@ pub fn main(args: Vec<String>) -> ExitCode {
             return ExitCode::FAILURE;
         }
     }
-    let downloads = setting(&args, "downloads", "MDM_DOWNLOADS").map(PathBuf::from);
+    let downloads = setting(&args, "downloads", "LDM_DOWNLOADS").map(PathBuf::from);
     if let Some(d) = &downloads
         && let Err(e) = writable(d)
     {
@@ -231,20 +231,20 @@ pub fn main(args: Vec<String>) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// The folder, made if it isn't there, and a file written in it: a folder MDM can't write fails
+/// The folder, made if it isn't there, and a file written in it: a folder LDM can't write fails
 /// at start, not at each download.
 fn writable(dir: &std::path::Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
-    let probe = dir.join(format!(".mdm-write-test-{}", std::process::id()));
+    let probe = dir.join(format!(".LDM-write-test-{}", std::process::id()));
     std::fs::write(&probe, b"")?;
     std::fs::remove_file(&probe)
 }
 
 /// What to do when a folder belongs to another user: Docker makes a folder it mounts that isn't
-/// there yet (`-v /srv/mdm-config:/config`) as root's, and MDM runs as another user.
+/// there yet (`-v /srv/LDM-config:/config`) as root's, and LDM runs as another user.
 fn not_ours(e: &std::io::Error) -> &'static str {
     if e.kind() == std::io::ErrorKind::PermissionDenied {
-        "\nIt belongs to another user: make it before the first start, owned by the user MDM runs \
+        "\nIt belongs to another user: make it before the first start, owned by the user LDM runs \
          as (`mkdir`, then `chown` it or give Docker that user with `--user`)."
     } else {
         ""
@@ -261,7 +261,7 @@ fn tell(app: &mut crate::app::App) -> bool {
 }
 
 /// The file in the data folder that holds the aria2 RPC's secret a headless run made (#2171),
-/// written readable by its owner only (`mdm_ipc::private_write`), when `MDM_ARIA2_SECRET` doesn't
+/// written readable by its owner only (`LDM_ipc::private_write`), when `LDM_ARIA2_SECRET` doesn't
 /// give one.
 pub const ARIA2_SECRET_FILE: &str = "aria2-secret";
 
@@ -272,24 +272,24 @@ fn tell_aria2(app: &crate::app::App) {
         return;
     };
     match server.status() {
-        mdm_aria2::Status::Off => {}
-        mdm_aria2::Status::Listening(addrs) => {
+        LDM_aria2::Status::Off => {}
+        LDM_aria2::Status::Listening(addrs) => {
             let list: Vec<String> = addrs
                 .iter()
                 .map(|a| format!("http://{a}/jsonrpc"))
                 .collect();
             println!("The aria2 RPC listens at: {}", list.join("  "));
-            if std::env::var("MDM_ARIA2_SECRET").is_err()
-                && let Some(data) = mdm_ipc::data_dir()
+            if std::env::var("LDM_ARIA2_SECRET").is_err()
+                && let Some(data) = LDM_ipc::data_dir()
             {
                 println!(
                     "Its secret (aria2's RPC secret token) is in {}, readable by this user only; \
-                     set MDM_ARIA2_SECRET to choose your own.",
+                     set LDM_ARIA2_SECRET to choose your own.",
                     data.join(ARIA2_SECRET_FILE).display()
                 );
             }
         }
-        mdm_aria2::Status::PortInUse(p) => {
+        LDM_aria2::Status::PortInUse(p) => {
             println!("The port {p} is used by another program: choose another with --aria2-port.");
         }
         other => println!("The aria2 RPC could not start: {other:?}"),
@@ -300,15 +300,15 @@ fn tell_aria2(app: &crate::app::App) {
 /// once said (or when it is off).
 fn tell_remote(app: &mut crate::app::App) -> bool {
     let Some(remote) = app.remote.clone() else {
-        println!("The remote control is off (MDM_REMOTE=off).");
+        println!("The remote control is off (LDM_REMOTE=off).");
         return true;
     };
     match remote.status() {
-        mdm_remote::Status::Off => {
-            println!("The remote control is off (MDM_REMOTE=off).");
+        LDM_remote::Status::Off => {
+            println!("The remote control is off (LDM_REMOTE=off).");
             true
         }
-        mdm_remote::Status::Listening(_) => {
+        LDM_remote::Status::Listening(_) => {
             let mut urls = remote.urls();
             if let Some(public) = crate::remote::public_url() {
                 urls.insert(0, public);
@@ -318,11 +318,11 @@ fn tell_remote(app: &mut crate::app::App) -> bool {
                 println!("Its certificate's SHA-256 fingerprint: {fp}");
             }
             if remote.devices().is_empty() {
-                let answer: Result<mdm_ipc::api::PairAnswer, _> =
+                let answer: Result<LDM_ipc::api::PairAnswer, _> =
                     serde_json::from_str(&app.pair_answer());
                 if let Ok(a) = answer {
                     println!(
-                        "No device is paired yet. Open the address (or scan this) and enter the code {} {} (it works for {} minutes; `misterdownloadmanager-cli pair` shows a new one):\n{}",
+                        "No device is paired yet. Open the address (or scan this) and enter the code {} {} (it works for {} minutes; `libredownloadmanager-cli pair` shows a new one):\n{}",
                         &a.code[..4],
                         &a.code[4..],
                         a.minutes,
@@ -332,24 +332,24 @@ fn tell_remote(app: &mut crate::app::App) -> bool {
             }
             true
         }
-        mdm_remote::Status::NoAddress => {
+        LDM_remote::Status::NoAddress => {
             println!(
                 "The remote control has no local network address to listen on yet; it starts when one comes (--listen chooses one)."
             );
             true
         }
-        mdm_remote::Status::PortInUse(p) => {
+        LDM_remote::Status::PortInUse(p) => {
             println!("The port {p} is used by another program: choose another with --port.");
             true
         }
-        mdm_remote::Status::Failed(e) => {
+        LDM_remote::Status::Failed(e) => {
             println!("The remote control could not start: {e}");
             true
         }
     }
 }
 
-/// Create or update custom categories from a comma-separated list (`MDM_CATEGORIES` /
+/// Create or update custom categories from a comma-separated list (`LDM_CATEGORIES` /
 /// `--categories`). Each entry is `Name`, `Name:EXT1 EXT2`, or `Name:EXT1 EXT2:/path`.
 fn apply_categories(settings: &mut crate::settings::Settings, spec: &str) {
     const BUILTIN: &[&str] = &[
@@ -429,17 +429,17 @@ mod tests {
         assert!(asked(&args));
         assert!(!asked(&["/d".into(), "x".into()]));
         assert_eq!(
-            setting(&args, "port", "MDM_TEST_UNSET_PORT").as_deref(),
+            setting(&args, "port", "LDM_TEST_UNSET_PORT").as_deref(),
             Some("9000")
         );
         assert_eq!(
-            setting(&args, "listen", "MDM_TEST_UNSET_LISTEN").as_deref(),
+            setting(&args, "listen", "LDM_TEST_UNSET_LISTEN").as_deref(),
             Some("127.0.0.1")
         );
-        assert_eq!(setting(&args, "hosts", "MDM_TEST_UNSET_HOSTS"), None);
+        assert_eq!(setting(&args, "hosts", "LDM_TEST_UNSET_HOSTS"), None);
         // An empty value is no value.
         let empty: Vec<String> = vec!["--downloads".into(), " ".into()];
-        assert_eq!(setting(&empty, "downloads", "MDM_TEST_UNSET_DL"), None);
+        assert_eq!(setting(&empty, "downloads", "LDM_TEST_UNSET_DL"), None);
     }
 
     /// A downloads folder is made and written to at start, leaving nothing behind; a folder of
@@ -493,3 +493,4 @@ mod tests {
         assert_eq!(s.custom_categories.len(), 3);
     }
 }
+

@@ -1,4 +1,4 @@
-//! misterdownloadmanager-mcp: Mister Download Manager's MCP server. An AI assistant starts it and
+//! libredownloadmanager-mcp: 自由高速下载器's MCP server. An AI assistant starts it and
 //! speaks MCP with it on stdin and stdout; it hands what the assistant asks to the running app
 //! (docs/ai-assistants.md).
 
@@ -10,18 +10,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(arg) = std::env::args().nth(1) {
         match arg.as_str() {
             "--version" | "-V" => {
-                println!("misterdownloadmanager-mcp {}", env!("CARGO_PKG_VERSION"))
+                println!("libredownloadmanager-mcp {}", env!("CARGO_PKG_VERSION"))
             }
             _ => println!(
-                "misterdownloadmanager-mcp: Mister Download Manager's MCP server, for AI \
+                "libredownloadmanager-mcp: 自由高速下载器's MCP server, for AI \
                  assistants. The assistant starts it (no arguments) and talks to it on stdin and \
                  stdout. Setup: \
-                 https://misterdownloadmanager.com/help/ai-assistants.html"
+                 https://libredownloadmanager.com/help/ai-assistants.html"
             ),
         }
         return Ok(());
     }
-    let server = mdm_mcp::Server::new(std::sync::Arc::new(mdm_ipc::request));
+    let server = LDM_mcp::Server::new(std::sync::Arc::new(LDM_ipc::request));
     server
         .serve(rmcp::transport::stdio())
         .await?
@@ -29,3 +29,4 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .await?;
     Ok(())
 }
+

@@ -1,4 +1,4 @@
-<!-- How Slovak writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Slovak writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - For commands, buttons, and menu actions, use the Slovak infinitive. Keep the action concise; do not switch to an imperative just because the control is a button. (Stiahnuť; Pozastaviť sťahovanie)
 - Phrase check box labels as short statements or infinitive phrases that clearly describe the enabled behavior. Make the checked and unchecked meaning unambiguous. (Spúšťať aplikáciu pri prihlasovaní; Po dokončení sťahovania vypnúť počítač)
 - Address the user formally with Vy and its grammatical forms. Prefer neutral instructions and infinitive action labels over conversational or overly deferential wording. (Zadajte adresu URL.; Vaše nastavenia sa uložili.)
@@ -19,3 +19,4 @@
 - Keep technical identifiers, file names, URLs, and error details unchanged unless the interface explicitly requires localization. Do not translate text supplied by a server or user. (https://example.com/file.zip; {error})
 - Distinguish an action from a status: use an infinitive for an available command and an appropriate participle or impersonal phrase for a current state. (Zastaviť sťahovanie; Sťahovanie zastavené)
 - Avoid unexplained abbreviations in interface text. If a space-constrained column needs an abbreviation, use a familiar Slovak form consistently. (Zostávajúci čas; rýchl. sťahovania)
+

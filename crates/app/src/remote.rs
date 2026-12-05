@@ -11,21 +11,21 @@ use crate::settings::Settings;
 /// The remote control for `settings`, started (or not) as they say. None without a data folder.
 pub fn start(
     rt: &tokio::runtime::Handle,
-    sink: mdm_ipc::Sink,
+    sink: LDM_ipc::Sink,
     settings: &Settings,
-) -> Option<mdm_remote::Remote> {
-    let dir = mdm_ipc::data_dir()?.join("remote");
+) -> Option<LDM_remote::Remote> {
+    let dir = LDM_ipc::data_dir()?.join("remote");
     // A test copy (off the screens, or told so) listens on 127.0.0.1 only: on any other
     // address Windows asks whether to let it through the firewall, over the user's work.
-    let test_copy = ["MDM_OFFSCREEN", "MDM_LOOPBACK_ONLY"]
+    let test_copy = ["LDM_OFFSCREEN", "LDM_LOOPBACK_ONLY"]
         .iter()
         .any(|v| std::env::var(v).is_ok_and(|v| v == "1"));
     if test_copy {
-        mdm_remote::loopback_only(false);
+        LDM_remote::loopback_only(false);
     }
-    let texts: mdm_remote::Texts = Arc::new(|langs: &str| page_texts(langs));
-    let remote = mdm_remote::Remote::new(rt.clone(), dir, sink, texts);
-    // A file another MDM hands over is marked as coming from the internet before it is placed,
+    let texts: LDM_remote::Texts = Arc::new(|langs: &str| page_texts(langs));
+    let remote = LDM_remote::Remote::new(rt.clone(), dir, sink, texts);
+    // A file another LDM hands over is marked as coming from the internet before it is placed,
     // as every download is (Options → Save to's "Mark downloaded files as coming from the
     // internet", and Windows' policy): its source the address the sender had it from.
     remote.set_mark(Arc::new(|path: &std::path::Path, url: Option<&str>| {
@@ -35,15 +35,15 @@ pub fn start(
     Some(remote)
 }
 
-/// The page's address as people open it (`MDM_REMOTE_URL`, #157): a container's own address
+/// The page's address as people open it (`LDM_REMOTE_URL`, #157): a container's own address
 /// isn't the server's.
 pub fn public_url() -> Option<String> {
-    let url = std::env::var("MDM_REMOTE_URL").ok()?;
+    let url = std::env::var("LDM_REMOTE_URL").ok()?;
     let url = url.trim();
     url.starts_with("https://").then(|| url.to_owned())
 }
 
-/// The names `--hosts` gave a headless run (#157), over `MDM_REMOTE_HOSTS`.
+/// The names `--hosts` gave a headless run (#157), over `LDM_REMOTE_HOSTS`.
 static HOSTS: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
 /// Use `hosts` (names separated by commas) as [`config`]'s extra names.
@@ -53,19 +53,19 @@ pub fn set_hosts(hosts: Option<&str>) {
     }
 }
 
-/// Where and whether to listen, from `settings`; `MDM_REMOTE_HOSTS` (names separated by commas)
+/// Where and whether to listen, from `settings`; `LDM_REMOTE_HOSTS` (names separated by commas)
 /// adds the names a request may use besides the addresses (a server's, a reverse proxy's).
-pub fn config(settings: &Settings) -> mdm_remote::Config {
+pub fn config(settings: &Settings) -> LDM_remote::Config {
     let hosts = HOSTS
         .get()
         .cloned()
-        .or_else(|| std::env::var("MDM_REMOTE_HOSTS").ok())
+        .or_else(|| std::env::var("LDM_REMOTE_HOSTS").ok())
         .unwrap_or_default()
         .split(',')
         .map(|h| h.trim().to_ascii_lowercase())
         .filter(|h| !h.is_empty())
         .collect();
-    mdm_remote::Config {
+    LDM_remote::Config {
         on: settings.remote_on,
         port: settings.remote_port,
         listen: settings.remote_listen.clone(),
@@ -75,33 +75,33 @@ pub fn config(settings: &Settings) -> mdm_remote::Config {
     }
 }
 
-/// This MDM's name for the other MDMs (#2141): `MDM_DEVICE_NAME` when set (two copies on one
+/// This LDM's name for the other LDMs (#2141): `LDM_DEVICE_NAME` when set (two copies on one
 /// computer, a server's), else the computer's.
 pub fn device_name() -> String {
-    std::env::var("MDM_DEVICE_NAME")
+    std::env::var("LDM_DEVICE_NAME")
         .ok()
-        .map(|n| mdm_remote::devices::clean_name(&n))
+        .map(|n| LDM_remote::devices::clean_name(&n))
         .filter(|n| !n.is_empty())
-        .unwrap_or_else(mdm_remote::addrs::display_name)
+        .unwrap_or_else(LDM_remote::addrs::display_name)
 }
 
 /// The page's own texts (crates/remote/web), English as written there.
 const PAGE: &[&str] = &[
     // i18n: remote control page (on a phone): its menu's button
     crate::i18n::mark("More"),
-    // i18n: remote control page (on a phone): menu command: unpair this phone or computer from MDM
+    // i18n: remote control page (on a phone): menu command: unpair this phone or computer from LDM
     crate::i18n::mark("Forget this device"),
     // i18n: remote control page (on a phone): title of the pairing screen
-    crate::i18n::mark("Pair with Mister Download Manager"),
-    // i18n: remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are MDM's dialog, tab and button
+    crate::i18n::mark("Pair with 自由高速下载器"),
+    // i18n: remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are LDM's dialog, tab and button
     crate::i18n::mark(
         "On the computer, open Options, then Remote, and click Pair a device. Enter the code it shows.",
     ),
     // i18n: remote control page (on a phone): label of the pairing code's box (8 digits)
     crate::i18n::mark("Code"),
-    // i18n: remote control page (on a phone): label of the box naming this phone (shown in MDM's list of paired devices)
+    // i18n: remote control page (on a phone): label of the box naming this phone (shown in LDM's list of paired devices)
     crate::i18n::mark("This device's name"),
-    // i18n: remote control page (on a phone): button: pair this phone with MDM
+    // i18n: remote control page (on a phone): button: pair this phone with LDM
     crate::i18n::mark("Pair"),
     // i18n: remote control page (on a phone): label of the box where a download's address or a magnet link is typed
     crate::i18n::mark("Address or magnet link"),
@@ -131,15 +131,15 @@ const PAGE: &[&str] = &[
     // i18n: remote control page (on a phone): pairing failed; {n} = how many more codes may be tried
     crate::i18n::mark("Wrong code. Tries left: {n}"),
     // i18n: remote control page (on a phone): pairing failed and the code is void now
-    crate::i18n::mark("Wrong code. Show a new code in MDM and try again."),
-    // i18n: remote control page (on a phone): no pairing code is shown in MDM; "Pair a device" is MDM's button
-    crate::i18n::mark("MDM shows no code now. Click Pair a device there first."),
+    crate::i18n::mark("Wrong code. Show a new code in LDM and try again."),
+    // i18n: remote control page (on a phone): no pairing code is shown in LDM; "Pair a device" is LDM's button
+    crate::i18n::mark("LDM shows no code now. Click Pair a device there first."),
     // i18n: remote control page (on a phone): codes were tried too fast
     crate::i18n::mark("Wait a moment, then try again."),
-    // i18n: remote control page (on a phone): MDM can't be reached while pairing
-    crate::i18n::mark("MDM does not answer. Check that it is running and on the same network."),
-    // i18n: remote control page (on a phone): MDM can't be reached now; the page keeps trying by itself
-    crate::i18n::mark("MDM does not answer. Trying again..."),
+    // i18n: remote control page (on a phone): LDM can't be reached while pairing
+    crate::i18n::mark("LDM does not answer. Check that it is running and on the same network."),
+    // i18n: remote control page (on a phone): LDM can't be reached now; the page keeps trying by itself
+    crate::i18n::mark("LDM does not answer. Trying again..."),
     // i18n: remote control page (on a phone): free disk space on the computer; {size} e.g. "120 GB"
     crate::i18n::mark("{size} free"),
     // i18n: remote control page (on a phone): category choice: the category follows the file's type
@@ -157,21 +157,21 @@ const PAGE: &[&str] = &[
     // i18n: remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
     crate::i18n::mark("{done} of {size}"),
     // i18n: remote control page (on a phone): an action failed
-    crate::i18n::mark("MDM could not do it."),
+    crate::i18n::mark("LDM could not do it."),
     // i18n: remote control page (on a phone): question before removing a download; {name} its file name
     crate::i18n::mark("Remove {name} from the list?"),
     // i18n: remote control page (on a phone): the file chosen is too large for a .torrent file
     crate::i18n::mark("This file is too large to be a torrent."),
-    // i18n: remote control page (on a phone): a magnet link or .torrent file was added; MDM reads the torrent's files first
-    crate::i18n::mark("Added. MDM is reading the torrent: it joins the list in a moment."),
+    // i18n: remote control page (on a phone): a magnet link or .torrent file was added; LDM reads the torrent's files first
+    crate::i18n::mark("Added. LDM is reading the torrent: it joins the list in a moment."),
     // i18n: remote control page (on a phone): a download was added
     crate::i18n::mark("Added."),
-    // i18n: remote control page (on a phone): the address typed isn't one MDM downloads (not http, https, ftp or magnet)
-    crate::i18n::mark("MDM cannot download this address."),
+    // i18n: remote control page (on a phone): the address typed isn't one LDM downloads (not http, https, ftp or magnet)
+    crate::i18n::mark("LDM cannot download this address."),
     // i18n: remote control page (on a phone): the file chosen isn't a .torrent file
     crate::i18n::mark("This is not a torrent file."),
     // i18n: remote control page (on a phone): adding a download failed
-    crate::i18n::mark("MDM could not add it."),
+    crate::i18n::mark("LDM could not add it."),
     // i18n: remote control page (on a phone): question before unpairing this phone
     crate::i18n::mark("Forget this device? It needs a new code to connect again."),
     // i18n: remote control page (on a phone): a download's state: added, waiting to start
@@ -199,8 +199,8 @@ const KNOWN: &[&str] = &[
 const UNITS: &[&str] = &["{n} KB", "{n} MB", "{n} GB", "{n} KB/sec", "{n} MB/sec"];
 
 /// The page's texts in the first of `langs` (the browser's languages, most wanted first) that
-/// MDM speaks; else in MDM's own language.
-pub fn page_texts(langs: &str) -> mdm_remote::PageTexts {
+/// LDM speaks; else in LDM's own language.
+pub fn page_texts(langs: &str) -> LDM_remote::PageTexts {
     let lang = langs
         .split(',')
         .map(|t| t.split(';').next().unwrap_or("").trim())
@@ -215,7 +215,7 @@ pub fn page_texts(langs: &str) -> mdm_remote::PageTexts {
     for u in UNITS {
         texts.insert(format!("unit:{u}"), i.tc(lang, "unit", u).to_owned());
     }
-    mdm_remote::PageTexts {
+    LDM_remote::PageTexts {
         lang: i.code(lang).to_owned(),
         rtl: i.rtl(lang),
         texts,
@@ -281,7 +281,7 @@ pub fn qr_text(text: &str) -> String {
 }
 
 /// A torrent's files being looked up: filled in on the runtime when they are known.
-pub type Slot = Arc<Mutex<Option<Result<mdm_torrent::Meta, String>>>>;
+pub type Slot = Arc<Mutex<Option<Result<LDM_torrent::Meta, String>>>>;
 
 /// A torrent a paired device sent, or a magnet link ticked in Link grabber (#709): its files
 /// looked up on the runtime, then added as Add torrent would with everything chosen.
@@ -324,7 +324,7 @@ mod tests {
             }
         }
         // The statuses, looked up by their English name.
-        for s in mdm_ipc::api::STATUSES {
+        for s in LDM_ipc::api::STATUSES {
             used.push(s.to_owned());
         }
         assert!(used.len() > 40, "the page's texts were found");
@@ -354,3 +354,4 @@ mod tests {
         assert!(de.texts.contains_key("unit:{n} MB"));
     }
 }
+

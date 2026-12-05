@@ -1,6 +1,6 @@
 [package]
-name = "mdm-remote"
-description = "Mister Download Manager's remote control: a paired phone or computer on the local network adds and controls downloads over HTTPS (#141)"
+name = "LDM-remote"
+description = "自由高速下载器's remote control: a paired phone or computer on the local network adds and controls downloads over HTTPS (#141)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -14,11 +14,11 @@ aws-lc-rs.workspace = true
 axum.workspace = true
 hex.workspace = true
 mdns-sd.workspace = true
-mdm-engine.workspace = true
-mdm-ipc.workspace = true
+LDM-engine.workspace = true
+LDM-ipc.workspace = true
 # The self-signed certificate, made once and kept.
 rcgen.workspace = true
-# Sending to another MDM (#2141, client.rs): its certificate pinned.
+# Sending to another LDM (#2141, client.rs): its certificate pinned.
 reqwest = { workspace = true, features = ["json"] }
 rustls.workspace = true
 serde.workspace = true
@@ -37,3 +37,5 @@ tempfile.workspace = true
 
 [lints]
 workspace = true
+
+

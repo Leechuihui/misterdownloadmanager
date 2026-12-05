@@ -1,7 +1,7 @@
 //! The phone's Download video page (a child of videodlg.rs, whose state it draws): every option
 //! the desktop's window has, built from phonekit's parts. The address with Look up; what is
 //! going on or went wrong (a helper missing or installing, the look-up, an error with what to do
-//! about it: a site that wants its viewers signed in is signed in to in MDM's own browser,
+//! about it: a site that wants its viewers signed in is signed in to in LDM's own browser,
 //! signin.rs); the video's card and its quality (the lead's quality sheet); Save to and File
 //! name; the sound's language and the subtitles; only a part (from and to picked in a time
 //! sheet, a quick or an exact cut); the chapters and the cover; the helpers (the Play edition:
@@ -31,7 +31,7 @@ pub(crate) struct PhoneUi {
     time: Option<(bool, kit::TimePick)>,
     /// The last look-up's error asked for a sign-in ([`asks_sign_in`]).
     pub(super) sign_in_error: bool,
-    /// The site being signed in to in MDM's browser (its page opened there): "Signed in, try
+    /// The site being signed in to in LDM's browser (its page opened there): "Signed in, try
     /// again" takes its cookies.
     signing: Option<String>,
     /// Many videos of a playlist: the question before adding them, and Download Now's answer.
@@ -40,10 +40,10 @@ pub(crate) struct PhoneUi {
 
 use crate::phonekit::shown_folder;
 
-/// The version of the yt-dlp the APK carries (the Play edition's, `mdm_tools::android`).
+/// The version of the yt-dlp the APK carries (the Play edition's, `LDM_tools::android`).
 #[cfg(target_os = "android")]
 fn bundled_version() -> Option<String> {
-    mdm_tools::android::bundled_ytdlp_version()
+    LDM_tools::android::bundled_ytdlp_version()
 }
 
 /// The desktop's helpers are never the APK's.
@@ -182,8 +182,8 @@ impl VideoDialog {
         ui: &mut Ui,
         rt: &tokio::runtime::Handle,
         dir: &Option<PathBuf>,
-        ytdlp: &Option<mdm_tools::Installed>,
-        ffmpeg: &Option<mdm_tools::Installed>,
+        ytdlp: &Option<LDM_tools::Installed>,
+        ffmpeg: &Option<LDM_tools::Installed>,
         can_look: bool,
         why: Option<&str>,
     ) {
@@ -281,7 +281,7 @@ impl VideoDialog {
         // The helpers: where yt-dlp and ffmpeg come from (full edition), or which yt-dlp the
         // app has built in (the Play edition updates them with the app only).
         kit::section_header(ui, crate::i18n::t("Video tools"));
-        if mdm_tools::helpers_frozen() {
+        if LDM_tools::helpers_frozen() {
             // The APK's own yt-dlp says "system" (it isn't run to ask): its version.py says.
             let version = match ytdlp.as_ref().map(|y| y.version.as_str()) {
                 Some("system") | None => bundled_version().unwrap_or_else(|| "?".into()),
@@ -305,7 +305,7 @@ impl VideoDialog {
                 .chain(ffmpeg.as_ref().map(|_| "ffmpeg".to_owned()))
                 .collect();
             let summary = crate::i18n::ltr(&names.join(" · "));
-            // i18n: the phone's Download video page: the row that opens where MDM takes yt-dlp and ffmpeg from
+            // i18n: the phone's Download video page: the row that opens where LDM takes yt-dlp and ffmpeg from
             let row = Row::new(crate::i18n::t("Helpers"))
                 .summary(&summary)
                 .icon(Ico::Gear)
@@ -334,8 +334,8 @@ impl VideoDialog {
         ui: &mut Ui,
         rt: &tokio::runtime::Handle,
         dir: &Option<PathBuf>,
-        ytdlp: &Option<mdm_tools::Installed>,
-        ffmpeg: &Option<mdm_tools::Installed>,
+        ytdlp: &Option<LDM_tools::Installed>,
+        ffmpeg: &Option<LDM_tools::Installed>,
     ) {
         let t = kit::tones();
         let id = egui::Id::unique("video-phone-status");
@@ -437,12 +437,12 @@ impl VideoDialog {
         let merge_note = self
             .video
             .as_ref()
-            .is_some_and(|(v, _)| ffmpeg.is_none() && mdm_tools::resolve::needs_merging(v));
+            .is_some_and(|(v, _)| ffmpeg.is_none() && LDM_tools::resolve::needs_merging(v));
         let flac = self
             .video
             .as_ref()
             .and_then(|(_, c)| c.get(self.chosen))
-            .is_some_and(|c| c.selector == mdm_tools::resolve::FLAC);
+            .is_some_and(|c| c.selector == LDM_tools::resolve::FLAC);
         if let Some((tool, label, msg)) = offer
             && (self.video.is_none() || merge_note || tool == Tool::JsRuntime)
             && self.lookup.is_none()
@@ -630,7 +630,7 @@ impl VideoDialog {
             .as_ref()
             .and_then(|(_, c)| c.get(self.chosen))
             .cloned();
-        let audio = choice.as_ref().is_some_and(mdm_tools::resolve::is_audio);
+        let audio = choice.as_ref().is_some_and(LDM_tools::resolve::is_audio);
         let on = !self.subs.is_empty() && !audio && !self.part_on;
         let items = sub_items(&self.subs, self.video.is_some());
         let pick = if on { self.sub_pick } else { 0 };
@@ -665,7 +665,7 @@ impl VideoDialog {
         if chosen {
             let holds = choice
                 .as_ref()
-                .is_some_and(mdm_tools::resolve::holds_subtitles);
+                .is_some_and(LDM_tools::resolve::holds_subtitles);
             let can = ffmpeg && holds;
             let why = if !ffmpeg {
                 Some(crate::i18n::t("This needs ffmpeg"))
@@ -689,7 +689,7 @@ impl VideoDialog {
     /// and the part's size, about; greyed with the window's reasons.
     fn phone_part(&mut self, ui: &mut Ui, id: egui::Id, ffmpeg: bool) {
         let duration = self.video.as_ref().and_then(|(v, _)| v.duration);
-        let length = mdm_tools::part::length(duration);
+        let length = LDM_tools::part::length(duration);
         let looked = self.video.as_ref().is_some_and(|(_, c)| !c.is_empty());
         let can = ffmpeg && looked && length.is_some();
         let why = if !looked {
@@ -742,8 +742,8 @@ impl VideoDialog {
             return;
         }
         let total = length.unwrap_or(0) as u32;
-        let from = mdm_tools::part::parse_time(&self.part_from);
-        let to = mdm_tools::part::parse_time(&self.part_to);
+        let from = LDM_tools::part::parse_time(&self.part_from);
+        let to = LDM_tools::part::parse_time(&self.part_to);
         // i18n: the phone's Download video page, Only a part: where the part starts
         let from_t = crate::i18n::t("From");
         // i18n: the phone's Download video page, Only a part: where the part ends
@@ -790,7 +790,7 @@ impl VideoDialog {
                 .video
                 .as_ref()
                 .and_then(|(_, c)| c.get(self.chosen))
-                .is_some_and(|c| mdm_tools::resolve::audio_conversion(&c.selector).is_some()),
+                .is_some_and(|c| LDM_tools::resolve::audio_conversion(&c.selector).is_some()),
         };
         // A part only while there is a video to cut (a failed look-up leaves the switch on).
         let part = self.part_on && self.list.is_none() && self.video.is_some();
@@ -837,7 +837,7 @@ impl VideoDialog {
         let (sound, holds) = match &self.list {
             Some(list) => (
                 list.sound_only(),
-                mdm_tools::cover::holds_cover(list.sound_ext()),
+                LDM_tools::cover::holds_cover(list.sound_ext()),
             ),
             None => self
                 .video
@@ -845,8 +845,8 @@ impl VideoDialog {
                 .and_then(|(_, c)| c.get(self.chosen))
                 .map_or((false, false), |c| {
                     (
-                        mdm_tools::resolve::is_audio(c),
-                        mdm_tools::cover::holds_cover(&c.ext),
+                        LDM_tools::resolve::is_audio(c),
+                        LDM_tools::cover::holds_cover(&c.ext),
                     )
                 }),
         };
@@ -993,9 +993,9 @@ impl VideoDialog {
 
 #[cfg(target_os = "android")]
 impl VideoDialog {
-    /// Under a look-up's error that asked for a sign-in: Sign in with MDM's browser (the page
+    /// Under a look-up's error that asked for a sign-in: Sign in with LDM's browser (the page
     /// opened there, in a normal tab); once it is, "Signed in, try again" takes that site's
-    /// cookies (signin.rs) and looks the page up again with them. MDM never asks for a password.
+    /// cookies (signin.rs) and looks the page up again with them. LDM never asks for a password.
     fn phone_sign_in(&mut self, ui: &mut Ui, id: egui::Id) {
         let t = kit::tones();
         if !self.phone_ui.sign_in_error {
@@ -1010,8 +1010,8 @@ impl VideoDialog {
                 if kit::wide_button(
                     ui,
                     id.with("sign-in"),
-                    // i18n: the phone's Download video page, under "this site lets only signed-in viewers have this video": opens the site in MDM's own browser to sign in there
-                    crate::i18n::t("Sign in with MDM's browser"),
+                    // i18n: the phone's Download video page, under "this site lets only signed-in viewers have this video": opens the site in LDM's own browser to sign in there
+                    crate::i18n::t("Sign in with LDM's browser"),
                     kit::Style::Primary,
                     true,
                     false,
@@ -1025,9 +1025,9 @@ impl VideoDialog {
             }
             Some(site) => {
                 let words = crate::i18n::fmt(
-                    // i18n: the phone's Download video page while the user signs in to a site in MDM's browser; {site} the site (instagram.com). MDM never sees the password
+                    // i18n: the phone's Download video page while the user signs in to a site in LDM's browser; {site} the site (instagram.com). LDM never sees the password
                     crate::i18n::t(
-                        "Sign in to {site} in MDM's browser, then come back and tap Signed in, try again. MDM takes only that site's cookies, never your password.",
+                        "Sign in to {site} in LDM's browser, then come back and tap Signed in, try again. LDM takes only that site's cookies, never your password.",
                     ),
                     &[("site", &crate::i18n::ltr(&site))],
                 );
@@ -1042,7 +1042,7 @@ impl VideoDialog {
                 if kit::wide_button(
                     ui,
                     id.with("signed-in"),
-                    // i18n: the phone's Download video page: the user signed in to the site in MDM's browser; the page is looked up again with that sign-in
+                    // i18n: the phone's Download video page: the user signed in to the site in LDM's browser; the page is looked up again with that sign-in
                     crate::i18n::t("Signed in, try again"),
                     kit::Style::Primary,
                     true,
@@ -1056,7 +1056,7 @@ impl VideoDialog {
                 if kit::wide_button(
                     ui,
                     id.with("browser-again"),
-                    // i18n: the phone's Download video page: opens the site in MDM's browser again, to sign in
+                    // i18n: the phone's Download video page: opens the site in LDM's browser again, to sign in
                     crate::i18n::t("Open the browser again"),
                     kit::Style::Text,
                     true,
@@ -1079,7 +1079,7 @@ impl VideoDialog {
             .unwrap_or_default();
         match crate::signin::save(page, &header) {
             Ok(n) if n > 0 => {
-                tracing::info!("signed in to {site} in MDM's browser: {n} cookies kept for it");
+                tracing::info!("signed in to {site} in LDM's browser: {n} cookies kept for it");
                 self.phone_ui.signing = None;
                 self.phone_ui.sign_in_error = false;
                 self.error = None;
@@ -1089,9 +1089,9 @@ impl VideoDialog {
             }
             Ok(_) => {
                 self.error = Some(crate::i18n::fmt(
-                    // i18n: the phone's Download video page: "Signed in, try again" found no sign-in for the site in MDM's browser; {site} the site
+                    // i18n: the phone's Download video page: "Signed in, try again" found no sign-in for the site in LDM's browser; {site} the site
                     crate::i18n::t(
-                        "MDM's browser isn't signed in to {site} yet. Sign in there, then tap Signed in, try again.",
+                        "LDM's browser isn't signed in to {site} yet. Sign in there, then tap Signed in, try again.",
                     ),
                     &[("site", &crate::i18n::ltr(site))],
                 ));
@@ -1103,7 +1103,7 @@ impl VideoDialog {
         }
     }
 
-    /// Before a look-up on a phone: the cookies kept for the page's site (signed in to in MDM's
+    /// Before a look-up on a phone: the cookies kept for the page's site (signed in to in LDM's
     /// browser) go with it and its download, as the desktop's add-on passes a page's on, unless
     /// the page came with cookies of its own or from a private tab.
     pub(super) fn use_sign_in(&mut self) {
@@ -1123,3 +1123,4 @@ impl VideoDialog {
         self.from_browser = self.page.trim().to_owned();
     }
 }
+

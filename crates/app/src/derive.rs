@@ -375,11 +375,11 @@ pub fn derive(s: &Seeds) -> Palette {
         caption_close_inactive: Color32::TRANSPARENT,
         caption_glyph_inactive: Color32::TRANSPARENT,
         caption_edge_inactive: Color32::TRANSPARENT,
-        // MDM's green stays MDM's whatever the theme: its go actions read as the same button.
+        // LDM's green stays LDM's whatever the theme: its go actions read as the same button.
         go: CLASSIC.light.go,
         go_edge: CLASSIC.light.go_edge,
         go_ink: CLASSIC.light.go_ink,
-        // The phone's older parts from the same seeds (its colours are phonekit.rs `Tones`, MDM's
+        // The phone's older parts from the same seeds (its colours are phonekit.rs `Tones`, LDM's
         // own whatever the theme).
         phone_button: button,
         phone_button_border: toward(button, 0.16),
@@ -503,3 +503,4 @@ mod tests {
         assert!(contrast(c, bg) >= 4.5);
     }
 }
+

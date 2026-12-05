@@ -8,7 +8,7 @@
 #
 #   tools/shots/android.sh <full debug apk> <out folder>
 #
-# Needs adb with one emulator, and the lab server (mdm-labserver's `labserver`) listening on the
+# Needs adb with one emulator, and the lab server (LDM-labserver's `labserver`) listening on the
 # host's 127.0.0.1:8090 (the emulator's 10.0.2.2). The app's data is its own and is cleared
 # before each language.
 set -euo pipefail
@@ -17,11 +17,11 @@ APK=$1
 OUT=$2
 mkdir -p "$OUT"
 
-PKG=com.misterdownloadmanager.android.debug
-ACTIVITY=com.misterdownloadmanager.android.MainActivity
-TEST=com.misterdownloadmanager.android.TEST_DOWNLOAD
+PKG=com.libredownloadmanager.android.debug
+ACTIVITY=com.libredownloadmanager.android.MainActivity
+TEST=com.libredownloadmanager.android.TEST_DOWNLOAD
 LAB=http://10.0.2.2:8090
-# Every adb call bounded, `wait_for`, MDM's transfer job.
+# Every adb call bounded, `wait_for`, LDM's transfer job.
 . "$(dirname "$0")/../android/device.sh"
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
@@ -42,7 +42,7 @@ shot() {
 }
 night() { adb shell cmd uimode night "$1" > /dev/null; sleep 4; }
 
-# A link handed to MDM as a browser's Share hands it: the "Add a link" sheet opens for it.
+# A link handed to LDM as a browser's Share hands it: the "Add a link" sheet opens for it.
 share() {
   adb shell am start -n "$PKG/$ACTIVITY" -a android.intent.action.SEND -t text/plain \
     --es android.intent.extra.TEXT "$(device_arg "$1")" > /dev/null
@@ -79,18 +79,18 @@ fresh_in() {
   adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME > /dev/null
   if ! wait_for 30 screens_stopped; then
     adb shell dumpsys activity -a activities > "$OUT/$lang-activities-at-teardown.txt" 2>&1 || true
-    fail "MDM's screen didn't stop 30 s after the home screen came ($lang; see $lang-activities-at-teardown.txt)"
+    fail "LDM's screen didn't stop 30 s after the home screen came ($lang; see $lang-activities-at-teardown.txt)"
   fi
   adb shell am force-stop "$PKG" || true
   adb shell pm clear "$PKG" > /dev/null
   # The last language's files, so these keep their names (and the emulator its room).
-  adb shell rm -rf /sdcard/Download/MisterDownloadManager
+  adb shell rm -rf /sdcard/Download/libredownloadmanager
   adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
   printf '{"next_id":1,"items":[],"settings":{"language":"%s","language_asked":true,"helpers_asked":true,"extension_never_ask":true,"show_progress":false}}' "$lang" > "$OUT/.seed.json"
-  adb push "$OUT/.seed.json" /data/local/tmp/mdm-seed.json > /dev/null
-  adb shell chmod 644 /data/local/tmp/mdm-seed.json
-  adb shell run-as "$PKG" mkdir -p files/mdm
-  adb shell run-as "$PKG" cp /data/local/tmp/mdm-seed.json files/mdm/downloads.json
+  adb push "$OUT/.seed.json" /data/local/tmp/LDM-seed.json > /dev/null
+  adb shell chmod 644 /data/local/tmp/LDM-seed.json
+  adb shell run-as "$PKG" mkdir -p files/LDM
+  adb shell run-as "$PKG" cp /data/local/tmp/LDM-seed.json files/LDM/downloads.json
   rm -f "$OUT/.seed.json"
   adb shell am start -W -n "$PKG/$ACTIVITY" > /dev/null
   sleep 12
@@ -186,7 +186,7 @@ for lang in en de ar; do
     adb shell wm density reset
     sleep 4
   fi
-  adb shell run-as "$PKG" cat files/mdm/logs/mdm.log > "$OUT/$lang-app.log" 2> /dev/null || true
+  adb shell run-as "$PKG" cat files/LDM/logs/LDM.log > "$OUT/$lang-app.log" 2> /dev/null || true
 done
 # What TalkBack reads (#2492): the app fresh on its empty Downloads screen and on Settings, with
 # TalkBack on, their accessibility trees as uiautomator reads them (the tree TalkBack reads),
@@ -222,9 +222,9 @@ talkback() {
 ')" = "$pid" ] || missing="$missing (the app ended when it came back from the home screen)"
     fi
     show "phone-tab:$screen" 4
-    adb shell uiautomator dump /sdcard/mdm-a11y.xml > /dev/null
-    adb shell cat /sdcard/mdm-a11y.xml > "$OUT/talkback-$screen.xml"
-    adb shell rm /sdcard/mdm-a11y.xml
+    adb shell uiautomator dump /sdcard/LDM-a11y.xml > /dev/null
+    adb shell cat /sdcard/LDM-a11y.xml > "$OUT/talkback-$screen.xml"
+    adb shell rm /sdcard/LDM-a11y.xml
     shot "talkback-$screen"
     for name in Downloads Browser Queues Settings "Add link"; do
       [ "$screen" = settings ] && [ "$name" = "Add link" ] && continue
@@ -244,3 +244,4 @@ talkback
 adb logcat -d > "$OUT/shots-logcat.txt" || true
 adb uninstall "$PKG" > /dev/null || true
 ls "$OUT"
+

@@ -1,13 +1,13 @@
-; Mister Download Manager's Windows installer (Inno Setup 6). Built by tools/installer/build.ps1,
+; 自由高速下载器's Windows installer (Inno Setup 6). Built by tools/installer/build.ps1,
 ; which passes /DAppVersion=..., /DFileVersion=..., /DArch=... and /DBin=... and, when a
-; certificate is set up, /DSign with /Smdmsign=...
+; certificate is set up, /DSign with /SLDMsign=...
 ;
 ; Install for the current user (no administrator rights, %LOCALAPPDATA%\Programs) or for
 ; everyone (Program Files); the wizard asks. Tasks: browser integration (native messaging host
 ; for Chrome, Edge, Brave and Firefox), .torrent files and magnet links, start with Windows, a
-; desktop shortcut. A running MDM is asked to save and quit first (/exit). Uninstalling asks
-; whether to keep the download list and settings; removing them also removes MDM's sign-ins from
-; Windows Credential Manager (misterdownloadmanager --forget-sign-ins).
+; desktop shortcut. A running LDM is asked to save and quit first (/exit). Uninstalling asks
+; whether to keep the download list and settings; removing them also removes LDM's sign-ins from
+; Windows Credential Manager (libredownloadmanager --forget-sign-ins).
 
 ; The version, from tools/release/version.py (build.ps1): AppVersion its display form (0.6.0, or
 ; 0.6.0-pre.1 between releases), FileVersion Windows' four numbers (win4: 0.6.0.0, 0.5.65535.1,
@@ -18,9 +18,9 @@
 #ifndef FileVersion
   #error FileVersion is not set: build with tools/installer/build.ps1 (tools/release/version.py)
 #endif
-#define AppName "Mister Download Manager"
-#define AppExe "misterdownloadmanager.exe"
-#define HostExe "misterdownloadmanager-nmhost.exe"
+#define AppName "自由高速下载器"
+#define AppExe "libredownloadmanager.exe"
+#define HostExe "libredownloadmanager-nmhost.exe"
 #define Root "..\.."
 ; The processor (build.ps1 -Arch): x64, arm64 or x86, an installer each; and the folder its
 ; programs were built in (target\<Rust's target>\release).
@@ -38,9 +38,9 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher=Ahmed Nefzaoui
-AppPublisherURL=https://github.com/anefzaoui/misterdownloadmanager
-AppSupportURL=https://github.com/anefzaoui/misterdownloadmanager/issues
-AppUpdatesURL=https://github.com/anefzaoui/misterdownloadmanager/releases
+AppPublisherURL=https://github.com/anefzaoui/libredownloadmanager
+AppSupportURL=https://github.com/anefzaoui/libredownloadmanager/issues
+AppUpdatesURL=https://github.com/anefzaoui/libredownloadmanager/releases
 AppCopyright=Copyright (C) 2026 Ahmed Nefzaoui
 DefaultDirName={autopf}\{#AppName}
 DisableProgramGroupPage=yes
@@ -65,22 +65,22 @@ ArchitecturesInstallIn64BitMode=x64compatible
 #endif
 MinVersion=10.0
 WizardStyle=modern
-SetupIconFile={#Root}\crates\app\assets\icons\app\mdm.ico
+SetupIconFile={#Root}\crates\app\assets\icons\app\LDM.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 OutputDir={#Root}\target\dist
-; x64's keeps the name it had before there were others: MDM's Update now looks for it by name.
+; x64's keeps the name it had before there were others: LDM's Update now looks for it by name.
 #if Arch == "x64"
-OutputBaseFilename=MisterDownloadManager-{#AppVersion}-setup
+OutputBaseFilename=libredownloadmanager-{#AppVersion}-setup
 #else
-OutputBaseFilename=MisterDownloadManager-{#AppVersion}-setup-{#Arch}
+OutputBaseFilename=libredownloadmanager-{#AppVersion}-setup-{#Arch}
 #endif
 ; A 64 MB dictionary (#25): an 8 MB one (lzma2/max) only finds what repeats close by in the
 ; solid archive. A few MB smaller; building needs about 750 MB of memory, installing 64 MB.
 Compression=lzma2/ultra64
 SolidCompression=yes
 ChangesAssociations=yes
-; A running MDM is asked to quit by [Code] (it holds the mutex MisterDownloadManager.Running);
+; A running LDM is asked to quit by [Code] (it holds the mutex libredownloadmanager.Running);
 ; AppMutex isn't used because it would refuse to start before that. Restart Manager is the
 ; fallback for anything else holding the files (a browser running the host).
 CloseApplications=yes
@@ -92,7 +92,7 @@ VersionInfoCompany=Ahmed Nefzaoui
 VersionInfoDescription={#AppName} setup
 VersionInfoProductName={#AppName}
 #ifdef Sign
-SignTool=mdmsign
+SignTool=LDMsign
 SignedUninstaller=yes
   #define SignFlag "signonce"
 #else
@@ -110,7 +110,7 @@ lang_en.TaskStartup=Start {#AppName} when &Windows starts
 lang_en.TaskGroupOther=Other:
 lang_en.Launch=Start {#AppName}
 lang_en.KeepData=Also delete your download list and settings?%n%nYour downloaded files are not touched either way.
-; Setup's last step, the check that MDM can run here (#2544, [Code] CheckMdmCanRun).
+; Setup's last step, the check that LDM can run here (#2544, [Code] CheckLDMCanRun).
 lang_en.NeedRuntimeTitle=A Microsoft component is missing
 lang_en.NeedRuntime={#AppName} needs Microsoft's Visual C++ Redistributable, a free part of Windows that this PC doesn't have, or has damaged.%n%nSetup can download it from Microsoft and install it now. Windows asks for your permission first.
 lang_en.NeedStillMissing=It is still missing.
@@ -129,7 +129,7 @@ lang_en.NeedHelp=Open &help
 ; languages show Setup's own message, that this Windows isn't supported.
 #if Arch == "x86"
 [Messages]
-lang_en.WindowsVersionNotSupported=This is the setup for 32-bit Windows, and this computer runs 64-bit Windows. Download MisterDownloadManager-{#AppVersion}-setup.exe instead (or MisterDownloadManager-{#AppVersion}-setup-arm64.exe on a Windows on ARM PC).
+lang_en.WindowsVersionNotSupported=This is the setup for 32-bit Windows, and this computer runs 64-bit Windows. Download libredownloadmanager-{#AppVersion}-setup.exe instead (or libredownloadmanager-{#AppVersion}-setup-arm64.exe on a Windows on ARM PC).
 #endif
 
 [Tasks]
@@ -141,12 +141,12 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "{#Bin}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
 Source: "{#Bin}\{#HostExe}"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
-Source: "{#Bin}\misterdownloadmanager-cli.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
-Source: "{#Bin}\misterdownloadmanager-mcp.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
+Source: "{#Bin}\libredownloadmanager-cli.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
+Source: "{#Bin}\libredownloadmanager-mcp.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
 ; The extension, for "Load unpacked" (Chromium) and about:debugging (Firefox) until it is in
 ; the stores.
 Source: "{#Root}\target\extension\chromium\*"; DestDir: "{app}\extension\chromium"; Flags: ignoreversion recursesubdirs
-Source: "{#Root}\target\extension\mdm-firefox.xpi"; DestDir: "{app}\extension"; Flags: ignoreversion
+Source: "{#Root}\target\extension\LDM-firefox.xpi"; DestDir: "{app}\extension"; Flags: ignoreversion
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "{#Root}\ATTRIBUTION.md"; DestDir: "{app}"; DestName: "ATTRIBUTION.txt"; Flags: ignoreversion
 
@@ -158,46 +158,46 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 ; The language chosen in the wizard ({language}: "lang_" + a languages.tsv code with "_" for "-",
 ; see languages.py inno_name). The app
 ; takes it on its first start, when it has no language setting yet (settings.rs), then deletes it.
-Root: HKCU; Subkey: "Software\MisterDownloadManager"; ValueType: string; ValueName: "InstallLanguage"; ValueData: "{language}"; Flags: uninsdeletevalue uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\libredownloadmanager"; ValueType: string; ValueName: "InstallLanguage"; ValueData: "{language}"; Flags: uninsdeletevalue uninsdeletekeyifempty
 ; Start with Windows: the same value Options -> "Launch on startup" writes and reads, with the
-; argument that starts MDM in the notification area (#226; win32.rs startup_command).
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "MisterDownloadManager"; ValueData: """{app}\{#AppExe}"" /startup"; Flags: uninsdeletevalue; Tasks: startup
+; argument that starts LDM in the notification area (#226; win32.rs startup_command).
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "libredownloadmanager"; ValueData: """{app}\{#AppExe}"" /startup"; Flags: uninsdeletevalue; Tasks: startup
 ; The "torrents" task, ticked or not: Torrent settings' switch on the app's first start that hasn't
 ; decided it (#1058: it then also decides whether the browser hands .torrent downloads over;
 ; settings.rs settle_torrent_handler). Only read, once.
-Root: HKCU; Subkey: "Software\MisterDownloadManager"; ValueType: string; ValueName: "InstallTorrents"; ValueData: "1"; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: torrents
-Root: HKCU; Subkey: "Software\MisterDownloadManager"; ValueType: string; ValueName: "InstallTorrents"; ValueData: "0"; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: not torrents
+Root: HKCU; Subkey: "Software\libredownloadmanager"; ValueType: string; ValueName: "InstallTorrents"; ValueData: "1"; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: torrents
+Root: HKCU; Subkey: "Software\libredownloadmanager"; ValueType: string; ValueName: "InstallTorrents"; ValueData: "0"; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: not torrents
 ; .torrent files and magnet links (HKA: the user's or everyone's classes, as installed).
-Root: HKA; Subkey: "Software\Classes\MisterDownloadManager.torrent"; ValueType: string; ValueName: ""; ValueData: "Torrent file"; Flags: uninsdeletekey; Tasks: torrents
-Root: HKA; Subkey: "Software\Classes\MisterDownloadManager.torrent\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Tasks: torrents
-Root: HKA; Subkey: "Software\Classes\MisterDownloadManager.torrent\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: torrents
-Root: HKA; Subkey: "Software\Classes\.torrent"; ValueType: string; ValueName: ""; ValueData: "MisterDownloadManager.torrent"; Flags: uninsdeletekeyifempty; Tasks: torrents
-Root: HKA; Subkey: "Software\Classes\.torrent\OpenWithProgids"; ValueType: string; ValueName: "MisterDownloadManager.torrent"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\libredownloadmanager.torrent"; ValueType: string; ValueName: ""; ValueData: "Torrent file"; Flags: uninsdeletekey; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\libredownloadmanager.torrent\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\libredownloadmanager.torrent\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\.torrent"; ValueType: string; ValueName: ""; ValueData: "libredownloadmanager.torrent"; Flags: uninsdeletekeyifempty; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\.torrent\OpenWithProgids"; ValueType: string; ValueName: "libredownloadmanager.torrent"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: torrents
 Root: HKA; Subkey: "Software\Classes\magnet"; ValueType: string; ValueName: ""; ValueData: "URL:Magnet link"; Tasks: torrents
 Root: HKA; Subkey: "Software\Classes\magnet"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Tasks: torrents
 Root: HKA; Subkey: "Software\Classes\magnet\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Tasks: torrents
 Root: HKA; Subkey: "Software\Classes\magnet\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: torrents
-; Windows' Default apps (#1091): MDM listed for MAGNET and .torrent, where the user picks it (a
+; Windows' Default apps (#1091): LDM listed for MAGNET and .torrent, where the user picks it (a
 ; choice recorded there for another program stays first, and no program may change it). The
 ; same keys and names as win32.rs set_torrent_handlers; ApplicationName matches the
-; RegisteredApplications value's name, and each association has an MDM-only ProgID. The app
+; RegisteredApplications value's name, and each association has an LDM-only ProgID. The app
 ; writes its description in the interface language for the user's own registration.
-Root: HKA; Subkey: "Software\Classes\MisterDownloadManager.Magnet"; ValueType: string; ValueName: ""; ValueData: "URL:Magnet link"; Flags: uninsdeletekey; Tasks: torrents
-Root: HKA; Subkey: "Software\Classes\MisterDownloadManager.Magnet"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Tasks: torrents
-Root: HKA; Subkey: "Software\Classes\MisterDownloadManager.Magnet\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"",0"; Tasks: torrents
-Root: HKA; Subkey: "Software\Classes\MisterDownloadManager.Magnet\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: torrents
-Root: HKA; Subkey: "Software\MisterDownloadManager\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "{#AppName}"; Flags: uninsdeletekey; Tasks: torrents
-Root: HKA; Subkey: "Software\MisterDownloadManager\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Downloads files, videos and torrents"; Tasks: torrents
-Root: HKA; Subkey: "Software\MisterDownloadManager\Capabilities"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: """{app}\{#AppExe}"",0"; Tasks: torrents
-Root: HKA; Subkey: "Software\MisterDownloadManager\Capabilities\FileAssociations"; ValueType: string; ValueName: ".torrent"; ValueData: "MisterDownloadManager.Torrent"; Tasks: torrents
-Root: HKA; Subkey: "Software\MisterDownloadManager\Capabilities\UrlAssociations"; ValueType: string; ValueName: "magnet"; ValueData: "MisterDownloadManager.Magnet"; Tasks: torrents
-Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "{#AppName}"; ValueData: "Software\MisterDownloadManager\Capabilities"; Flags: uninsdeletevalue; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\libredownloadmanager.Magnet"; ValueType: string; ValueName: ""; ValueData: "URL:Magnet link"; Flags: uninsdeletekey; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\libredownloadmanager.Magnet"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\libredownloadmanager.Magnet\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"",0"; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\libredownloadmanager.Magnet\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: torrents
+Root: HKA; Subkey: "Software\libredownloadmanager\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "{#AppName}"; Flags: uninsdeletekey; Tasks: torrents
+Root: HKA; Subkey: "Software\libredownloadmanager\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Downloads files, videos and torrents"; Tasks: torrents
+Root: HKA; Subkey: "Software\libredownloadmanager\Capabilities"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: """{app}\{#AppExe}"",0"; Tasks: torrents
+Root: HKA; Subkey: "Software\libredownloadmanager\Capabilities\FileAssociations"; ValueType: string; ValueName: ".torrent"; ValueData: "libredownloadmanager.Torrent"; Tasks: torrents
+Root: HKA; Subkey: "Software\libredownloadmanager\Capabilities\UrlAssociations"; ValueType: string; ValueName: "magnet"; ValueData: "libredownloadmanager.Magnet"; Tasks: torrents
+Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "{#AppName}"; ValueData: "Software\libredownloadmanager\Capabilities"; Flags: uninsdeletevalue; Tasks: torrents
 
 [Run]
 Filename: "{app}\{#HostExe}"; Parameters: "--register"; Flags: runhidden; Tasks: browser; Check: not IsAdminInstallMode
 Filename: "{app}\{#HostExe}"; Parameters: "--register --all-users"; Flags: runhidden; Tasks: browser; Check: IsAdminInstallMode
 Filename: "{app}\{#AppExe}"; Description: "{cm:Launch}"; Flags: nowait postinstall skipifsilent
-; Update now in MDM runs this setup silently with /relaunch=1: MDM starts again once installed,
+; Update now in LDM runs this setup silently with /relaunch=1: LDM starts again once installed,
 ; as the user (not as the administrator an all-users update asked for).
 Filename: "{app}\{#AppExe}"; Parameters: "/updated"; Flags: nowait runasoriginaluser; Check: Relaunch
 
@@ -206,19 +206,19 @@ Filename: "{app}\{#HostExe}"; Parameters: "--unregister"; Flags: runhidden; RunO
 Filename: "{app}\{#HostExe}"; Parameters: "--unregister --all-users"; Flags: runhidden; RunOnceId: "UnregisterAll"; Check: IsAdminInstallMode
 
 [UninstallDelete]
-Type: files; Name: "{app}\com.misterdownloadmanager.host*.json"
+Type: files; Name: "{app}\com.libredownloadmanager.host*.json"
 
 [Code]
 const
-  RunningMutex = 'MisterDownloadManager.Running';
+  RunningMutex = 'libredownloadmanager.Running';
 
-{ /relaunch=1 on the command line (MDM's Update now): start MDM again after installing. }
+{ /relaunch=1 on the command line (LDM's Update now): start LDM again after installing. }
 function Relaunch: Boolean;
 begin
   Result := ExpandConstant('{param:relaunch|0}') = '1';
 end;
 
-{ Ask a running MDM to save and quit, and wait up to 15 s for it. }
+{ Ask a running LDM to save and quit, and wait up to 15 s for it. }
 procedure ExitRunningApp(Exe: String);
 var
   Code, Waited: Integer;
@@ -257,12 +257,12 @@ begin
     RegDeleteKeyIncludingSubkeys(HKA, Key);
 end;
 
-{ Asked before the files go (the sign-ins are removed by MDM itself), the list and settings
+{ Asked before the files go (the sign-ins are removed by LDM itself), the list and settings
   removed after. A silent uninstall keeps both. }
 var
   RemoveData: Boolean;
 
-{ ---- Setup's last step: can MDM run here? (#2544) ----
+{ ---- Setup's last step: can LDM run here? (#2544) ----
 
   The installed program is started with --self-check (crates/app/src/selfcheck.rs): no window, no
   data folder. Its exit code names what is missing; its output goes to setup's log. What can be
@@ -279,12 +279,12 @@ const
   StatusEntryPointNotFound = -1073741511;
   StatusOrdinalNotFound = -1073741512;
   { An installer's "done, Windows should restart": Microsoft's runtime says so when it couldn't
-    replace a file in use. MDM carries its runtime inside and doesn't need that restart, so setup
+    replace a file in use. LDM carries its runtime inside and doesn't need that restart, so setup
     never offers one (a restart chosen by default on the last page would take one stray Enter). }
   ErrorSuccessRebootRequired = 3010;
 
 type
-  { One thing MDM needs: a row of selfcheck.rs NEEDS (same Id and Code) that setup can act on. }
+  { One thing LDM needs: a row of selfcheck.rs NEEDS (same Id and Code) that setup can act on. }
   TNeed = record
     Id: String;
     { --self-check's exit code when it is missing. }
@@ -327,11 +327,11 @@ end;
 procedure InitNeeds;
 begin
   { Microsoft's Visual C++ runtime, its latest supported version for this processor (Microsoft's
-    own link, aka.ms/vc14). MDM's programs carry it inside since 0.6.0: a safety net. }
+    own link, aka.ms/vc14). LDM's programs carry it inside since 0.6.0: a safety net. }
   AddNeed('runtime', 10, True, 'NeedRuntimeTitle', 'NeedRuntime',
     'https://aka.ms/vc14/vc_redist.{#Arch}.exe', 'vc_redist.{#Arch}.exe', '/install /passive /norestart', '', '');
   AddNeed('renderer', 12, False, 'NeedRendererTitle', 'NeedRenderer', '', '', '',
-    'NeedHelp', 'https://misterdownloadmanager.com/help/troubleshooting.html#the-window-freezes-or-draws-wrongly');
+    'NeedHelp', 'https://libredownloadmanager.com/help/troubleshooting.html#the-window-freezes-or-draws-wrongly');
 end;
 
 procedure InitializeWizard;
@@ -340,7 +340,7 @@ begin
   DownloadPage := CreateDownloadPage(CustomMessage('NeedDownloadingTitle'), CustomMessage('NeedDownloadingDesc'), nil);
 end;
 
-{ Runs the installed MDM's --self-check; its output goes to the log. False: it couldn't be run at
+{ Runs the installed LDM's --self-check; its output goes to the log. False: it couldn't be run at
   all (Code is then Windows' error). }
 function RunSelfCheck(var Code: Integer): Boolean;
 var
@@ -351,7 +351,7 @@ begin
     SW_HIDE, ewWaitUntilTerminated, Code, Output);
   if not Result then
   begin
-    Log(Format('Self-check: MDM could not be run: %s', [SysErrorMessage(Code)]));
+    Log(Format('Self-check: LDM could not be run: %s', [SysErrorMessage(Code)]));
     Exit;
   end;
   for I := 0 to GetArrayLength(Output.StdOut) - 1 do
@@ -373,7 +373,7 @@ begin
   StartFailed := (Code = StatusDllNotFound) or (Code = StatusInvalidImageFormat) or (Code = StatusDllInitFailed)
     or (Code = StatusEntryPointNotFound) or (Code = StatusOrdinalNotFound);
   if StartFailed then
-    Log('Self-check: MDM could not start (Windows'' loader)');
+    Log('Self-check: LDM could not start (Windows'' loader)');
   for I := 0 to GetArrayLength(Needs) - 1 do
     if (StartFailed and Needs[I].OnStartFailure) or (not StartFailed and (Needs[I].Code = Code)) then
     begin
@@ -464,13 +464,13 @@ begin
   end;
   Log(Format('Self-check: %s ended with %d', [Needs[N].FileName, Code]));
   if Code = ErrorSuccessRebootRequired then
-    Log('Self-check: Microsoft''s runtime asks for a restart to finish cleaning up; MDM doesn''t need it')
+    Log('Self-check: Microsoft''s runtime asks for a restart to finish cleaning up; LDM doesn''t need it')
   { 0: installed; 1638: a newer one was there; 1602: the user stopped it. }
   else if (Code <> 0) and (Code <> 1638) and (Code <> 1602) then
     MsgBox(FmtMessage(CustomMessage('NeedInstallFailed'), [IntToStr(Code)]), mbError, MB_OK);
 end;
 
-procedure CheckMdmCanRun;
+procedure CheckLDMCanRun;
 var
   Code, N, Round: Integer;
   Started, Again: Boolean;
@@ -513,7 +513,7 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
-    CheckMdmCanRun;
+    CheckLDMCanRun;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
@@ -521,26 +521,27 @@ var
   Value, Data: String;
   Code: Integer;
 begin
-  Data := ExpandConstant('{userappdata}\misterdownloadmanager');
+  Data := ExpandConstant('{userappdata}\libredownloadmanager');
   if CurUninstallStep = usUninstall then
   begin
     ForgetIfOurs('Software\Classes\magnet', ExpandConstant('{app}\{#AppExe}'));
-    if RegQueryStringValue(HKA, 'Software\Classes\.torrent', '', Value) and (Value = 'MisterDownloadManager.torrent') then
+    if RegQueryStringValue(HKA, 'Software\Classes\.torrent', '', Value) and (Value = 'libredownloadmanager.torrent') then
       RegDeleteValue(HKA, 'Software\Classes\.torrent', '');
     { Default apps (#1091): what the app registered for this user (Torrent settings' switch),
       also when this install was everyone's. }
-    if RegQueryStringValue(HKCU, 'Software\RegisteredApplications', '{#AppName}', Value) and (CompareText(Value, 'Software\MisterDownloadManager\Capabilities') = 0) then
+    if RegQueryStringValue(HKCU, 'Software\RegisteredApplications', '{#AppName}', Value) and (CompareText(Value, 'Software\libredownloadmanager\Capabilities') = 0) then
       RegDeleteValue(HKCU, 'Software\RegisteredApplications', '{#AppName}');
-    RegDeleteKeyIncludingSubkeys(HKCU, 'Software\MisterDownloadManager\Capabilities');
-    if RegQueryStringValue(HKCU, 'Software\Classes\MisterDownloadManager.Magnet\shell\open\command', '', Value) and (Pos(Lowercase(ExpandConstant('{app}\{#AppExe}')), Lowercase(Value)) > 0) then
-      RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\MisterDownloadManager.Magnet');
+    RegDeleteKeyIncludingSubkeys(HKCU, 'Software\libredownloadmanager\Capabilities');
+    if RegQueryStringValue(HKCU, 'Software\Classes\libredownloadmanager.Magnet\shell\open\command', '', Value) and (Pos(Lowercase(ExpandConstant('{app}\{#AppExe}')), Lowercase(Value)) > 0) then
+      RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\libredownloadmanager.Magnet');
     RemoveData := False;
     if DirExists(Data) and not UninstallSilent() then
       RemoveData := MsgBox(CustomMessage('KeepData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
-    { The sign-ins MDM keeps in Windows Credential Manager (only MDM's own entries). }
+    { The sign-ins LDM keeps in Windows Credential Manager (only LDM's own entries). }
     if RemoveData then
       Exec(ExpandConstant('{app}\{#AppExe}'), '--forget-sign-ins', '', SW_HIDE, ewWaitUntilTerminated, Code);
   end;
   if (CurUninstallStep = usPostUninstall) and RemoveData then
     DelTree(Data, True, True, True);
 end;
+

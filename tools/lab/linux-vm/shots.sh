@@ -1,19 +1,19 @@
 #!/bin/bash
-# One MDM window ready for a screenshot: MDM restarted with the language and mode set in its
+# One LDM window ready for a screenshot: LDM restarted with the language and mode set in its
 # settings, the window opened with `/show <name>` and raised; prints its frame on the screen as
 # "X Y W H" for the host to crop VirtualBox's screenshot to (vm.ps1 shot; capturing an OpenGL
 # window from inside the guest gives an empty image).
 #   shots.sh <label> <main|fileinfo|show name> <lang> <light|dark>   e.g. shots.sh base extension de dark
 . ~/lab/env.sh
 label=$1; show=$2; lang=$3; mode=$4
-app=$HOME/lab/bin/$label/misterdownloadmanager
-data=$HOME/.local/share/misterdownloadmanager
+app=$HOME/lab/bin/$label/libredownloadmanager
+data=$HOME/.local/share/libredownloadmanager
 pkill -x misterdownloadm; sleep 2
-# MDM_STATE: a saved list and settings put back first, so builds compared see the same list.
-[ -n "${MDM_STATE:-}" ] && cp "$MDM_STATE" "$data/downloads.json"
-# MDM_SEEN: the browsers whose extension reached MDM, "Name<TAB>version" lines with "\n"
+# LDM_STATE: a saved list and settings put back first, so builds compared see the same list.
+[ -n "${LDM_STATE:-}" ] && cp "$LDM_STATE" "$data/downloads.json"
+# LDM_SEEN: the browsers whose extension reached LDM, "Name<TAB>version" lines with "\n"
 # between (printf's %b turns them into real tabs and newlines).
-[ -n "${MDM_SEEN:-}" ] && printf '%b\n' "$MDM_SEEN" > "$data/extension-seen"
+[ -n "${LDM_SEEN:-}" ] && printf '%b\n' "$LDM_SEEN" > "$data/extension-seen"
 python3 - "$data/downloads.json" "$lang" "$mode" <<'PY'
 import json, sys
 p, lang, mode = sys.argv[1:4]
@@ -51,3 +51,4 @@ timeout 5 wmctrl -i -a "$win"; sleep 1
 read -r l r top b < <(timeout 5 xprop -id "$win" _NET_FRAME_EXTENTS | grep -o '[0-9]\+' | tr '\n' ' ')
 timeout 5 xwininfo -id "$win" | awk -v l="${l:-0}" -v r="${r:-0}" -v t="${top:-0}" -v b="${b:-0}" '/Absolute upper-left X/ {x=$4} /Absolute upper-left Y/ {y=$4} /Width:/ {w=$2} /Height:/ {h=$2}
    END {print x - l, y - t, w + l + r, h + t + b}'
+

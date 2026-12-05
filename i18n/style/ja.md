@@ -1,4 +1,4 @@
-<!-- How Japanese writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Japanese writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - ボタンは短い動作名で表します。動詞の「〜する」形より、名詞形や動作名を優先します。 (［ダウンロード］; ［一時停止］)
 - メニュー項目も簡潔な動作名にします。ボタンと同じ機能には同じ表現を使います。 (［ファイル］>［開く］; ［ダウンロードを再開］)
 - チェック ボックスのラベルは選択肢や設定内容を示す句にします。操作を命令する形にはしません。 (ダウンロード完了後にファイルを開く; プロキシ サーバーを使用する)
@@ -19,3 +19,4 @@
 - プレースホルダー、書式指定子、変数は変更せず、周囲の日本語だけを自然に調整します。 ({n} 件をダウンロード中; {file} を保存できませんでした。)
 - 同じ操作や状態には、画面全体で同じ用語を使います。特に一時停止・停止・再開を区別します。 (一時停止; 停止)
 - 説明が必要な場合は、曖昧な略語や英語の断片を避け、ユーザーが次に取る操作を明確にします。 (接続できません。ネットワーク設定を確認してください。)
+

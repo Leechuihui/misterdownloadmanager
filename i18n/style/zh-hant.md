@@ -1,4 +1,4 @@
-<!-- How Chinese (Traditional) writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Chinese (Traditional) writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - 命令、按鈕與功能表項目使用精簡的動作詞或動詞片語；同一動作在各處用詞一致，不加句號。 (Download → 下載; Pause → 暫停)
 - 核取方塊標籤描述啟用後的選項或狀態，簡潔明確；不要寫成對使用者的指令。 (Start automatically → 自動啟動; Play a sound when complete → 完成時播放音效)
 - 以「您」稱呼使用者，採親切、清楚、尊重的語氣；避免過度正式或口語化。 (您可以在此變更下載位置。; 請選取要下載的檔案。)
@@ -16,3 +16,4 @@
 - 依中文習慣安排語序：時間、地點或條件置於動作前；避免照搬英文的修飾語順序。 (Download to this folder → 下載至此資料夾; Start after download completes → 下載完成後啟動)
 - 優先使用臺灣繁體中文中慣用的譯名；只有在沒有自然、通用譯法時才保留外來詞，產品名稱與必要縮寫除外。 (folder → 資料夾（不用「文件夾」）; URL → URL)
 - 保留格式化標記、變數與其大小寫；依中文語序調整句子時，不翻譯或拆分標記。 (Saved to {folder} → 已儲存至 {folder}; Error: {error} → 錯誤：{error})
+

@@ -2,11 +2,11 @@
 //! the files beside it) ask of the app, and what the app asks of them.
 //!
 //! The browser is Android's WebView in an activity of its own, drawn with Android's views in
-//! MDM's colours (see android/README.md, "The browser"): pages, tabs, the address bar and its
+//! LDM's colours (see android/README.md, "The browser"): pages, tabs, the address bar and its
 //! shield are Kotlin's. The app's side is here:
 //! - every word the browser shows, in the interface's language ([`texts_json`]);
 //! - a download the browser caught (its name, type, size, cookies, user agent and page), handed
-//!   to MDM's engine as the desktop's browser extension hands one ([`download`]); a video page,
+//!   to LDM's engine as the desktop's browser extension hands one ([`download`]); a video page,
 //!   to the Download video window, where its quality is chosen ([`video`]);
 //! - what the Google Play edition doesn't offer (YouTube, edition.rs): asked before the
 //!   browser offers a download or a video ([`refused`]), and again where the download is added;
@@ -165,14 +165,14 @@ pub fn act(what: Action) -> Result<(), String> {
     crate::android::browser_call(op, None, None).map(|_| ())
 }
 
-/// The browser's bottom bar chose another of MDM's pages (`downloads`, `queues`, `settings`):
-/// MDM's screen shows it as it comes to the front, the browser's tabs kept as they are.
+/// The browser's bottom bar chose another of LDM's pages (`downloads`, `queues`, `settings`):
+/// LDM's screen shows it as it comes to the front, the browser's tabs kept as they are.
 pub fn show_tab(name: &str) {
     crate::android::show_tab(name);
 }
 
 /// A video page went from the browser to Download video: when that closes, the browser comes
-/// back (Back from it returns to the page, not to MDM's last page).
+/// back (Back from it returns to the page, not to LDM's last page).
 pub static FROM_BROWSER: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// What the browser says when it is in front again ([`take_notice`]): Download video, opened
@@ -202,16 +202,16 @@ pub fn refused(address: &str) -> Option<String> {
     crate::edition::refused(address)
 }
 
-/// MDM's Look as the app last said it ([`note_look`]): 0 as the phone is, 1 light, 2 dark.
+/// LDM's Look as the app last said it ([`note_look`]): 0 as the phone is, 1 light, 2 dark.
 static LOOK: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
-/// MDM's Look now (Settings → Look: as the phone is, light or dark), for the browser, whose
+/// LDM's Look now (Settings → Look: as the phone is, light or dark), for the browser, whose
 /// screen is Android's own and reads it from [`texts_json`] (#2478). The app says it each frame.
 pub fn note_look(look: crate::phonebrowser::Look) {
     LOOK.store(look as u8, std::sync::atomic::Ordering::Relaxed);
 }
 
-/// MDM's Look ([`note_look`]): what Settings → Look chose.
+/// LDM's Look ([`note_look`]): what Settings → Look chose.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Look {
     Phone = 0,
@@ -247,7 +247,7 @@ pub struct Caught {
     pub user_agent: Option<String>,
     /// From a private tab: not written to the saved list (as a private window's download).
     pub private: bool,
-    /// Asked first in MDM's own Add a link sheet (its name, size, Save to, Start / Later), as
+    /// Asked first in LDM's own Add a link sheet (its name, size, Save to, Start / Later), as
     /// a link added in the app is: a download the page started, a link or an image chosen.
     /// Without it, added and started at once (Video found's "Download this file").
     pub ask: bool,
@@ -256,10 +256,10 @@ pub struct Caught {
 impl Caught {
     /// The command the app's command channel takes for it: added and started at once, as the
     /// extension's download is, or shown first in the Add a link sheet ([`Caught::ask`]).
-    fn command(self) -> mdm_ipc::Command {
+    fn command(self) -> LDM_ipc::Command {
         let blank = |s: Option<String>| s.filter(|v| !v.trim().is_empty());
         let page = blank(self.page);
-        mdm_ipc::Command {
+        LDM_ipc::Command {
             url: Some(self.url),
             name: blank(self.name)
                 .map(|n| plain_name(&n))
@@ -299,7 +299,7 @@ fn plain_name(name: &str) -> String {
     }
 }
 
-/// A download the browser caught ([`Caught`] as JSON), to MDM: it starts at once and shows in
+/// A download the browser caught ([`Caught`] as JSON), to LDM: it starts at once and shows in
 /// Downloads under its own name. Err: why not (this edition doesn't download from there, or the
 /// browser sent something unreadable), in the interface's language when it is for the person.
 pub fn download(json: &str) -> Result<(), String> {
@@ -308,13 +308,13 @@ pub fn download(json: &str) -> Result<(), String> {
         || caught.url.starts_with("https://")
         || caught.url.starts_with("ftp://"))
     {
-        // i18n: the phone's browser: a page's download MDM can't take (made by the page itself, a blob: or data: address)
-        return Err(crate::i18n::t("This download is made by the page itself, and can't be handed to Mister Download Manager.").to_owned());
+        // i18n: the phone's browser: a page's download LDM can't take (made by the page itself, a blob: or data: address)
+        return Err(crate::i18n::t("This download is made by the page itself, and can't be handed to 自由高速下载器.").to_owned());
     }
     if let Some(why) = refused(&caught.url).or_else(|| caught.page.as_deref().and_then(refused)) {
         return Err(why);
     }
-    // Asked in MDM's sheet: once it is answered (Start, Later, Cancel, a duplicate's question),
+    // Asked in LDM's sheet: once it is answered (Start, Later, Cancel, a duplicate's question),
     // the app goes back to the page, as from Download video (phonesystem.rs).
     if caught.ask {
         FROM_BROWSER.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -351,7 +351,7 @@ pub fn video(json: &str) -> Result<(), String> {
 /// [`video`]'s command: the stream the page played when it played one (yt-dlp reads no
 /// player's code, so the page alone has "no video" on it, #2479), else the page; the page is
 /// the referrer either way.
-fn video_command(v: Video) -> Result<mdm_ipc::Command, String> {
+fn video_command(v: Video) -> Result<LDM_ipc::Command, String> {
     let web = |s: &str| s.starts_with("http://") || s.starts_with("https://");
     if !web(&v.page) {
         return Err("not a web page".into());
@@ -361,7 +361,7 @@ fn video_command(v: Video) -> Result<mdm_ipc::Command, String> {
     }
     let blank = |s: Option<String>| s.filter(|v| !v.trim().is_empty());
     let stream = v.stream.filter(|s| web(s)).filter(|s| refused(s).is_none());
-    Ok(mdm_ipc::Command {
+    Ok(LDM_ipc::Command {
         video_page: Some(stream.unwrap_or_else(|| v.page.clone())),
         video_title: blank(v.title),
         page_url: Some(v.page.clone()),
@@ -373,7 +373,7 @@ fn video_command(v: Video) -> Result<mdm_ipc::Command, String> {
     })
 }
 
-/// A block list (EasyList, EasyPrivacy) downloaded with MDM's own engine into `to`, put in place
+/// A block list (EasyList, EasyPrivacy) downloaded with LDM's own engine into `to`, put in place
 /// whole once it is there and reads as a filter list (a captive portal's page is not one). The
 /// browser's lists thread calls it; Err says why not.
 pub fn fetch_list(url: &str, to: &std::path::Path) -> Result<(), String> {
@@ -529,7 +529,7 @@ impl crate::app::phone::BrowserSettings for SettingsRows {
     }
 }
 
-/// A page's address handed to MDM's Add link (the browser's menu, "Add to MDM").
+/// A page's address handed to LDM's Add link (the browser's menu, "Add to LDM").
 pub fn add_link(url: &str) {
     crate::android::links_given(url);
 }
@@ -546,7 +546,7 @@ pub fn texts_json() -> String {
         "Browser",
         "Queues",
         "Settings",
-        // i18n: the phone's browser: the snackbar's button after a download started: show it in MDM's Downloads
+        // i18n: the phone's browser: the snackbar's button after a download started: show it in LDM's Downloads
         "View",
         // i18n: the phone's browser: a button over a private tab: close every private tab (their history and cookies go)
         "Close private tabs",
@@ -604,15 +604,15 @@ pub fn texts_json() -> String {
         "Desktop site",
         // i18n: the phone's browser's menu: open the page in another app (another browser)
         "Open in another app",
-        // i18n: the phone's browser's menu: hand the page's address to MDM's Add link
-        "Add to MDM",
+        // i18n: the phone's browser's menu: hand the page's address to LDM's Add link
+        "Add to LDM",
         // i18n: the phone's browser's menu: copy the page's address
         "Copy address",
         // i18n: the phone's browser's menu: the pages seen
         "History",
         // i18n: the phone's browser's menu: the browser's settings
         "Settings",
-        // i18n: the phone's browser's menu: back to MDM's downloads
+        // i18n: the phone's browser's menu: back to LDM's downloads
         "Downloads",
         // i18n: the phone's browser: find in page's hint
         "Find in page",
@@ -694,7 +694,7 @@ pub fn texts_json() -> String {
         "Requests on this page: {n}",
         // i18n: the phone's browser: a chip over the page: a video was found
         "Video found",
-        // i18n: the phone's browser: Video found's sheet: download the page's video file itself, with MDM (no helper needed)
+        // i18n: the phone's browser: Video found's sheet: download the page's video file itself, with LDM (no helper needed)
         "Download this file",
         // i18n: the phone's browser: Video found's sheet: open Download video for the page's qualities and formats (yt-dlp)
         "More qualities and formats",
@@ -705,13 +705,13 @@ pub fn texts_json() -> String {
         "{n} KB",
         "{n} MB",
         "{n} GB",
-        // i18n: the phone's browser: the download sheet: a button, download with MDM
+        // i18n: the phone's browser: the download sheet: a button, download with LDM
         "Download",
         // i18n: the phone's browser: a button, cancel
         "Cancel",
-        // i18n: the phone's browser: a snackbar once a download was handed to MDM; {name} = the file name
+        // i18n: the phone's browser: a snackbar once a download was handed to LDM; {name} = the file name
         "Downloading {name}",
-        // i18n: the phone's browser: a snackbar's button, show MDM's downloads
+        // i18n: the phone's browser: a snackbar's button, show LDM's downloads
         "Show",
         // i18n: the phone's browser: a link's long-press sheet: open it in a new tab
         "Open in new tab",
@@ -721,9 +721,9 @@ pub fn texts_json() -> String {
         "Copy link",
         // i18n: the phone's browser: a link's long-press sheet: share its address
         "Share link",
-        // i18n: the phone's browser: a link's long-press sheet: download it with MDM
+        // i18n: the phone's browser: a link's long-press sheet: download it with LDM
         "Download link",
-        // i18n: the phone's browser: an image's long-press sheet: download it with MDM
+        // i18n: the phone's browser: an image's long-press sheet: download it with LDM
         "Download image",
         // i18n: the phone's browser: a snackbar: an address copied
         "Copied",
@@ -779,7 +779,7 @@ pub fn texts_json() -> String {
             serde_json::Value::String(crate::i18n::t(en).to_owned()),
         );
     }
-    // MDM's Look, which the browser's own bars follow (#2478): `dark`, `light`, or `system` (as
+    // LDM's Look, which the browser's own bars follow (#2478): `dark`, `light`, or `system` (as
     // the phone is).
     map.insert(
         "__look".to_owned(),
@@ -818,7 +818,7 @@ mod tests {
     #[test]
     fn every_text_the_browser_shows_is_listed() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../android/app/src/main/java/com/misterdownloadmanager/android");
+            .join("../../android/app/src/main/java/com/libredownloadmanager/android");
         let json: serde_json::Value = serde_json::from_str(&texts_json()).unwrap();
         let listed = json.as_object().unwrap();
         let mut missing = Vec::new();
@@ -962,9 +962,9 @@ mod tests {
         assert!(ENGINES.iter().all(|e| e.search.contains("{q}")));
     }
 
-    /// #2478: the browser's bars follow MDM's Look, which the app says each frame.
+    /// #2478: the browser's bars follow LDM's Look, which the app says each frame.
     #[test]
-    fn the_browser_is_told_mdms_look() {
+    fn the_browser_is_told_LDMs_look() {
         let look_now = || {
             let json: serde_json::Value = serde_json::from_str(&texts_json()).unwrap();
             json["__look"].as_str().unwrap().to_owned()
@@ -977,3 +977,4 @@ mod tests {
         assert_eq!(look_now(), "system");
     }
 }
+

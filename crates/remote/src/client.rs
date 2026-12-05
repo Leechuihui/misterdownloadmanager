@@ -1,6 +1,6 @@
-//! Sending to another MDM (#2141): this MDM pairs with another one's remote control, as a
+//! Sending to another LDM (#2141): this LDM pairs with another one's remote control, as a
 //! phone's browser or the browser add-on does (its code, `POST /api/pair`), and then hands it
-//! downloads: an address with what the request needs (`POST /api/add`), or, for what that MDM's
+//! downloads: an address with what the request needs (`POST /api/add`), or, for what that LDM's
 //! edition doesn't download itself and for downloads finished here, the file itself (`POST
 //! /api/file`, resumable, checked by its SHA-256 at the end).
 //!
@@ -9,8 +9,8 @@
 //!   place. A QR code's `fp=` gives the pin before the first connection.
 //! * Only local network addresses (and this computer's own): never an address the internet
 //!   reaches, whatever was typed.
-//! * The paired MDMs (`remote/peers.json`, readable by the user only) keep the token each gave.
-//!   Cookies go only to a paired MDM, in the request's body, and are never logged.
+//! * The paired LDMs (`remote/peers.json`, readable by the user only) keep the token each gave.
+//!   Cookies go only to a paired LDM, in the request's body, and are never logged.
 
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
@@ -23,7 +23,7 @@ use sha2::Digest;
 
 use crate::edition::Edition;
 
-/// The protocol version this MDM speaks (`GET /api/about`'s `protocol`).
+/// The protocol version this LDM speaks (`GET /api/about`'s `protocol`).
 pub const PROTOCOL: u32 = 1;
 /// One piece of a file handed over.
 pub const CHUNK: usize = 4 << 20;
@@ -34,7 +34,7 @@ const CONNECT: Duration = Duration::from_secs(5);
 /// Tries for one piece before the handover stops (it resumes from there when sent again).
 const TRIES: u32 = 4;
 
-/// Another MDM this one sends to.
+/// Another LDM this one sends to.
 #[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Peer {
     /// Its id here (Remove names it).
@@ -101,7 +101,7 @@ pub struct Send {
     pub url: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub referer: Option<String>,
-    /// The `Cookie` header the download needs (the browser's): to the paired MDM only.
+    /// The `Cookie` header the download needs (the browser's): to the paired LDM only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cookies: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -126,7 +126,7 @@ pub enum Error {
     /// It shows no pairing code now.
     NoCode,
     TooSoon,
-    /// It unpaired this MDM (its token is refused): removed here too.
+    /// It unpaired this LDM (its token is refused): removed here too.
     Unpaired,
     /// Its edition doesn't download from this site ([`Edition::refuses`]): send the file.
     Refuses(String),
@@ -264,7 +264,7 @@ impl rustls::client::danger::ServerCertVerifier for Pinned {
     }
 }
 
-/// A client for one MDM: its certificate pinned to `want` (or recorded in `seen` when none).
+/// A client for one LDM: its certificate pinned to `want` (or recorded in `seen` when none).
 fn client(
     want: Option<String>,
     seen: Arc<Mutex<Option<String>>>,
@@ -297,7 +297,7 @@ fn client(
 const MAX_ANSWER: usize = 64 << 10;
 
 /// A client that trusts only the certificate whose SHA-256 is `fingerprint` (`AB:CD:…` or hex),
-/// its signature checked, as every connection to a paired MDM is: for whoever speaks the API
+/// its signature checked, as every connection to a paired LDM is: for whoever speaks the API
 /// itself (the phone's app, tests).
 pub fn pinned_client(fingerprint: &str) -> Result<reqwest::Client, Error> {
     client(Some(plain_fingerprint(fingerprint)), Arc::default())
@@ -344,9 +344,9 @@ fn code_of(body: &serde_json::Value) -> String {
         .to_owned()
 }
 
-/// Pair with the MDM at `typed` with the code it shows, under the name `name` (pake.rs): SPAKE2
+/// Pair with the LDM at `typed` with the code it shows, under the name `name` (pake.rs): SPAKE2
 /// over the code, which never crosses the network, both certificates bound into the proofs.
-/// `own_fp`: this MDM's own certificate's fingerprint (hex); `pin`: the other's when known
+/// `own_fp`: this LDM's own certificate's fingerprint (hex); `pin`: the other's when known
 /// beforehand (a QR code's `fp=`). The other is pinned only once its proof checks out over the
 /// certificate this connection saw: a relay between the two can't be pinned.
 pub async fn pair(
@@ -457,7 +457,7 @@ fn for_peer(peer: &Peer) -> Result<(reqwest::Client, Seen), Error> {
     Ok((client(Some(peer.fingerprint.clone()), seen.clone())?, seen))
 }
 
-/// An answer that means the token is refused (it unpaired this MDM).
+/// An answer that means the token is refused (it unpaired this LDM).
 fn unpaired(status: u16) -> bool {
     status == 401
 }
@@ -665,7 +665,7 @@ pub async fn forget(peer: &Peer) {
         .await;
 }
 
-/// The MDMs this one sends to (`remote/peers.json`, readable by the user only).
+/// The LDMs this one sends to (`remote/peers.json`, readable by the user only).
 pub struct Peers {
     path: Option<PathBuf>,
     list: Vec<Peer>,
@@ -686,9 +686,9 @@ impl Peers {
             && let Ok(json) = serde_json::to_vec_pretty(&self.list)
         {
             if let Some(dir) = path.parent() {
-                let _ = mdm_ipc::private_dir(dir);
+                let _ = LDM_ipc::private_dir(dir);
             }
-            if let Err(e) = mdm_ipc::private_write(path, &json) {
+            if let Err(e) = LDM_ipc::private_write(path, &json) {
                 tracing::warn!("send to device: the paired devices could not be saved: {e}");
             }
         }
@@ -702,7 +702,7 @@ impl Peers {
         self.list.iter().find(|p| p.id == id).cloned()
     }
 
-    /// Keep `peer`: one entry per MDM (its install, else its address), the newest pairing.
+    /// Keep `peer`: one entry per LDM (its install, else its address), the newest pairing.
     pub fn add(&mut self, peer: Peer) {
         self.list.retain(|p| {
             !((!peer.instance.is_empty() && p.instance == peer.instance) || p.url == peer.url)
@@ -793,3 +793,4 @@ mod tests {
         assert_eq!(p.get("b").unwrap().edition, Edition::Play);
     }
 }
+

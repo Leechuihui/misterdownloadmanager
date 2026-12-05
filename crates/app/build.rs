@@ -19,9 +19,9 @@ fn main() {
     if windows && std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
         println!("cargo:rustc-link-arg-bins=/SUBSYSTEM:WINDOWS,5.02");
         // OpenGL's DLL is loaded at its first use, not as the program starts (#476): where there
-        // is no graphics card, MDM can load Mesa's software OpenGL (llvmpipe) from its data
+        // is no graphics card, LDM can load Mesa's software OpenGL (llvmpipe) from its data
         // folder first, and every OpenGL call goes to it (win32.rs `load_mesa`). Loaded at
-        // start, Windows' own would be the one in use, whatever MDM loaded after.
+        // start, Windows' own would be the one in use, whatever LDM loaded after.
         println!("cargo:rustc-link-arg-bins=/DELAYLOAD:opengl32.dll");
         println!("cargo:rustc-link-arg-bins=delayimp.lib");
     }
@@ -29,20 +29,20 @@ fn main() {
     // Linux or macOS); winresource builds on Windows only.
     #[cfg(windows)]
     if windows {
-        println!("cargo:rerun-if-changed=assets/icons/app/mdm.ico");
+        println!("cargo:rerun-if-changed=assets/icons/app/LDM.ico");
         let mut res = winresource::WindowsResource::new();
         // The four numbers Windows compares (`0.5.65535.1` for 0.6.0-pre.1, `0.6.0.0` for 0.6.0:
         // a release is never older than its pre-releases); the texts say the version itself.
-        let v = mdm_version::Version::current();
+        let v = LDM_version::Version::current();
         let [a, b, c, d] = v.win4().map(u64::from);
         let packed = (a << 48) | (b << 32) | (c << 16) | d;
         res.set_version_info(winresource::VersionInfo::FILEVERSION, packed)
             .set_version_info(winresource::VersionInfo::PRODUCTVERSION, packed)
             .set("FileVersion", &v.display())
             .set("ProductVersion", &v.display());
-        res.set_icon("assets/icons/app/mdm.ico")
-            .set("ProductName", "Mister Download Manager")
-            .set("FileDescription", "Mister Download Manager")
+        res.set_icon("assets/icons/app/LDM.ico")
+            .set("ProductName", "自由高速下载器")
+            .set("FileDescription", "自由高速下载器")
             .set("CompanyName", "Ahmed Nefzaoui")
             .set(
                 "LegalCopyright",
@@ -57,7 +57,7 @@ fn main() {
 }
 
 /// Embed every translation catalog, `i18n/<locale>.tsv` at the repository root (craft-i18n's
-/// format; D-019), each language packed on its own, so MDM unpacks only the one it shows
+/// format; D-019), each language packed on its own, so LDM unpacks only the one it shows
 /// (`i18n::load`, #2445; all of them unpacked took 22 MB):
 ///
 /// - `OUT_DIR/catalogs.br`: brotli streams (quality 11) one after the other. First the context
@@ -232,7 +232,7 @@ fn languages(root: &std::path::Path) {
     std::fs::write(out, format!("&[\n{}\n]\n", rows.join("\n"))).unwrap();
 }
 
-/// The commit this is built from (`MDM_COMMIT`, "unknown" outside a git checkout), for Help →
+/// The commit this is built from (`LDM_COMMIT`, "unknown" outside a git checkout), for Help →
 /// About and problem reports.
 fn commit() {
     println!("cargo:rerun-if-changed=../../.git/HEAD");
@@ -245,5 +245,6 @@ fn commit() {
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
         .filter(|h| !h.is_empty())
         .unwrap_or_else(|| "unknown".into());
-    println!("cargo:rustc-env=MDM_COMMIT={hash}");
+    println!("cargo:rustc-env=LDM_COMMIT={hash}");
 }
+

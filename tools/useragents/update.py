@@ -11,9 +11,9 @@ with (#2559). Only User-Agents proven to work on real videos are published.
      out (https://product-details.mozilla.org/1.0/).
    Each is written the way the browser sends it today: Chrome's reduced one
    (`Chrome/<major>.0.0.0`), Firefox's (`rv:<major>.0 ... Firefox/<major>.0`).
-2. `probe`: in one environment (a yt-dlp build MDM ships, on its system), each test video of
+2. `probe`: in one environment (a yt-dlp build LDM ships, on its system), each test video of
    tools/useragents/videos.json is looked up with yt-dlp's own User-Agent (the baseline), then
-   as each candidate, the way MDM looks a video up (`-J`, metadata only, never a download). A
+   as each candidate, the way LDM looks a video up (`-J`, metadata only, never a download). A
    failure is tried once more after a pause. Look-ups are spaced a few seconds apart.
 3. `gate`: the probes' results from every environment decide what is published
    (tools/useragents/gate.py says how). The file is rewritten only when the published
@@ -25,7 +25,7 @@ with (#2559). Only User-Agents proven to work on real videos are published.
     python tools/useragents/update.py gate --candidates c.json --results <folder> \\
         --expect windows,macos,linux,android --state state.json --report report.md --alert alert.md
 
-The file is data only, read by MDM (crates/tools/src/agents.rs, which checks every entry again
+The file is data only, read by LDM (crates/tools/src/agents.rs, which checks every entry again
 and ignores the fields it doesn't know), newest first. The daily workflow
 .github/workflows/user-agents.yml runs all three and opens a pull request when it changed.
 """
@@ -75,7 +75,7 @@ RETRY_PAUSE = 30
 
 
 def get_json(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "MisterDownloadManager-tools"})
+    request = urllib.request.Request(url, headers={"User-Agent": "libredownloadmanager-tools"})
     with urllib.request.urlopen(request, timeout=30) as answer:
         return json.load(answer)
 
@@ -172,7 +172,7 @@ def has_formats(info):
 
 
 def look_up_once(program, url, ua, js_runtime):
-    """One look-up the way MDM makes it (crates/tools/src/resolve.rs, look_up_as): (ok, error)."""
+    """One look-up the way LDM makes it (crates/tools/src/resolve.rs, look_up_as): (ok, error)."""
     args = list(program) + [
         "--ignore-config",
         "--no-update",
@@ -183,7 +183,7 @@ def look_up_once(program, url, ua, js_runtime):
         "1:1",
         "--socket-timeout",
         "20",
-        # Its messages in UTF-8 on every system, as MDM asks (Windows' console page otherwise).
+        # Its messages in UTF-8 on every system, as LDM asks (Windows' console page otherwise).
         "--encoding",
         "utf-8",
     ]
@@ -215,7 +215,7 @@ def look_up_once(program, url, ua, js_runtime):
 
 def look_up(program, url, ua, js_runtime, log, sleep=time.sleep, once=look_up_once):
     """A look-up, tried once more after RETRY_PAUSE when it fails (sites and networks fail now
-    and then; this is a measurement, not a test of MDM). Both tries are said in the log."""
+    and then; this is a measurement, not a test of LDM). Both tries are said in the log."""
     ok, error = once(program, url, ua, js_runtime)
     if ok:
         return {"ok": True, "tries": 1}
@@ -434,3 +434,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+

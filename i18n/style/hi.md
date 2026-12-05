@@ -1,4 +1,4 @@
-<!-- How Hindi writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Hindi writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Commands and action buttons use a respectful imperative; do not add “कृपया” unless the source explicitly expresses politeness. Menu commands use the same form, usually with the object first. (डाउनलोड करें; फ़ाइल खोलें)
 - Checkbox labels describe an option or state rather than addressing the user. Use a concise noun phrase or infinitive. (डाउनलोड पूरा होने पर सूचना दिखाना; Windows के साथ प्रारंभ करें)
 - Address the user as “आप” and use respectful verb forms. Avoid “तुम” and conversational or overly formal honorifics. (क्या आप डाउनलोड हटाना चाहते हैं?; आपकी सेटिंग्स सहेजी गईं)
@@ -18,3 +18,4 @@
 - Distinguish pausing from stopping and resuming: a pause is temporary; stopping ends the current action. (डाउनलोड रोकें (अस्थायी रूप से); डाउनलोड बंद करें)
 - Use “स्थिति” or a clear noun phrase for a status, not an imperative. Avoid adding a subject or explanation that the source does not contain. (स्थिति: डाउनलोड हो रहा है; तैयार)
 - Keep UI terminology consistent across screens, menus, notifications, and logs; do not alternate between a loanword and a synonym for the same feature. (सेटिंग्स; डाउनलोड रोकें)
+

@@ -1,4 +1,4 @@
-"""A folder served over HTTP with byte ranges, for checking a built MDM where no lab server was built
+"""A folder served over HTTP with byte ranges, for checking a built LDM where no lab server was built
 (dmg-check.sh tests the release's .dmg on a runner that builds nothing). Python's standard library
 only; 127.0.0.1 only.
 
@@ -57,3 +57,4 @@ if __name__ == "__main__":
     folder, port = sys.argv[1], int(sys.argv[2])
     os.chdir(folder)
     http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+

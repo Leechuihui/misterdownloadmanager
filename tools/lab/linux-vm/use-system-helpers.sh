@@ -1,6 +1,6 @@
 #!/bin/bash
-# MDM uses the system's yt-dlp, ffmpeg and gallery-dl as the person's own copies (Helpers' programs.json).
-d=~/.local/share/misterdownloadmanager/tools; mkdir -p $d
+# LDM uses the system's yt-dlp, ffmpeg and gallery-dl as the person's own copies (Helpers' programs.json).
+d=~/.local/share/libredownloadmanager/tools; mkdir -p $d
 python3 - "$d/programs.json" <<'PY'
 import json, subprocess, shutil, sys
 def v(cmd, args):
@@ -12,3 +12,4 @@ p = {k: x for k, x in {"yt-dlp": v("yt-dlp", ["--version"]), "ffmpeg": v("ffmpeg
 open(sys.argv[1], "w").write(json.dumps(p))
 print(p)
 PY
+

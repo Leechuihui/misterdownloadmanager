@@ -12,7 +12,7 @@
 //!   with the secret like any other. Pages let in get CORS headers (and Chrome's private network
 //!   preflight answered); others get none, so their scripts can't read an answer either. Only a
 //!   program on this computer may choose any folder; pages and add-ons get the local network's
-//!   rule (MDM's download folders only).
+//!   rule (LDM's download folders only).
 //! * A caller that sent a wrong secret is paced: nothing it sends is read for a second. A caller
 //!   is its address (an `Origin` is a program's to choose); only a page on this computer, whose
 //!   origin its browser sets, is paced apart, so a page that guesses slows only itself. Every
@@ -131,7 +131,7 @@ impl Caller {
         key(ip, matches!(self, Caller::Page(_)), self.origin())
     }
 
-    /// May choose any folder: a program on this computer, as MDM's command line can.
+    /// May choose any folder: a program on this computer, as LDM's command line can.
     fn local(&self, ip: IpAddr) -> bool {
         ip.is_loopback() && *self == Caller::Program
     }
@@ -183,14 +183,14 @@ async fn guard(s: S, req: Request, next: Next) -> Response {
         .unwrap_or_default()
         .to_owned();
     // DNS rebinding: a web page's own name pointed at this computer.
-    if !mdm_remote::addrs::host_allowed(mdm_remote::addrs::host_of(&host), &s.hosts) {
+    if !LDM_remote::addrs::host_allowed(LDM_remote::addrs::host_of(&host), &s.hosts) {
         return refused(StatusCode::MISDIRECTED_REQUEST, "unknown host");
     }
     let from = Caller::of(req.headers(), &host);
     if matches!(from, Caller::Page(_)) && !s.pages {
         return refused(
             StatusCode::FORBIDDEN,
-            "web pages may not call MDM (Options → Remote → aria2 RPC)",
+            "web pages may not call LDM (Options → Remote → aria2 RPC)",
         );
     }
     let preflight = req.method() == Method::OPTIONS;
@@ -489,3 +489,4 @@ mod tests {
         assert_eq!(body_limit(lan), MAX_LAN_BODY);
     }
 }
+

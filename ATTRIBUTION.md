@@ -11,24 +11,24 @@
 | *Big Buck Bunny* (the film in the README's pictures of the download button over a video; not in the app) | Blender Foundation, <https://peach.blender.org> | Creative Commons Attribution 3.0 | `docs/images/video-button-*.png` |
 | Browser logos: Chrome, Chromium, Edge, Edge Legacy, Internet Explorer, Brave, Vivaldi, Opera, Opera GX, Firefox, Safari and Yandex from browser-logos 75.0.1; Zen, LibreWolf, Floorp, Waterfox, Thorium and Helium from each browser's own repository (before each browser's name: the browser extension's window, the first start's setup, Options → General's browser list, Test browser integration and Options → Sites Logins' cookies list), unchanged | browser-logos: Cătălin Mariș and contributors, <https://github.com/alrra/browser-logos>; the others: each browser's makers, the file and commit of each in `crates/app/assets/browsers/SOURCES.txt` | browser-logos' files MIT — `crates/app/assets/browsers/LICENSE-browser-logos.txt`; the others as `SOURCES.txt` lists (GPL-3.0, MPL-2.0, BSD-3-Clause, or none stated). **The logos are trademarks of their respective owners, used only to identify the browsers.** | `crates/app/assets/browsers/` |
 | Silk icon set 1.3 (Categories tree) | Mark James, <http://www.famfamfam.com/lab/icons/silk/> | Creative Commons Attribution 2.5 — `crates/app/assets/icons/silk/readme.txt` | `crates/app/assets/icons/silk/` |
-| Fluent UI System Icons 1.1.345, 49 of its icons (the Metro theme's toolbar, categories, file types and title-bar buttons), recoloured white to be tinted | Microsoft Corporation, <https://github.com/microsoft/fluentui-system-icons> (commit 9eb184e) | MIT — `crates/app/assets/themes/metro/icons/LICENSE` | `crates/app/assets/themes/metro/icons/` (its magnet, Torrents, torrent-file and Hide to the notification area icons are MDM's own) |
-| adwaita-icon-theme 51.0, 50 of its icons (the Adwaita theme's toolbar, categories, file types and title-bar buttons), unchanged; its one-colour icons are drawn in the theme's text colour when read | The GNOME Project, <https://gitlab.gnome.org/GNOME/adwaita-icon-theme> (commit 70ecd52) | LGPL-3.0 (of LGPL-3.0 or CC BY-SA 3.0 US) — `crates/app/assets/themes/adwaita/icons/LICENSE`, `COPYING` | `crates/app/assets/themes/adwaita/icons/` (its PDF, torrent-file and Hide to the notification area icons are MDM's own) |
-| breeze-icons 6.31, 51 of its icons (the Breeze theme's toolbar, categories, file types and title-bar buttons), unchanged; its one-colour icons are drawn in the theme's text colour when read | Uri Herrera and the KDE Visual Design Group, <https://invent.kde.org/frameworks/breeze-icons> (commit 60ca517) | LGPL-3.0-or-later — `crates/app/assets/themes/breeze/icons/LICENSE` | `crates/app/assets/themes/breeze/icons/` (its PDF and Hide to the notification area icons are MDM's own) |
+| Fluent UI System Icons 1.1.345, 49 of its icons (the Metro theme's toolbar, categories, file types and title-bar buttons), recoloured white to be tinted | Microsoft Corporation, <https://github.com/microsoft/fluentui-system-icons> (commit 9eb184e) | MIT — `crates/app/assets/themes/metro/icons/LICENSE` | `crates/app/assets/themes/metro/icons/` (its magnet, Torrents, torrent-file and Hide to the notification area icons are LDM's own) |
+| adwaita-icon-theme 51.0, 50 of its icons (the Adwaita theme's toolbar, categories, file types and title-bar buttons), unchanged; its one-colour icons are drawn in the theme's text colour when read | The GNOME Project, <https://gitlab.gnome.org/GNOME/adwaita-icon-theme> (commit 70ecd52) | LGPL-3.0 (of LGPL-3.0 or CC BY-SA 3.0 US) — `crates/app/assets/themes/adwaita/icons/LICENSE`, `COPYING` | `crates/app/assets/themes/adwaita/icons/` (its PDF, torrent-file and Hide to the notification area icons are LDM's own) |
+| breeze-icons 6.31, 51 of its icons (the Breeze theme's toolbar, categories, file types and title-bar buttons), unchanged; its one-colour icons are drawn in the theme's text colour when read | Uri Herrera and the KDE Visual Design Group, <https://invent.kde.org/frameworks/breeze-icons> (commit 60ca517) | LGPL-3.0-or-later — `crates/app/assets/themes/breeze/icons/LICENSE` | `crates/app/assets/themes/breeze/icons/` (its PDF and Hide to the notification area icons are LDM's own) |
 
-The app icon (`art/Mister Download Manager.png`) was made for Mister Download Manager by its
+The app icon (`art/自由高速下载器.png`) was made for 自由高速下载器 by its
 author, Ahmed Nefzaoui, with ChatGPT (OpenAI's image generation); every icon size is built from
 it by `tools/icon/build_icon.py`.
 
 The Luna, Aero and Aqua themes' icons (`crates/app/assets/themes/luna/icons/`, `aero/icons/`,
-`aqua/icons/`) were drawn for Mister Download Manager, as were the Metro, Adwaita and Breeze
-icons named MDM's own above; each set's `SOURCES.txt` lists them.
+`aqua/icons/`) were drawn for 自由高速下载器, as were the Metro, Adwaita and Breeze
+icons named LDM's own above; each set's `SOURCES.txt` lists them.
 
 The README's block icons (`docs/images/icons/`: arrow, globe, gift, magnet) were made for it
 with OpenAI's GPT-5 Image Mini by `tools/readme/icons.py`, given the app icon as the style to follow.
 
-## Archive extraction (mdm-extract)
+## Archive extraction (LDM-extract)
 
-The libraries Link grabber's archive extraction is built on (all compatible with MDM's GPL-3.0):
+The libraries Link grabber's archive extraction is built on (all compatible with LDM's GPL-3.0):
 
 | Library | Licence | For |
 |---|---|---|
@@ -40,36 +40,36 @@ The libraries Link grabber's archive extraction is built on (all compatible with
 unRAR restriction for its RAR code), run as a separate program when the user has it installed.
 On the desktop it is neither bundled nor linked (the Android app carries it as its own
 program, below): UnRAR's licence doesn't allow its code in a GPL program, and a
-built-in 7z decoder with all of 7z's methods made MDM about 1 MB larger. (The one 7z archive MDM
+built-in 7z decoder with all of 7z's methods made LDM about 1 MB larger. (The one 7z archive LDM
 reads itself is Mesa's software renderer's, below, with only the methods it uses.)
 
 ## Mesa's software renderer (Windows, downloaded on request)
 
-Where no graphics card draws MDM's windows on Windows, MDM offers to download Mesa's software
-OpenGL, llvmpipe (#476). It is **not** shipped with MDM: it is downloaded only when you press
+Where no graphics card draws LDM's windows on Windows, LDM offers to download Mesa's software
+OpenGL, llvmpipe (#476). It is **not** shipped with LDM: it is downloaded only when you press
 **Download**, from the Windows builds of [pal1000/mesa-dist-win](https://github.com/pal1000/mesa-dist-win)
-(MIT), checked against MDM's signed list, and kept in MDM's data folder (`tools\mesa`).
+(MIT), checked against LDM's signed list, and kept in LDM's data folder (`tools\mesa`).
 
 | Software | Author | Licence | For |
 |---|---|---|---|
-| [Mesa](https://mesa3d.org) (its `opengl32.dll` and `libgallium_wgl.dll`, with llvmpipe) | The Mesa 3D authors, <https://gitlab.freedesktop.org/mesa/mesa> | MIT, <https://docs.mesa3d.org/license.html> | drawing MDM's windows on the processor |
+| [Mesa](https://mesa3d.org) (its `opengl32.dll` and `libgallium_wgl.dll`, with llvmpipe) | The Mesa 3D authors, <https://gitlab.freedesktop.org/mesa/mesa> | MIT, <https://docs.mesa3d.org/license.html> | drawing LDM's windows on the processor |
 | [LLVM](https://llvm.org), built into Mesa's `libgallium_wgl.dll` (llvmpipe's code generator) | The LLVM project | Apache-2.0 WITH LLVM-exception | the same |
 | mesa-dist-win, the Windows build of the two above | pal1000 and contributors | MIT, <https://github.com/pal1000/mesa-dist-win/blob/master/LICENSE> | the same |
-| [sevenz-rust2](https://crates.io/crates/sevenz-rust2) 0.27, built into MDM | its authors, <https://github.com/hasenbanck/sevenz-rust2> (a fork of sevenz-rust) | Apache-2.0 | unpacking that build's `.7z` archive (its LZMA, LZMA2 and BCJ2 only) |
+| [sevenz-rust2](https://crates.io/crates/sevenz-rust2) 0.27, built into LDM | its authors, <https://github.com/hasenbanck/sevenz-rust2> (a fork of sevenz-rust) | Apache-2.0 | unpacking that build's `.7z` archive (its LZMA, LZMA2 and BCJ2 only) |
 
-## Send to device (mdm-remote)
+## Send to device (LDM-remote)
 
-Finding the other MDMs on the local network (DNS-SD over multicast DNS) uses
+Finding the other LDMs on the local network (DNS-SD over multicast DNS) uses
 [mdns-sd](https://crates.io/crates/mdns-sd) 0.21 by Han Xu and its contributors (Apache-2.0 OR
 MIT), with [if-addrs](https://crates.io/crates/if-addrs) (MIT OR BSD-3-Clause),
 [socket-pktinfo](https://crates.io/crates/socket-pktinfo) (MIT) and
 [flume](https://crates.io/crates/flume) (Apache-2.0 OR MIT).
 
-## Torrents (mdm-torrent)
+## Torrents (LDM-torrent)
 
 Torrents run on [librqbit](https://github.com/ikatson/rqbit) by Igor Katson and its
-contributors (Apache-2.0), built from MDM's copy of it,
-[anefzaoui/rqbit](https://github.com/anefzaoui/rqbit), which adds MDM's own changes and these
+contributors (Apache-2.0), built from LDM's copy of it,
+[anefzaoui/rqbit](https://github.com/anefzaoui/rqbit), which adds LDM's own changes and these
 fixes taken from upstream ahead of its next release, each under Apache-2.0 by its author:
 
 | Author | Change (ikatson/rqbit pull request) |
@@ -88,16 +88,16 @@ System resources used at run time and **not** bundled: Windows fonts (Segoe UI, 
 Arial) and each system's own file-type icons (the Windows shell's, macOS Finder's, the Linux
 desktop's icon theme).
 
-MDM contains no artwork, text or code from Internet Download Manager (see the README).
+LDM contains no artwork, text or code from Internet Download Manager (see the README).
 
 ## The Android app (android/)
 
-What the APK carries besides MDM's own code, each fetched by the build from its source (see
+What the APK carries besides LDM's own code, each fetched by the build from its source (see
 `android/third_party/README.md`):
 
 | Component | Licence | For |
 |---|---|---|
-| [GameActivity](https://developer.android.com/games/agdk/game-activity) 4.4, AndroidX AppCompat 1.7 and Core 1.17 | Apache-2.0 | the activity MDM's interface is drawn in |
+| [GameActivity](https://developer.android.com/games/agdk/game-activity) 4.4, AndroidX AppCompat 1.7 and Core 1.17 | Apache-2.0 | the activity LDM's interface is drawn in |
 | [rustls-platform-verifier](https://github.com/rustls/rustls-platform-verifier)'s Android component | MIT OR Apache-2.0 | checking servers' certificates with Android's own trust store |
 | [AccessKit](https://accesskit.dev/)'s Android adapter (`accesskit_android` 0.9, with the small Java class file it embeds, built from its own `java/` source) | MIT OR Apache-2.0 | TalkBack and other screen readers reading the app's screens |
 | [AndroidX WebKit](https://developer.android.com/jetpack/androidx/releases/webkit) 1.12 | Apache-2.0 | the phone's browser: private tabs' own profile, the cosmetic filter's script, dark pages, where the phone's WebView has them |
@@ -105,4 +105,5 @@ What the APK carries besides MDM's own code, each fetched by the build from its 
 | [EasyList and EasyPrivacy](https://easylist.to/) (The EasyList authors) | GPL-3.0 or CC BY-SA 3.0, their choice | the block lists: not in the APK, downloaded by the app from easylist.to, unchanged, and brought up to date every four days |
 | [youtubedl-android](https://github.com/JunkFood02/youtubedl-android) 0.18.1's native files: Python, ffmpeg and ffprobe, QuickJS (not its Java code) | GPL-3.0 (the project); Python: PSF License; ffmpeg: LGPL-2.1-or-later or GPL, as the project builds it; QuickJS: MIT | video downloads (yt-dlp), in both editions |
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) 2026.11.23 (its release's zipapp) | Unlicense | the Google Play edition's video downloads, frozen in the APK (the full edition installs and updates its own) |
-| [7-Zip](https://www.7-zip.org/) 26.06's `7zz`, built from its source with the NDK | GNU LGPL-2.1, with the unRAR restriction for its RAR code; its `License.txt` is in the APK | 7z and RAR archives, run as its own program as on the desktop; `-Pmdm.sevenZipRar=false` builds it without the RAR code |
+| [7-Zip](https://www.7-zip.org/) 26.06's `7zz`, built from its source with the NDK | GNU LGPL-2.1, with the unRAR restriction for its RAR code; its `License.txt` is in the APK | 7z and RAR archives, run as its own program as on the desktop; `-PLDM.sevenZipRar=false` builds it without the RAR code |
+

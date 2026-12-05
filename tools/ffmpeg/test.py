@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MDM's own ffmpeg (tools/ffmpeg/build.sh) put through every command line MDM and yt-dlp run
+"""LDM's own ffmpeg (tools/ffmpeg/build.sh) put through every command line LDM and yt-dlp run
 with it: merging, the fix-ups, a live stream's recording (HLS over HTTP and HTTPS, AES-128),
 parts cut quickly and exactly, Audio only's formats, subtitles, chapters, covers, ffprobe's
 checks. A component missing from tools/ffmpeg/components.txt fails one of them.
@@ -17,7 +17,7 @@ ffmpeg and checks what it made with the build's ffprobe. Standard library only.
 emulator adb names, from a folder on it (an installed app's native-library folder) or from a
 local folder pushed to it first. The media is pushed too, the servers stay on this computer's
 127.0.0.1 and the device reaches them at its own 127.0.0.1 (`adb reverse`). HTTPS is checked as
-MDM runs it there: the certificates SSL_CERT_FILE names (crates/tools/src/android.rs).
+LDM runs it there: the certificates SSL_CERT_FILE names (crates/tools/src/android.rs).
 """
 
 import argparse
@@ -167,7 +167,7 @@ COVER = ["-c", "copy", "-disposition:v:0", "attached_pic", "-metadata:s:v:0", "t
 def cases(m, http_url, https_url, tls):
     """(name, ffmpeg's arguments, the output, the codecs it must hold, extra check[, environment]).
     `tls`: the build's TLS, `schannel` (Windows') or `openssl` (Android's)."""
-    f = lambda p: f"file:{p}"  # noqa: E731  MDM and yt-dlp name files so
+    f = lambda p: f"file:{p}"  # noqa: E731  LDM and yt-dlp name files so
     copy = ["-map", "0", "-dn", "-ignore_unknown", "-c", "copy"]
     merge = ["-c", "copy", "-map", "0:v:0", "-map", "1:a:0"]
     fast = ["-movflags", "+faststart"]
@@ -181,7 +181,7 @@ def cases(m, http_url, https_url, tls):
     yield "fix-up: HLS pieces' MPEG-TS into MP4", ["-i", f(m / "av.ts")] + copy + ["-f", "mp4", "-bsf:a", "aac_adtstoasc"] + fast, "fixup.mp4", ["h264", "aac"], None
     yield "fix-up: a DASH M4A", ["-i", f(m / "aac.m4a")] + copy + ["-f", "mp4"] + fast, "fixup.m4a", ["aac"], None
     yield "fix-up: timestamps (setts)", ["-i", "@merged.mp4"] + copy + ["-bsf", "setts=ts=TS-STARTPTS"] + fast, "setts.mp4", ["h264", "aac"], None
-    yield "live: MDM's remux of two recordings", ["-nostdin", "-i", f(m / "av.ts"), "-i", f(m / "av.ts"), "-map", "0", "-map", "1", "-dn", "-ignore_unknown", "-c", "copy", "-f", "mp4"], "recording.mp4", ["h264", "aac", "h264", "aac"], None
+    yield "live: LDM's remux of two recordings", ["-nostdin", "-i", f(m / "av.ts"), "-i", f(m / "av.ts"), "-map", "0", "-map", "1", "-dn", "-ignore_unknown", "-c", "copy", "-f", "mp4"], "recording.mp4", ["h264", "aac", "h264", "aac"], None
     yield "live: encrypted HLS over HTTP into MPEG-TS", ["-protocol_whitelist", WHITELIST, "-i", f"{http_url}/hls/index.m3u8", "-c", "copy", "-f", "mpegts"], "live.ts", ["h264", "aac"], ("duration", SECONDS)
     # HTTPS through Windows' own Schannel, or Android's OpenSSL. ffmpeg checks a site's
     # certificate against the trusted ones; the test server's is self-signed, so that one check
@@ -189,7 +189,7 @@ def cases(m, http_url, https_url, tls):
     yield "part: quick cut over HTTPS (MP4)", ["-protocol_whitelist", WHITELIST, "-tls_verify", "0", "-ss", "1", "-t", "2", "-i", f"{https_url}/h264.mp4", "-c", "copy", "-map", "0", "-f", "mp4"], "quick-https.mp4", ["h264"], None
     yield "part: a certificate the system doesn't trust is refused", ["-protocol_whitelist", WHITELIST, "-i", f"{https_url}/h264.mp4", "-c", "copy", "-f", "mp4"], "refused.mp4", "refused", None
     if tls == "openssl":
-        # Android: the certificates MDM names in SSL_CERT_FILE are trusted (here the test
+        # Android: the certificates LDM names in SSL_CERT_FILE are trusted (here the test
         # server's own), and a live stream's HLS over HTTPS plays with every check on.
         trust = {"SSL_CERT_FILE": str(m / "cert.pem")}
         yield "live: encrypted HLS over HTTPS, its certificate trusted (SSL_CERT_FILE)", ["-protocol_whitelist", WHITELIST, "-i", f"{https_url}/hls/index.m3u8", "-c", "copy", "-f", "mpegts"], "live-https.ts", ["h264", "aac"], ("duration", SECONDS), trust
@@ -252,7 +252,7 @@ class Here:
         self.ffmpeg, self.ffprobe = bindir / f"ffmpeg{exe}", bindir / f"ffprobe{exe}"
         self.media = Path(args.media).resolve()
         self.keep = bool(args.work)
-        self.work = Path(args.work or tempfile.mkdtemp(prefix="mdm-ffmpeg-test-")).resolve()
+        self.work = Path(args.work or tempfile.mkdtemp(prefix="LDM-ffmpeg-test-")).resolve()
         self.work.mkdir(parents=True, exist_ok=True)
 
     def serving(self, port):
@@ -279,7 +279,7 @@ class Device(Here):
     """Android's build on the device adb names: run there with its libraries beside it, the
     media and the work folder there, the servers here reached through `adb reverse`."""
 
-    ROOT = PurePosixPath("/data/local/tmp/mdm-ffmpeg-test")
+    ROOT = PurePosixPath("/data/local/tmp/LDM-ffmpeg-test")
 
     def __init__(self, args):
         self.adb = ["adb", "-s", args.adb]
@@ -350,7 +350,7 @@ def run_cases(args):
     tls = "openssl" if "--enable-openssl" in built else "schannel"
     print(f"ffmpeg: {dev.ffmpeg} (TLS: {tls})")
     failed = []
-    # What MDM and yt-dlp look for in the build.
+    # What LDM and yt-dlp look for in the build.
     lists = {
         "-encoders": ["libopenh264", "libvpx-vp9", "mpeg4", "aac", "libopus", "libmp3lame", "flac", "mjpeg", "mov_text", "subrip"],
         "-decoders": ["h264", "hevc", "vp9", "libdav1d", "aac", "opus", "mp3float", "webp"],
@@ -404,7 +404,7 @@ def run_cases(args):
         print(f"{'ok  ' if not why else 'FAIL'} {name} ({took:.1f} s)" + (f": {why}" if why else ""))
         if why:
             failed.append(name)
-    # MDM's recording check (video.rs `probed`): durations as JSON.
+    # LDM's recording check (video.rs `probed`): durations as JSON.
     p = dev.run([dev.ffprobe, "-v", "warning", "-show_entries", "format=duration:stream=codec_type,duration",
                  "-of", "json", f"file:{work / 'recording.mp4'}"])
     plays = json.loads(p.stdout or "{}").get("format", {}).get("duration") if p.returncode == 0 else None
@@ -438,3 +438,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

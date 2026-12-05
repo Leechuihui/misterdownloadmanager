@@ -1,4 +1,4 @@
-<!-- How Romanian writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Romanian writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Use the polite second-person plural imperative for instructions addressed to the user. Avoid informal singular forms. (Selectați fișierul.; Introduceți adresa URL.)
 - Keep button labels short. Prefer established action nouns or infinitive forms for common actions; use a clear imperative when the button is phrased as an instruction. (Salvare; Anulare)
 - Use the same concise action-label style in menus. Keep menu items parallel when they are part of the same group. (Pauză; Reluare)
@@ -18,3 +18,4 @@
 - Use natural Romanian word order and place modifiers where they read clearly. Reorder placeholders as needed instead of preserving English syntax. (Se descarcă fișierul {name}.; Au fost găsite {n} rezultate.)
 - Prefer established Romanian terms over English borrowings or literal calques. Retain familiar technical loanwords only when they are standard and clearer to users. (descărcare, not „download”; link, not „link de descărcare” when the context already makes that clear)
 - Keep terminology and capitalization consistent across the interface, especially for repeated actions and status names. (Use „Reluare” for the same resume action everywhere.; Use „Zonă de notificare” consistently.)
+

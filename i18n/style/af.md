@@ -1,4 +1,4 @@
-<!-- How Afrikaans writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Afrikaans writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Phrase commands as direct imperatives. Use the verb first; keep button text short. (Begin aflaai; Voeg skakel by)
 - Use the same imperative form for menu commands. Use a noun phrase only when the menu item names a view or category. (Lêer > Aflaai byvoeg; Gereedskap > Instellings)
 - Phrase check boxes as concise descriptions of the option, not as commands to the user. Omit terminal punctuation. (Begin aflaai wanneer die toepassing begin)
@@ -17,3 +17,4 @@
 - Prefer established Afrikaans technical terms. Retain familiar loanwords or product names where they are standard; do not invent a literal translation just to avoid a loanword. (skakel; Windows)
 - Keep terminology consistent throughout the interface, especially for the same action in buttons, menus, statuses and help text. (Gebruik “Hervat” vir die aksie om ’n onderbreekte aflaai voort te sit.)
 - Preserve placeholders, variables and their order. Do not add spaces inside a placeholder or alter its spelling. (Kon nie {file} oopmaak nie: {error})
+

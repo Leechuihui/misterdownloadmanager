@@ -7,8 +7,8 @@
 //!
 //! Here two threads work through what is asked, each in the order it was asked:
 //! - `move names` looks at the folders and picks the names: a finished file moved to a folder
-//!   takes a free name there, held ([`mdm_engine::naming::reserve`]) until its move is done, so a
-//!   download starting or another move behind it numbers past it; an unfinished download of MDM's
+//!   takes a free name there, held ([`LDM_engine::naming::reserve`]) until its move is done, so a
+//!   download starting or another move behind it numbers past it; an unfinished download of LDM's
 //!   own engine (#1739) gets its free name, held, handed back to the window, which moves its part
 //!   file and resume state the crash-safe way (`relocate.rs`); an unstarted video, torrent or
 //!   gallery takes its folder at once on the window's thread under a name kept apart from the
@@ -20,7 +20,7 @@
 //!
 //! A name is never waited for behind a long copy. A row whose move is under way doesn't start,
 //! isn't redownloaded or deleted, and an outcome applies only while it is still the row that was
-//! moved. MDM's end lets no new step begin, waits a moment for the one under way, and closes the
+//! moved. LDM's end lets no new step begin, waits a moment for the one under way, and closes the
 //! gate ([`crate::relocate::Gate`]) before the list is written for the last time: nothing lands
 //! after it.
 
@@ -31,7 +31,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, mpsc};
 use std::time::{Duration, Instant};
 
-use mdm_engine::naming::{self, Reservation};
+use LDM_engine::naming::{self, Reservation};
 
 use crate::relocate::Gate;
 
@@ -43,7 +43,7 @@ type Wake = dyn Fn() + Send + Sync;
 /// move; what it gives back is called with their new place once they are there.
 pub type Around = Box<dyn FnOnce(&Path) -> Option<Box<dyn FnOnce(&Path) + Send>> + Send>;
 
-/// Move a finished file the way MDM does (`relocate::move_file` on the real disk).
+/// Move a finished file the way LDM does (`relocate::move_file` on the real disk).
 pub fn move_file(from: &Path, to: &Path, gate: &Gate) -> Result<(), String> {
     crate::relocate::move_file(from, to, &crate::relocate::Disk::REAL, gate)
 }
@@ -70,7 +70,7 @@ pub enum Step {
         listed: HashSet<String>,
         around: Option<Around>,
     },
-    /// An unfinished download of MDM's own engine (#1739) going to `dir` under `name`: its free
+    /// An unfinished download of LDM's own engine (#1739) going to `dir` under `name`: its free
     /// name there, held, handed back ([`Outcome::Chosen`]).
     Choose {
         id: u64,
@@ -227,7 +227,7 @@ pub fn guess_video_in(
 
 /// Something of another download, or a file, is at `p` on the disk.
 fn disk_taken(p: &Path) -> bool {
-    p.exists() || naming::part_path(p).exists() || mdm_engine::state::state_path(p).exists()
+    p.exists() || naming::part_path(p).exists() || LDM_engine::state::state_path(p).exists()
 }
 
 /// Pick and reserve a free path in `dir` for `name` (fitted, then numbered), skipping `taken`,
@@ -273,7 +273,7 @@ struct Shared {
     wake: Box<Wake>,
     /// Steps handed over and not done yet ([`Mover::finish`] waits for none).
     pending: (Mutex<usize>, Condvar),
-    /// MDM's end: no step begins any more.
+    /// LDM's end: no step begins any more.
     stop: AtomicBool,
     /// A thread of the mover ended (it only ends with the mover, unless it failed).
     ended: AtomicBool,
@@ -444,7 +444,7 @@ fn file_job(job: Job, shared: &Shared) -> Outcome {
     (shared.touch)(&dir);
     let came = if replace {
         // Only the file the user agreed to replace: another download's files beside it are not.
-        naming::part_path(&to).exists() || mdm_engine::state::state_path(&to).exists()
+        naming::part_path(&to).exists() || LDM_engine::state::state_path(&to).exists()
     } else {
         disk_taken(&to)
     };
@@ -486,7 +486,7 @@ fn guarded(work: impl FnOnce() -> Option<Outcome>, failed: Outcome) -> Option<Ou
 
 /// What is said of a move whose thread failed.
 fn thread_failed() -> String {
-    // i18n: why a download could not be moved (after "The file could not be moved: "): MDM's own thread for moves failed; the user can try the move again
+    // i18n: why a download could not be moved (after "The file could not be moved: "): LDM's own thread for moves failed; the user can try the move again
     crate::i18n::t("the move stopped unexpectedly, try again").to_owned()
 }
 
@@ -687,7 +687,7 @@ impl Mover {
         out
     }
 
-    /// MDM's end: no step begins any more; the one under way may finish for at most `wait` (a
+    /// LDM's end: no step begins any more; the one under way may finish for at most `wait` (a
     /// disk that holds a move doesn't hold the exit); then nothing lands any more, so the list
     /// written next says where every file is. True when nothing was left.
     pub fn finish(&self, wait: Duration) -> bool {
@@ -1024,7 +1024,7 @@ mod tests {
         assert_eq!(std::fs::read(&target).unwrap(), b"moved");
     }
 
-    /// MDM's end during a move: no step begins after it, and the copy under way doesn't land once
+    /// LDM's end during a move: no step begins after it, and the copy under way doesn't land once
     /// the list is written (the gate closed): every file is where the list says.
     #[test]
     fn quitting_mid_move_starts_nothing_and_lands_nothing() {
@@ -1111,3 +1111,4 @@ mod tests {
         );
     }
 }
+

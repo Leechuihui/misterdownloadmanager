@@ -1,5 +1,5 @@
 [package]
-name = "mdm-filedialog"
+name = "LDM-filedialog"
 description = "The system file and folder dialogs: rfd on desktops, the Android app's pickers on Android"
 version.workspace = true
 edition.workspace = true
@@ -13,3 +13,5 @@ rfd = "0.18.0"
 
 [lints]
 workspace = true
+
+

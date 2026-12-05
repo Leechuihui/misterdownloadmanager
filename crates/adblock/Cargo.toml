@@ -1,5 +1,5 @@
 [package]
-name = "mdm-adblock"
+name = "LDM-adblock"
 description = "The phone browser's ad and tracker blocker: Brave's adblock-rust (MPL-2.0) over the EasyList and EasyPrivacy lists the app downloads, compiled once and kept on disk"
 version.workspace = true
 edition.workspace = true
@@ -16,3 +16,5 @@ serde_json.workspace = true
 
 [lints]
 workspace = true
+
+

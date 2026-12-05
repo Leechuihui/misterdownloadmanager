@@ -1,4 +1,4 @@
-<!-- How Tamil writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Tamil writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Commands, buttons, and action menu items use a concise, polite imperative ending in “-வும்”. Use the same wording for the same action wherever it appears. (பதிவிறக்கத்தைத் தொடங்கவும்; கோப்பை நீக்கவும்)
 - Checkbox labels name an option or state; do not phrase them as commands or questions. (பதிவிறக்கம் முடிந்ததும் கணினியை அணைக்கவும்; தானாகத் தொடங்கு)
 - Do not address the user directly unless needed. When direct address is necessary, use the respectful “நீங்கள்”; keep the register clear and courteous. (கடவுச்சொல்லை உள்ளிடவும்; நீங்கள் தேர்ந்தெடுத்த கோப்புறை)
@@ -16,3 +16,4 @@
 - Prefer established Tamil equivalents. Retain or transliterate a loanword only when it is familiar or needed for a technical concept; use it consistently. (கோப்புறை; கோப்பு ஹோஸ்டிங் சேவை)
 - Preserve variables, format specifiers, and other non-translatable tokens exactly. Do not change their braces, order, or spelling. ({error}; {n})
 - Use sentence-ending punctuation for complete messages, but omit it from short labels, button text, and column headings. (பதிவிறக்கம் நிறைவடைந்தது.; பதிவிறக்க வேகம்)
+

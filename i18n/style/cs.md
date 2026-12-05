@@ -1,4 +1,4 @@
-<!-- How Czech writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Czech writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Příkazy na tlačítkách formulujte infinitivem. Zachovejte běžné systémové popisky, například OK a Zrušit. (Otevřít; Pozastavit)
 - Položky nabídek pište jako stručný příkaz v infinitivu; nepřidávejte tečku. (Přidat stahování; Otevřít složku)
 - Popisky zaškrtávacích polí formulujte jako stručný název nebo infinitivní vazbu popisující nastavení. (Spouštět při spuštění systému; Automaticky kontrolovat aktualizace)
@@ -18,3 +18,4 @@
 - Řaďte slova podle přirozeného českého slovosledu. Důležitou informaci dejte na začátek a nepřebírejte mechanicky anglický pořádek slov. (Rychlost stahování; Soubor se ukládá do vybrané složky.)
 - Upřednostňujte zavedené české výrazy před zbytečnými anglicismy. Přejatá slova používejte jen tam, kde jsou v daném oboru běžná a srozumitelná. (stahování, nikoli download; složka, nikoli folder)
 - Trojtečku používejte pro probíhající akci nebo zkrácený text, ne jako ozdobu. Používejte znak výpustky …, nikoli tři tečky. (Vyhledávání…; Probíhá připojování…)
+

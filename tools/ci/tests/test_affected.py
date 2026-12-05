@@ -54,10 +54,10 @@ class GoldenCases(unittest.TestCase):
         # The site's scripts are CodeQL's (JavaScript) all the same.
         self.assertEqual(d.codeql_languages(), ["javascript-typescript"])
 
-    def test_mcp_only_is_mdm_mcp_on_linux(self):
+    def test_mcp_only_is_LDM_mcp_on_linux(self):
         d = run("crates/mcp/src/lib.rs")
         self.assertEqual(d.mode, "scoped")
-        self.assertEqual(d.cargo_args(), "-p mdm-mcp")
+        self.assertEqual(d.cargo_args(), "-p LDM-mcp")
         self.assertEqual(d.legs(), [{"os": "ubuntu-latest"}])
         o = d.outputs()
         self.assertEqual((o["android"], o["fuzz"], o["extension"]), ("false", "false", "false"))
@@ -65,16 +65,16 @@ class GoldenCases(unittest.TestCase):
 
     def test_app_ui_change_runs_app_on_linux_and_windows(self):
         d = run("crates/app/src/dialogs.rs")
-        self.assertIn("mdm-app", d.affected)
+        self.assertIn("LDM-app", d.affected)
         self.assertEqual(sorted(leg["os"] for leg in d.legs()), ["ubuntu-latest", "windows-latest"])
-        self.assertNotIn("mdm-engine", d.affected)
+        self.assertNotIn("LDM-engine", d.affected)
         self.assertEqual(d.outputs()["android"], "true")  # the phone app embeds the app
 
     def test_unix_rs_includes_macos(self):
         d = run("crates/app/src/unix.rs")
         self.assertIn("macos-latest", [leg["os"] for leg in d.legs()])
         # crates/crash/tests/in_frame.rs reads it.
-        self.assertIn("mdm-crash", d.affected)
+        self.assertIn("LDM-crash", d.affected)
 
     def test_cargo_lock_is_full(self):
         d = run("Cargo.lock", "crates/mcp/src/lib.rs")
@@ -88,7 +88,7 @@ class GoldenCases(unittest.TestCase):
 
     def test_a_catalog_runs_the_app(self):
         d = run("i18n/de.tsv")
-        self.assertIn("mdm-app", d.changed_crates)
+        self.assertIn("LDM-app", d.changed_crates)
         self.assertEqual(d.outputs()["translations"], "true")
         self.assertEqual(d.outputs()["extension"], "true")  # its locale files come from the catalogs
 
@@ -102,22 +102,22 @@ class GoldenCases(unittest.TestCase):
 class Closure(unittest.TestCase):
     def test_labserver_reaches_its_testers(self):
         d = run("crates/labserver/src/lib.rs")
-        for c in ("mdm-engine", "mdm-tools", "mdm-debrid", "mdm-app", "mdm-android", "mdm-cli"):
+        for c in ("LDM-engine", "LDM-tools", "LDM-debrid", "LDM-app", "LDM-android", "LDM-cli"):
             self.assertIn(c, d.affected)
-        self.assertNotIn("mdm-mcp", d.affected)
-        self.assertEqual(d.affected["mdm-engine"], "depends on mdm-labserver")
+        self.assertNotIn("LDM-mcp", d.affected)
+        self.assertEqual(d.affected["LDM-engine"], "depends on LDM-labserver")
 
     def test_ipc_reaches_mcp_and_nmhost(self):
         d = run("crates/ipc/src/lib.rs")
-        for c in ("mdm-mcp", "mdm-nmhost", "mdm-aria2", "mdm-app"):
+        for c in ("LDM-mcp", "LDM-nmhost", "LDM-aria2", "LDM-app"):
             self.assertIn(c, d.affected)
 
     def test_mcp_alone_is_itself(self):
-        self.assertEqual(set(run("crates/mcp/Cargo.toml").affected), {"mdm-mcp"})
+        self.assertEqual(set(run("crates/mcp/Cargo.toml").affected), {"LDM-mcp"})
 
     def test_a_deleted_file_counts_by_its_path(self):
         d = run("crates/geo/src/gone.rs")
-        self.assertIn("mdm-geo", d.changed_crates)
+        self.assertIn("LDM-geo", d.changed_crates)
 
     def test_every_crate_is_in_the_graph(self):
         names = {p["name"] for p in META["packages"]}
@@ -161,7 +161,7 @@ class Systems(unittest.TestCase):
 
     def test_win32_and_installer_and_nmhost(self):
         self.assertIn("windows", run("crates/nmhost/src/win32.rs").flags)
-        self.assertIn("windows", run("tools/installer/mdm.iss").flags)
+        self.assertIn("windows", run("tools/installer/LDM.iss").flags)
         self.assertNotIn("windows", run("tools/installer/build-linux.sh").flags)
         self.assertIn("macos", run("tools/installer/build-macos.sh").flags)
         self.assertIn("macos", run("tools/safari/selftest.sh").flags)
@@ -195,10 +195,10 @@ class OtherJobs(unittest.TestCase):
 
 class Content(unittest.TestCase):
     def test_a_help_link_anywhere_is_the_apps(self):
-        diff = {"crates/mcp/src/lib.rs": ['+    let u = "https://misterdownloadmanager.com/help/x.html";']}
-        self.assertIn("mdm-app", run("crates/mcp/src/lib.rs", diff=diff).affected)
-        diff = {"extension/popup.js": ['+  open("https://misterdownloadmanager.com/help/");']}
-        self.assertIn("mdm-app", run("extension/popup.js", diff=diff).affected)
+        diff = {"crates/mcp/src/lib.rs": ['+    let u = "https://libredownloadmanager.com/help/x.html";']}
+        self.assertIn("LDM-app", run("crates/mcp/src/lib.rs", diff=diff).affected)
+        diff = {"extension/popup.js": ['+  open("https://libredownloadmanager.com/help/");']}
+        self.assertIn("LDM-app", run("extension/popup.js", diff=diff).affected)
 
 
 class FailsSafe(unittest.TestCase):
@@ -230,13 +230,13 @@ class FailsSafe(unittest.TestCase):
                                 str(files), "--github-output", "--summary"], cwd=ROOT, env=env,
                                capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertEqual(json.loads(r.stdout)["cargo_args"], "-p mdm-mcp")
+            self.assertEqual(json.loads(r.stdout)["cargo_args"], "-p LDM-mcp")
             lines = dict(ln.split("=", 1) for ln in out.read_text(encoding="utf-8").splitlines())
-            self.assertEqual(lines["cargo_args"], "-p mdm-mcp")
+            self.assertEqual(lines["cargo_args"], "-p LDM-mcp")
             self.assertEqual(json.loads(lines["matrix"]), [{"os": "ubuntu-latest"}])
             self.assertEqual(lines["rust"], "true")
             text = summ.read_text(encoding="utf-8")
-            self.assertIn("mdm-mcp", text)
+            self.assertIn("LDM-mcp", text)
             self.assertIn("ubuntu-latest", text)
 
     def test_outputs_are_single_lines(self):
@@ -348,13 +348,13 @@ class EveryReadIsMapped(unittest.TestCase):
 
     def test_the_scan_finds_the_known_reads(self):
         found = {(c, r) for c, _, r in reads()}
-        for want in [("mdm-app", "i18n"), ("mdm-app", ".github/ISSUE_TEMPLATE/bug.yml"),
-                     ("mdm-app", "tools/installer/build-linux.sh"), ("mdm-app", "docs"),
-                     ("mdm-crash", "crates/app/src/unix.rs"),
-                     ("mdm-ipc", "docs/automation-api.schema.json"),
-                     ("mdm-tools", "tools/release/ffmpeg-builds.txt"),
-                     ("mdm-tools", "tools/installer/mdm.iss"),
-                     ("mdm-engine", "fuzz/seeds/zip_directory/classic")]:
+        for want in [("LDM-app", "i18n"), ("LDM-app", ".github/ISSUE_TEMPLATE/bug.yml"),
+                     ("LDM-app", "tools/installer/build-linux.sh"), ("LDM-app", "docs"),
+                     ("LDM-crash", "crates/app/src/unix.rs"),
+                     ("LDM-ipc", "docs/automation-api.schema.json"),
+                     ("LDM-tools", "tools/release/ffmpeg-builds.txt"),
+                     ("LDM-tools", "tools/installer/LDM.iss"),
+                     ("LDM-engine", "fuzz/seeds/zip_directory/classic")]:
             self.assertIn(want, found)
 
     def test_every_read_is_mapped(self):
@@ -436,3 +436,4 @@ class Workflows(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

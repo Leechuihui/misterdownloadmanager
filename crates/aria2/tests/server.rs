@@ -1,5 +1,5 @@
 //! The aria2 RPC server over real sockets on this computer (127.0.0.1 only: any other bind fails
-//! the test, `mdm_remote::loopback_only`): JSON-RPC over HTTP POST and GET, the secret and its
+//! the test, `LDM_remote::loopback_only`): JSON-RPC over HTTP POST and GET, the secret and its
 //! pacing, the Host and Origin checks, CORS for pages let in, who may choose any folder, the
 //! limits (size, bodies at once, idle connections), and a WebSocket with its answers, its
 //! notifications (once it gave the secret) and its limits. The app is played by a list of rows.
@@ -9,8 +9,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use futures::{SinkExt, StreamExt};
-use mdm_aria2::{Config, Server, Status};
-use mdm_ipc::aria2::{Acted, Answer, Ask, Global, Row, Snapshot};
+use LDM_aria2::{Config, Server, Status};
+use LDM_ipc::aria2::{Acted, Answer, Ask, Global, Row, Snapshot};
 use serde_json::{Value, json};
 use tokio_tungstenite::tungstenite::Message;
 
@@ -29,7 +29,7 @@ struct App {
     slow: Option<Duration>,
 }
 
-impl mdm_aria2::rpc::Backend for App {
+impl LDM_aria2::rpc::Backend for App {
     fn ask(&self, ask: Ask) -> Option<Answer> {
         let n = self.now.fetch_add(1, Ordering::SeqCst) + 1;
         self.most.fetch_max(n, Ordering::SeqCst);
@@ -87,7 +87,7 @@ fn start(rt: &tokio::runtime::Handle, pages: bool) -> Running {
 
 /// A server for `app` on 127.0.0.1, any free port, with `config` (its secret: [`SECRET`]).
 fn start_with(rt: &tokio::runtime::Handle, app: App, config: Config) -> Running {
-    mdm_remote::loopback_only(true);
+    LDM_remote::loopback_only(true);
     let app = Arc::new(app);
     let server = Server::new(rt.clone(), app.clone(), "0.0.0-test");
     server.apply(Config {
@@ -132,7 +132,7 @@ async fn calls_need_the_secret_and_a_wrong_one_is_paced() {
     let s = start(&tokio::runtime::Handle::current(), false);
     let (code, r) = post(s.port, &call("aria2.getVersion", SECRET, json!([])), &[]).await;
     assert_eq!(code, 200);
-    assert_eq!(r["result"]["version"], mdm_aria2::rpc::ARIA2_VERSION, "{r}");
+    assert_eq!(r["result"]["version"], LDM_aria2::rpc::ARIA2_VERSION, "{r}");
     let (_, r) = post(s.port, &call("aria2.getVersion", "wrong", json!([])), &[]).await;
     assert_eq!(r["error"]["message"], "Unauthorized");
     // Right after a wrong one, even the right secret isn't read.
@@ -265,7 +265,7 @@ async fn only_a_program_here_chooses_any_folder() {
     )
     .await;
     post(s.port, &add, &[("origin", "https://ariang.example")]).await;
-    // The app is told: a program may choose any folder; an add-on or a page only MDM's own.
+    // The app is told: a program may choose any folder; an add-on or a page only LDM's own.
     assert_eq!(*s.app.locals.lock().unwrap(), vec![true, false, false]);
     s.server.stop();
 }
@@ -277,7 +277,7 @@ async fn a_few_bodies_at_once() {
         ..Default::default()
     };
     let s = start_with(&tokio::runtime::Handle::current(), app, Config::default());
-    let calls = (0..mdm_aria2::BODIES * 3).map(|_| {
+    let calls = (0..LDM_aria2::BODIES * 3).map(|_| {
         let port = s.port;
         tokio::spawn(async move {
             post(port, &call("aria2.getGlobalStat", SECRET, json!([])), &[]).await
@@ -289,7 +289,7 @@ async fn a_few_bodies_at_once() {
     }
     // Every call was answered, never more than BODIES at once.
     let most = s.app.most.load(Ordering::SeqCst);
-    assert!(most <= mdm_aria2::BODIES && most > 0, "{most} at once");
+    assert!(most <= LDM_aria2::BODIES && most > 0, "{most} at once");
     s.server.stop();
 }
 
@@ -356,7 +356,7 @@ async fn get_requests_and_limits() {
             "POST /jsonrpc HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nContent-Type: application/json\r\n\
              Content-Length: {}\r\n\r\n",
             s.port,
-            mdm_aria2::rpc::MAX_TORRENT * 2
+            LDM_aria2::rpc::MAX_TORRENT * 2
         );
         tcp.write_all(head.as_bytes()).await.unwrap();
         let mut answer = vec![0u8; 512];
@@ -420,7 +420,7 @@ async fn a_websocket_must_give_the_secret() {
     // Too large a message: closed.
     let mut big = socket(s.port).await;
     let _ = big
-        .send(Message::text("x".repeat(mdm_aria2::MAX_MESSAGE + 1)))
+        .send(Message::text("x".repeat(LDM_aria2::MAX_MESSAGE + 1)))
         .await;
     assert!(closes(&mut big, Duration::from_secs(20)).await);
     s.server.stop();
@@ -530,7 +530,7 @@ async fn a_websocket_answers_and_is_told() {
 
 #[test]
 fn a_taken_port_says_so() {
-    mdm_remote::loopback_only(true);
+    LDM_remote::loopback_only(true);
     let rt = tokio::runtime::Runtime::new().unwrap();
     let held = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let port = held.local_addr().unwrap().port();
@@ -552,3 +552,4 @@ fn a_taken_port_says_so() {
     server.stop();
     assert_eq!(server.status(), Status::Off);
 }
+

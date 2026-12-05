@@ -839,7 +839,7 @@ def localize(out: Path, site: str, langs_wanted: list[str] | None = None,
             if js:
                 blob = json.dumps(js, ensure_ascii=False).replace("</", "<\\/")
                 doc = doc.replace('<script src="/main.js"',
-                                  f'<script>window.MDM_I18N={blob};</script>\n  <script src="/main.js"', 1)
+                                  f'<script>window.LDM_I18N={blob};</script>\n  <script src="/main.js"', 1)
             target = file_of(out, lang_path(path, code))
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(doc, "utf-8", newline="\n")
@@ -879,3 +879,4 @@ def sitemaps(out: Path, site: str, pages: list[tuple[str, str]], available: dict
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f"{index}\n</sitemapindex>\n", "utf-8", newline="\n")
+

@@ -1,45 +1,45 @@
-//! Send to device (#2141) end to end on this computer (127.0.0.1 only): one MDM pairs with
+//! Send to device (#2141) end to end on this computer (127.0.0.1 only): one LDM pairs with
 //! another's remote control, sends it an address with its cookies, hands it a file, is refused
 //! by a Play edition's YouTube rule, sees a changed certificate refused, and unpairs.
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use mdm_remote::client::{self, Error, Send};
-use mdm_remote::{Config, Edition, Remote, Status, What};
+use LDM_remote::client::{self, Error, Send};
+use LDM_remote::{Config, Edition, Remote, Status, What};
 
-/// The test's "network": the announcements of every MDM in this test process.
-fn network() -> mdm_remote::discovery::Memory {
-    static NET: std::sync::OnceLock<mdm_remote::discovery::Memory> = std::sync::OnceLock::new();
+/// The test's "network": the announcements of every LDM in this test process.
+fn network() -> LDM_remote::discovery::Memory {
+    static NET: std::sync::OnceLock<LDM_remote::discovery::Memory> = std::sync::OnceLock::new();
     NET.get_or_init(Default::default).clone()
 }
 
 /// Files marked as coming from the internet: (the file marked, the address named).
 type Marks = Arc<Mutex<Vec<(std::path::PathBuf, Option<String>)>>>;
 
-struct Mdm {
+struct LDM {
     remote: Remote,
     base: String,
-    seen: Arc<Mutex<Vec<mdm_ipc::Command>>>,
+    seen: Arc<Mutex<Vec<LDM_ipc::Command>>>,
     marks: Marks,
     dir: tempfile::TempDir,
 }
 
-/// An MDM on 127.0.0.1, any port, named `name`, whose stand-in app puts handed-over files in
+/// An LDM on 127.0.0.1, any port, named `name`, whose stand-in app puts handed-over files in
 /// `<dir>/Downloads` and records every command.
-fn mdm(rt: &tokio::runtime::Runtime, name: &str, edition: Edition) -> Mdm {
+fn LDM(rt: &tokio::runtime::Runtime, name: &str, edition: Edition) -> LDM {
     let dir = tempfile::tempdir().unwrap();
     let downloads = dir.path().join("Downloads");
-    let (tx, rx) = std::sync::mpsc::channel::<mdm_ipc::Incoming>();
+    let (tx, rx) = std::sync::mpsc::channel::<LDM_ipc::Incoming>();
     let seen = Arc::new(Mutex::new(Vec::new()));
     let log = seen.clone();
     std::thread::spawn(move || {
         while let Ok(inc) = rx.recv() {
             let answer = match &inc.cmd.received {
-                Some(mdm_ipc::Received::Where { .. }) => {
+                Some(LDM_ipc::Received::Where { .. }) => {
                     serde_json::json!({ "dir": downloads }).to_string()
                 }
-                Some(mdm_ipc::Received::Placed { .. }) => r#"{"id":7}"#.to_owned(),
+                Some(LDM_ipc::Received::Placed { .. }) => r#"{"id":7}"#.to_owned(),
                 None => r#"{"id":3}"#.to_owned(),
             };
             log.lock().unwrap().push(inc.cmd);
@@ -48,13 +48,13 @@ fn mdm(rt: &tokio::runtime::Runtime, name: &str, edition: Edition) -> Mdm {
             }
         }
     });
-    let sink = mdm_ipc::Sink::new(tx, Arc::new(|| {}));
-    let texts: mdm_remote::Texts = Arc::new(|_: &str| mdm_remote::PageTexts::default());
+    let sink = LDM_ipc::Sink::new(tx, Arc::new(|| {}));
+    let texts: LDM_remote::Texts = Arc::new(|_: &str| LDM_remote::PageTexts::default());
     // Tests listen on 127.0.0.1 only (a bind elsewhere panics), and find each other within the
     // process: no multicast socket, no firewall question.
-    mdm_remote::loopback_only(true);
+    LDM_remote::loopback_only(true);
     let remote = Remote::new(rt.handle().clone(), dir.path().join("remote"), sink, texts);
-    remote.set_discovery(mdm_remote::discovery::Transport::Memory(network()));
+    remote.set_discovery(LDM_remote::discovery::Transport::Memory(network()));
     let marks: Marks = Arc::default();
     let m = marks.clone();
     remote.set_mark(Arc::new(
@@ -78,7 +78,7 @@ fn mdm(rt: &tokio::runtime::Runtime, name: &str, edition: Edition) -> Mdm {
         panic!("not listening: {:?}", remote.status());
     };
     let base = format!("https://127.0.0.1:{}/", addrs[0].port());
-    Mdm {
+    LDM {
         remote,
         base,
         seen,
@@ -88,7 +88,7 @@ fn mdm(rt: &tokio::runtime::Runtime, name: &str, edition: Edition) -> Mdm {
 }
 
 /// A pending result, waited for (10 s at most).
-fn wait<T>(slot: &mdm_remote::Pending<T>) -> T {
+fn wait<T>(slot: &LDM_remote::Pending<T>) -> T {
     let until = Instant::now() + Duration::from_secs(10);
     loop {
         if let Some(v) = slot.lock().unwrap().take() {
@@ -101,11 +101,11 @@ fn wait<T>(slot: &mdm_remote::Pending<T>) -> T {
 
 /// The pairing's own pace: one try a second from one address (all of these are 127.0.0.1).
 fn pace() {
-    std::thread::sleep(mdm_remote::pairing::PACE + Duration::from_millis(50));
+    std::thread::sleep(LDM_remote::pairing::PACE + Duration::from_millis(50));
 }
 
 /// `from` paired with `to` (a code shown there).
-fn pair(from: &Mdm, to: &Mdm) -> mdm_remote::Peer {
+fn pair(from: &LDM, to: &LDM) -> LDM_remote::Peer {
     let code = to.remote.start_pairing();
     wait(&from.remote.pair_with(&to.base, &code, None)).expect("paired")
 }
@@ -113,8 +113,8 @@ fn pair(from: &Mdm, to: &Mdm) -> mdm_remote::Peer {
 #[test]
 fn pair_then_send_an_address_with_its_cookies() {
     let rt = tokio::runtime::Runtime::new().unwrap();
-    let desk = mdm(&rt, "Desk", Edition::Full);
-    let laptop = mdm(&rt, "Laptop", Edition::Full);
+    let desk = LDM(&rt, "Desk", Edition::Full);
+    let laptop = LDM(&rt, "Laptop", Edition::Full);
     let peer = pair(&desk, &laptop);
     assert_eq!(peer.name, "Laptop", "its own name, from /api/about");
     assert_eq!(peer.edition, Edition::Full);
@@ -122,7 +122,7 @@ fn pair_then_send_an_address_with_its_cookies() {
     assert_eq!(
         laptop.remote.devices()[0].name,
         "Desk",
-        "paired under this MDM's name"
+        "paired under this LDM's name"
     );
     // A wrong code is refused with the tries left.
     let code = laptop.remote.start_pairing();
@@ -164,8 +164,8 @@ fn pair_then_send_an_address_with_its_cookies() {
 #[test]
 fn a_file_is_handed_over_whole_and_checked() {
     let rt = tokio::runtime::Runtime::new().unwrap();
-    let desk = mdm(&rt, "Desk", Edition::Full);
-    let phone = mdm(&rt, "Phone", Edition::Play);
+    let desk = LDM(&rt, "Desk", Edition::Full);
+    let phone = LDM(&rt, "Phone", Edition::Play);
     let peer = pair(&desk, &phone);
     // Three pieces and a bit.
     let body: Vec<u8> = (0..(client::CHUNK * 3 + 1234))
@@ -191,7 +191,7 @@ fn a_file_is_handed_over_whole_and_checked() {
     let got = seen
         .iter()
         .find_map(|c| match &c.received {
-            Some(mdm_ipc::Received::Placed { path, size, from }) => Some((path, *size, from)),
+            Some(LDM_ipc::Received::Placed { path, size, from }) => Some((path, *size, from)),
             _ => None,
         })
         .expect("told the app");
@@ -204,7 +204,7 @@ fn a_file_is_handed_over_whole_and_checked() {
         let marks = phone.marks.lock().unwrap();
         assert_eq!(marks.len(), 1);
         assert!(
-            marks[0].0.to_string_lossy().ends_with(".mdmpart"),
+            marks[0].0.to_string_lossy().ends_with(".LDMpart"),
             "{:?}",
             marks[0].0
         );
@@ -231,14 +231,14 @@ fn a_file_is_handed_over_whole_and_checked() {
         .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
         .collect();
     assert_eq!(names.len(), 2, "{names:?}");
-    assert!(names.iter().all(|n| !n.ends_with(".mdmpart")), "{names:?}");
+    assert!(names.iter().all(|n| !n.ends_with(".LDMpart")), "{names:?}");
 }
 
 #[test]
 fn the_play_edition_never_takes_a_youtube_address() {
     let rt = tokio::runtime::Runtime::new().unwrap();
-    let desk = mdm(&rt, "Desk", Edition::Full);
-    let phone = mdm(&rt, "Phone", Edition::Play);
+    let desk = LDM(&rt, "Desk", Edition::Full);
+    let phone = LDM(&rt, "Phone", Edition::Play);
     let peer = pair(&desk, &phone);
     assert_eq!(peer.edition, Edition::Play);
     let yt = Send {
@@ -279,11 +279,11 @@ fn the_play_edition_never_takes_a_youtube_address() {
 #[test]
 fn another_certificate_is_refused_and_unpairing_works_both_ways() {
     let rt = tokio::runtime::Runtime::new().unwrap();
-    let desk = mdm(&rt, "Desk", Edition::Full);
-    let laptop = mdm(&rt, "Laptop", Edition::Full);
-    let other = mdm(&rt, "Other", Edition::Full);
+    let desk = LDM(&rt, "Desk", Edition::Full);
+    let laptop = LDM(&rt, "Laptop", Edition::Full);
+    let other = LDM(&rt, "Other", Edition::Full);
     let peer = pair(&desk, &laptop);
-    // Another MDM at its address: its certificate isn't the one pinned.
+    // Another LDM at its address: its certificate isn't the one pinned.
     let mut moved = peer.clone();
     moved.url = other.base.clone();
     assert_eq!(rt.block_on(client::about(&moved)), Err(Error::CertChanged));
@@ -330,7 +330,7 @@ fn another_certificate_is_refused_and_unpairing_works_both_ways() {
 #[test]
 fn only_local_network_addresses_are_paired_with() {
     let rt = tokio::runtime::Runtime::new().unwrap();
-    let desk = mdm(&rt, "Desk", Edition::Full);
+    let desk = LDM(&rt, "Desk", Edition::Full);
     assert_eq!(
         wait(&desk.remote.pair_with("8.8.8.8", "12345678", None)),
         Err(Error::NotLocal)
@@ -340,10 +340,10 @@ fn only_local_network_addresses_are_paired_with() {
 #[test]
 fn devices_find_each_other_and_paired_ones_leave_the_list() {
     let rt = tokio::runtime::Runtime::new().unwrap();
-    let desk = mdm(&rt, "Desk", Edition::Full);
-    let phone = mdm(&rt, "Phone", Edition::Play);
+    let desk = LDM(&rt, "Desk", Edition::Full);
+    let phone = LDM(&rt, "Phone", Edition::Play);
     // Recognised by its address here: what is announced carries no stable id.
-    let at = |list: &[mdm_remote::Found], m: &Mdm| list.iter().any(|f| f.urls.contains(&m.base));
+    let at = |list: &[LDM_remote::Found], m: &LDM| list.iter().any(|f| f.urls.contains(&m.base));
     let found = desk.remote.found();
     let it = found
         .iter()
@@ -366,7 +366,7 @@ fn devices_find_each_other_and_paired_ones_leave_the_list() {
     );
     // Off: withdrawn.
     phone.remote.stop();
-    let other = mdm(&rt, "Other", Edition::Full);
+    let other = LDM(&rt, "Other", Edition::Full);
     assert!(at(&desk.remote.found(), &other));
     assert!(
         !at(&desk.remote.found(), &phone),
@@ -378,29 +378,29 @@ fn devices_find_each_other_and_paired_ones_leave_the_list() {
 #[test]
 #[should_panic(expected = "tests listen on 127.0.0.1 only")]
 fn a_test_listening_on_the_network_fails() {
-    mdm_remote::loopback_only(true);
-    assert!(mdm_remote::may_bind(std::net::IpAddr::from([127, 0, 0, 1])));
-    mdm_remote::may_bind(std::net::IpAddr::from([192, 168, 1, 20]));
+    LDM_remote::loopback_only(true);
+    assert!(LDM_remote::may_bind(std::net::IpAddr::from([127, 0, 0, 1])));
+    LDM_remote::may_bind(std::net::IpAddr::from([192, 168, 1, 20]));
 }
 
 /// An HTTPS client for the tests that speak the API themselves: it trusts `to`'s certificate
-/// only (pinned, as a paired MDM's connections are), never any certificate.
-fn raw(to: &Mdm) -> reqwest::Client {
+/// only (pinned, as a paired LDM's connections are), never any certificate.
+fn raw(to: &LDM) -> reqwest::Client {
     client::pinned_client(&to.remote.fingerprint().unwrap()).unwrap()
 }
 
 /// The receiver's certificate, as the pairing names it.
-fn fp_of(m: &Mdm) -> String {
+fn fp_of(m: &LDM) -> String {
     client::plain_fingerprint(&m.remote.fingerprint().unwrap())
 }
 
 /// SPAKE2 by hand with `to`: (the session, the key, the sender's fingerprint used).
 async fn spake_by_hand(
     c: &reqwest::Client,
-    to: &Mdm,
+    to: &LDM,
     code: &str,
-) -> (String, mdm_remote::pake::Key, String) {
-    let sender = mdm_remote::pake::Sender::start(code);
+) -> (String, LDM_remote::pake::Key, String) {
+    let sender = LDM_remote::pake::Sender::start(code);
     let own = "11".repeat(32);
     let r: serde_json::Value = c
         .post(format!("{}api/pair/spake", to.base))
@@ -415,7 +415,7 @@ async fn spake_by_hand(
     let key = sender.finish(&reply).unwrap();
     let proof = hex_to(r["proof"].as_str().unwrap());
     assert!(
-        key.verify(mdm_remote::pake::Role::Receiver, &fp_of(to), &own, &proof),
+        key.verify(LDM_remote::pake::Role::Receiver, &fp_of(to), &own, &proof),
         "the receiver proves it over its own certificate"
     );
     (r["session"].as_str().unwrap().to_owned(), key, own)
@@ -432,11 +432,11 @@ fn hex_to(s: &str) -> Vec<u8> {
         .collect()
 }
 
-/// A peer MDM's token, paired by hand.
-async fn peer_token(c: &reqwest::Client, to: &Mdm) -> String {
+/// A peer LDM's token, paired by hand.
+async fn peer_token(c: &reqwest::Client, to: &LDM) -> String {
     let code = to.remote.start_pairing();
     let (session, key, own) = spake_by_hand(c, to, &code).await;
-    let proof = key.proof(mdm_remote::pake::Role::Sender, &fp_of(to), &own);
+    let proof = key.proof(LDM_remote::pake::Role::Sender, &fp_of(to), &own);
     let r: serde_json::Value = c
         .post(format!("{}api/pair/confirm", to.base))
         .json(&serde_json::json!({ "session": session, "proof": hex_of(&proof) }))
@@ -450,7 +450,7 @@ async fn peer_token(c: &reqwest::Client, to: &Mdm) -> String {
 }
 
 /// A browser's token (the page's pairing, a typed code).
-async fn browser_token(c: &reqwest::Client, to: &Mdm) -> String {
+async fn browser_token(c: &reqwest::Client, to: &LDM) -> String {
     let code = to.remote.start_pairing();
     let r: serde_json::Value = c
         .post(format!("{}api/pair", to.base))
@@ -469,14 +469,14 @@ async fn browser_token(c: &reqwest::Client, to: &Mdm) -> String {
 #[test]
 fn a_relay_between_the_two_pairs_nothing() {
     let rt = tokio::runtime::Runtime::new().unwrap();
-    let phone = mdm(&rt, "Phone", Edition::Full);
+    let phone = LDM(&rt, "Phone", Edition::Full);
     rt.block_on(async {
         let c = raw(&phone);
         let code = phone.remote.start_pairing();
         let (session, key, own) = spake_by_hand(&c, &phone, &code).await;
         // The sender saw the relay's certificate: its proof names that one.
         let relay = "ab".repeat(32);
-        let proof = key.proof(mdm_remote::pake::Role::Sender, &relay, &own);
+        let proof = key.proof(LDM_remote::pake::Role::Sender, &relay, &own);
         let r = c
             .post(format!("{}api/pair/confirm", phone.base))
             .json(&serde_json::json!({ "session": session, "proof": hex_of(&proof) }))
@@ -487,7 +487,7 @@ fn a_relay_between_the_two_pairs_nothing() {
         assert!(phone.remote.devices().is_empty(), "nothing paired");
         // A wrong code: the sender's own check fails (its proof never checks out).
         pace_async().await;
-        let sender = mdm_remote::pake::Sender::start("00000000");
+        let sender = LDM_remote::pake::Sender::start("00000000");
         let r: serde_json::Value = c
             .post(format!("{}api/pair/spake", phone.base))
             .json(&serde_json::json!({ "msg": hex_of(sender.msg()), "fp": own }))
@@ -502,7 +502,7 @@ fn a_relay_between_the_two_pairs_nothing() {
         let right = code == "00000000";
         assert_eq!(
             key.verify(
-                mdm_remote::pake::Role::Receiver,
+                LDM_remote::pake::Role::Receiver,
                 &fp_of(&phone),
                 &own,
                 &proof
@@ -513,31 +513,31 @@ fn a_relay_between_the_two_pairs_nothing() {
 }
 
 async fn pace_async() {
-    tokio::time::sleep(mdm_remote::pairing::PACE + Duration::from_millis(50)).await;
+    tokio::time::sleep(LDM_remote::pairing::PACE + Duration::from_millis(50)).await;
 }
 
 /// Each kind of token keeps to its own routes.
 #[test]
 fn tokens_keep_to_their_kind() {
     let rt = tokio::runtime::Runtime::new().unwrap();
-    let mdm1 = mdm(&rt, "Desk", Edition::Full);
+    let LDM1 = LDM(&rt, "Desk", Edition::Full);
     rt.block_on(async {
-        let c = raw(&mdm1);
-        let peer = peer_token(&c, &mdm1).await;
+        let c = raw(&LDM1);
+        let peer = peer_token(&c, &LDM1).await;
         pace_async().await;
-        let browser = browser_token(&c, &mdm1).await;
+        let browser = browser_token(&c, &LDM1).await;
         let get = |path: &str, token: &str| {
-            c.get(format!("{}{path}", mdm1.base))
+            c.get(format!("{}{path}", LDM1.base))
                 .bearer_auth(token)
                 .send()
         };
         let post = |path: &str, token: &str, body: serde_json::Value| {
-            c.post(format!("{}{path}", mdm1.base))
+            c.post(format!("{}{path}", LDM1.base))
                 .bearer_auth(token)
                 .json(&body)
                 .send()
         };
-        // Another MDM: about, add, file, forget; not the browser's routes.
+        // Another LDM: about, add, file, forget; not the browser's routes.
         assert_eq!(get("api/about", &peer).await.unwrap().status(), 200);
         assert_eq!(get("api/list", &peer).await.unwrap().status(), 403);
         let act = serde_json::json!({ "action": "pause", "ids": [1] });
@@ -551,7 +551,7 @@ fn tokens_keep_to_their_kind() {
             403
         );
         let t = c
-            .post(format!("{}api/torrent", mdm1.base))
+            .post(format!("{}api/torrent", LDM1.base))
             .bearer_auth(&peer)
             .body("d4:infoe")
             .send()
@@ -570,7 +570,7 @@ fn tokens_keep_to_their_kind() {
             403
         );
         assert_eq!(
-            c.put(format!("{}api/file/{}?at=0", mdm1.base, "0".repeat(32)))
+            c.put(format!("{}api/file/{}?at=0", LDM1.base, "0".repeat(32)))
                 .bearer_auth(&browser)
                 .body("x")
                 .send()
@@ -592,7 +592,7 @@ fn tokens_keep_to_their_kind() {
             200
         );
         {
-            let seen = mdm1.seen.lock().unwrap();
+            let seen = LDM1.seen.lock().unwrap();
             let c = seen
                 .iter()
                 .rev()
@@ -606,10 +606,10 @@ fn tokens_keep_to_their_kind() {
                 "a browser adds an address alone"
             );
         }
-        // Another MDM's add keeps them.
+        // Another LDM's add keeps them.
         let add2 = serde_json::json!({ "url": "https://files.example/c.zip", "cookies": "sid=y" });
         assert_eq!(post("api/add", &peer, add2).await.unwrap().status(), 200);
-        let seen = mdm1.seen.lock().unwrap();
+        let seen = LDM1.seen.lock().unwrap();
         assert!(
             seen.iter()
                 .any(|c| c.url.as_deref() == Some("https://files.example/c.zip")
@@ -623,7 +623,7 @@ fn tokens_keep_to_their_kind() {
 #[test]
 fn file_starts_are_one_at_a_time_and_capped() {
     let rt = tokio::runtime::Runtime::new().unwrap();
-    let phone = mdm(&rt, "Phone", Edition::Full);
+    let phone = LDM(&rt, "Phone", Edition::Full);
     rt.block_on(async {
         let c = raw(&phone);
         let token = peer_token(&c, &phone).await;
@@ -643,7 +643,7 @@ fn file_starts_are_one_at_a_time_and_capped() {
         let parts: Vec<_> = std::fs::read_dir(phone.dir.path().join("Downloads"))
             .unwrap()
             .filter_map(|e| e.ok())
-            .filter(|e| e.file_name().to_string_lossy().ends_with(".mdmpart"))
+            .filter(|e| e.file_name().to_string_lossy().ends_with(".LDMpart"))
             .collect();
         assert_eq!(parts.len(), 1, "one part file");
         let mut last = 200;
@@ -661,8 +661,8 @@ fn file_starts_are_one_at_a_time_and_capped() {
 #[test]
 fn a_pinned_client_trusts_its_certificate_only() {
     let rt = tokio::runtime::Runtime::new().unwrap();
-    let one = mdm(&rt, "One", Edition::Full);
-    let two = mdm(&rt, "Two", Edition::Full);
+    let one = LDM(&rt, "One", Edition::Full);
+    let two = LDM(&rt, "Two", Edition::Full);
     rt.block_on(async {
         let c = raw(&one);
         let ok = c.get(format!("{}api/texts", one.base)).send().await;
@@ -671,3 +671,4 @@ fn a_pinned_client_trusts_its_certificate_only() {
         assert!(other.is_err(), "another certificate is refused");
     });
 }
+

@@ -3,8 +3,8 @@ name: Video downloads
 title: Download videos in the quality you choose: YouTube, Vimeo and a thousand more sites
 headline: Paste a video's page. Pick the quality, the sound and the part.
 line: Videos from YouTube, Vimeo, TikTok and well over a thousand other sites, in the quality you choose.
-lede: MDM downloads videos from their web pages with yt-dlp, the open-source tool whose community keeps it working as sites change. You pick the quality, with its file type and codec, the sound language, and even just the part you want. The video joins your other downloads.
-description: Download videos in the quality you choose with Mister Download Manager: every quality with its codec and HDR, the sound language, only a part of a video, chapters, subtitles, live streams. YouTube, Vimeo, TikTok and over a thousand sites.
+lede: LDM downloads videos from their web pages with yt-dlp, the open-source tool whose community keeps it working as sites change. You pick the quality, with its file type and codec, the sound language, and even just the part you want. The video joins your other downloads.
+description: Download videos in the quality you choose with 自由高速下载器: every quality with its codec and HDR, the sound language, only a part of a video, chapters, subtitles, live streams. YouTube, Vimeo, TikTok and over a thousand sites.
 group: downloading
 order: 30
 since: 0.1.0
@@ -16,7 +16,7 @@ help: video.md
 
 ## One window for any video page
 
-Give a video's page address to **Add URL** (**Ctrl+N**) and MDM sees that it is a video page:
+Give a video's page address to **Add URL** (**Ctrl+N**) and LDM sees that it is a video page:
 **Download video from a page** opens and looks it up. YouTube, Vimeo, Dailymotion, Twitch,
 TikTok, Instagram, Reddit and well over a thousand other sites work. With the
 [browser extension](/features/browser-extension.html), the button over a video opens the same
@@ -28,20 +28,20 @@ for later. The video gets its own row and progress window, like any other downlo
 
 ## Two helpers, checked before use
 
-MDM doesn't do this alone, and doesn't pretend to. **yt-dlp** reads the page and downloads the
+LDM doesn't do this alone, and doesn't pretend to. **yt-dlp** reads the page and downloads the
 video. **ffmpeg** joins the picture and the sound when a site keeps them apart, which most sites
-do for their higher qualities. MDM offers both on its first start and downloads them from their
+do for their higher qualities. LDM offers both on its first start and downloads them from their
 official releases, checked against what their publishers sign before it uses them. On Linux and
-macOS MDM uses the system's ffmpeg.
+macOS LDM uses the system's ffmpeg.
 
 Without ffmpeg you still get the qualities that come with their sound.
 
 ## What it won't do
 
-Videos protected with DRM, as most paid streaming services use, can't be downloaded, and MDM
+Videos protected with DRM, as most paid streaming services use, can't be downloaded, and LDM
 doesn't try. Downloading may be against some sites' terms: checking that is up to you.
 
-Sites change often, and a newer yt-dlp usually fixes a video that stopped working. Until version 0.6, MDM doesn't
+Sites change often, and a newer yt-dlp usually fixes a video that stopped working. Until version 0.6, LDM doesn't
 update yt-dlp on its own; [the help](video.md#if-a-video-wont-download) shows how to get the
 newest one.
 
@@ -60,7 +60,7 @@ newest one.
 - **The sound alone**: **Audio only MP3** at its best variable bitrate or at 320, 256, 192 or
   128 kbps, **Audio only OPUS**, and **Audio only FLAC**, with an honest note that FLAC can't
   add quality the site's sound doesn't have.
-- **Videos that need you signed in**: the button over the video hands MDM the page's own
+- **Videos that need you signed in**: the button over the video hands LDM the page's own
   cookies, so you're signed in as in the browser. For pasted links and playlists, **Options →
   Sites Logins → Cookies for video sites** lets yt-dlp read a browser's cookies, from the
   profile you choose: a separate one with a spare account works well. Chrome, Edge and Brave
@@ -104,16 +104,16 @@ show. It is on by default.
 
 ## Downloaded the fast way
 
-A video's picture and sound come down through MDM's own downloader: many connections at once,
+A video's picture and sound come down through LDM's own downloader: many connections at once,
 under your speed limit, and sites that send a video in small pieces too.
 
 ## Tools that keep themselves current
 
 yt-dlp, gallery-dl and ffmpeg update themselves in the background, each new version checked
 before use. A page that stopped working is often fixed without you doing anything. If yt-dlp,
-ffmpeg or gallery-dl are already installed on your computer, MDM uses them, and **Helpers...**
-can switch to MDM's own copies. One box makes yt-dlp's own config file apply to MDM's video
-downloads too. Where a video can't be read, MDM says why in plain words.
+ffmpeg or gallery-dl are already installed on your computer, LDM uses them, and **Helpers...**
+can switch to LDM's own copies. One box makes yt-dlp's own config file apply to LDM's video
+downloads too. Where a video can't be read, LDM says why in plain words.
 
 ## The limits, plainly
 
@@ -122,3 +122,4 @@ languages and some qualities depend on what the site offers. Speed depends on th
 line.
 
 From the browser, [the video button](/features/video-button.html) does the same in one click.
+

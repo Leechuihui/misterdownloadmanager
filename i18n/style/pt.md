@@ -1,4 +1,4 @@
-<!-- How Portuguese (Portugal) writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Portuguese (Portugal) writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Use português europeu e a terminologia corrente do Windows: «ficheiro», «ecrã» e «transferir». Evite variantes do português do Brasil. (Transferir ficheiros; Guardar na pasta)
 - Formule comandos autónomos com o infinitivo. Mantenha a formulação concisa e use a mesma forma em ações equivalentes. (Abrir; Copiar)
 - Nos botões, use normalmente o infinitivo; escolha rótulos breves e claros. (Transferir; Guardar)
@@ -18,3 +18,4 @@
 - Não insira espaços antes de vírgulas, pontos, dois-pontos, ponto e vírgula, ponto de interrogação ou ponto de exclamação. Use dois-pontos para introduzir detalhes ou erros. (Erro: {error}; Continuar a transferência?)
 - Use aspas angulares para texto citado na interface e não deixe espaços entre as aspas e o texto. (O ficheiro «relatório.zip» já existe.; A opção «Iniciar automaticamente» está ativada.)
 - Prefira palavras portuguesas a empréstimos desnecessários. Mantenha siglas e nomes técnicos estabelecidos; explique termos pouco familiares quando o contexto não bastar. (transferência (não «download»); URL)
+

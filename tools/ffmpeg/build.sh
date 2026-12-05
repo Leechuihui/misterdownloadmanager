@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MDM's own ffmpeg for Windows (#2316) and Android (#2349): ffmpeg built with only what MDM uses
+# LDM's own ffmpeg for Windows (#2316) and Android (#2349): ffmpeg built with only what LDM uses
 # (tools/ffmpeg/components.txt), in place of a general-purpose build ten times its size.
 #
 #   tools/ffmpeg/build.sh <win64|winarm64|win32> <out dir>
@@ -12,7 +12,7 @@
 # libraries are shared (ffmpeg and ffprobe share them) and every other library is linked into them,
 # so nothing but the system's own libraries is needed (checked at the end). The zip:
 #
-#   mdm-ffmpeg-<ffmpeg version>-<MDM_BUILD>-<target>.zip
+#   LDM-ffmpeg-<ffmpeg version>-<LDM_BUILD>-<target>.zip
 #     Windows: bin/ ffmpeg.exe, ffprobe.exe, their DLLs, README.txt (versions, sources, configure
 #              line) and each library's licence (LICENSE-*.txt)
 #     Android: lib/<abi>/ libffmpeg.so and libffprobe.so (the programs, under the names Android
@@ -24,11 +24,11 @@
 # Windows is LGPL 2.1 or later (no --enable-gpl; TLS by Windows' own Schannel). Android has no TLS
 # of its own for a program, and yt-dlp hands a live stream's HLS over HTTPS to ffmpeg: OpenSSL 3
 # (Apache-2.0) is linked in, which makes that build LGPL 3 or later (--enable-version3).
-# Certificates come from SSL_CERT_FILE, which MDM sets (crates/tools/src/android.rs). Android's
+# Certificates come from SSL_CERT_FILE, which LDM sets (crates/tools/src/android.rs). Android's
 # libraries are 16 KB aligned (Google Play's rule for Android 15's 16 KB pages; checked below).
 #
-# MDM installs its version as <ffmpeg's major.minor>.<MDM_BUILD> (9.1.20261203): MDM_BUILD is
-# this recipe's date, raised whenever the recipe changes (a new MDM_BUILD is a new version MDM
+# LDM installs its version as <ffmpeg's major.minor>.<LDM_BUILD> (9.1.20261203): LDM_BUILD is
+# this recipe's date, raised whenever the recipe changes (a new LDM_BUILD is a new version LDM
 # updates to). Run by .github/workflows/ffmpeg.yml, which tests the Windows zips, and by
 # .github/actions/ffmpeg-android (ffmpeg-android.yml tests those on an emulator); both test with
 # tools/ffmpeg/test.py.
@@ -40,7 +40,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 WORK=${WORK:-$PWD/ffmpeg-build-$TARGET}
 JOBS=${JOBS:-$(nproc)}
 
-MDM_BUILD=20261203
+LDM_BUILD=20261203
 FFMPEG_VERSION=9.1
 # Android: the NDK android/app/build.gradle.kts builds with, and the app's minSdk.
 NDK_REVISION=28.2.13676358
@@ -120,7 +120,7 @@ if [ -n "$ANDROID" ]; then
 else
   export PATH="$WORK/src/llvm-mingw/bin:$PATH"
   export CC=$TRIPLE-clang CXX=$TRIPLE-clang++ AR=llvm-ar RANLIB=llvm-ranlib NM=llvm-nm STRIP=llvm-strip
-  # 32-bit: SSE2, which MDM's own 32-bit build needs already (Rust's i686 targets do); LAME's SSE
+  # 32-bit: SSE2, which LDM's own 32-bit build needs already (Rust's i686 targets do); LAME's SSE
   # code needs it.
   SSE=; [ "$TARGET" = win32 ] && SSE="-msse2"
   export CFLAGS="-O2 $SSE -I$PREFIX/include" CXXFLAGS="-O2 $SSE -I$PREFIX/include" LDFLAGS="-L$PREFIX/lib"
@@ -228,7 +228,7 @@ sed -i -E 's/ -l(stdc\+\+|c\+\+|pthread)\b//g' "$PREFIX"/lib/pkgconfig/*.pc
 # (Android: also where such a name ends its line, which \b doesn't see after a +.)
 if [ -n "$ANDROID" ]; then sed -i -E 's/ -l(stdc\+\+|c\+\+|pthread)( |$)/\2/g' "$PREFIX"/lib/pkgconfig/*.pc; fi
 
-# ffmpeg: everything off, then the components MDM uses.
+# ffmpeg: everything off, then the components LDM uses.
 enable=()
 while read -r kind name _; do
   case "$kind" in ''|'#'*) continue ;; esac
@@ -271,7 +271,7 @@ missing = [f"{k} {n}" for k, n in wanted if f"{n}_{k}".upper() not in have]
 sys.exit("not built: " + ", ".join(missing) if missing else 0)
 EOF
 
-name="mdm-ffmpeg-$FFMPEG_VERSION-$MDM_BUILD-$TARGET"
+name="LDM-ffmpeg-$FFMPEG_VERSION-$LDM_BUILD-$TARGET"
 pack="$WORK/pack/$name"
 rm -rf "$WORK/pack"
 src="$WORK/src"
@@ -303,8 +303,8 @@ cat "$src/libvpx/LICENSE" "$src/libvpx/PATENTS" >"$notes/LICENSE-libvpx.txt"
 cp "$src/openh264/LICENSE" "$notes/LICENSE-openh264.txt"
 cp "$src/dav1d/COPYING" "$notes/LICENSE-dav1d.txt"
 {
-  echo "ffmpeg $FFMPEG_VERSION for Mister Download Manager ($TARGET, MDM build $MDM_BUILD)"
-  echo "https://github.com/anefzaoui/misterdownloadmanager/tree/main/tools/ffmpeg"
+  echo "ffmpeg $FFMPEG_VERSION for 自由高速下载器 ($TARGET, LDM build $LDM_BUILD)"
+  echo "https://github.com/anefzaoui/libredownloadmanager/tree/main/tools/ffmpeg"
   echo
   if [ -n "$ANDROID" ]; then
     echo "FFmpeg is licensed under the GNU Lesser General Public License; this build is LGPL"
@@ -377,3 +377,4 @@ fi
 ( cd "$WORK/pack" && rm -f "$OUT/$name.zip" && zip -qr -X "$OUT/$name.zip" "$name" )
 ls -l "$OUT/$name.zip"
 du -b "$bin"/* | sort -n
+

@@ -6,7 +6,7 @@
 //! download chosen in the browser's quality menu, which takes the look-up the menu was made from
 //! ([`Preloaded`]): the page is then read once for the menu and the download together.
 //!
-//! The bytes come down through MDM's engine (#769, [`crate::streams`]): yt-dlp chooses the
+//! The bytes come down through LDM's engine (#769, [`crate::streams`]): yt-dlp chooses the
 //! formats, the engine downloads each stream into the file yt-dlp looks for, then yt-dlp merges
 //! them, saves the subtitles and the metadata as after its own download. What the engine can't
 //! download (a live stream, RTMP…) yt-dlp downloads itself, as before.
@@ -40,7 +40,7 @@ pub struct Progress {
     /// Subtitles that didn't come with the video, once it is done (#68): the video is saved all
     /// the same.
     pub sub_problems: Vec<SubProblem>,
-    /// While MDM's engine downloads the streams (#769): its segments, connections and server.
+    /// While LDM's engine downloads the streams (#769): its segments, connections and server.
     pub engine: Option<crate::streams::View>,
     /// Why yt-dlp downloads this one itself (#769), once a run has found out.
     pub helper: Option<crate::streams::Helper>,
@@ -53,7 +53,7 @@ pub struct Progress {
     /// removes them.
     pub merge_failed: Option<Vec<PathBuf>>,
     /// The chapter files yt-dlp wrote when split-chapters was used: exact paths, collected from
-    /// its `MDMC` line after `--split-chapters`. Empty when the download was not split.
+    /// its `LDMC` line after `--split-chapters`. Empty when the download was not split.
     pub chapter_files: Vec<PathBuf>,
     /// A live stream yt-dlp records: the size of its recording so far (its `.part`, read every
     /// second; yt-dlp says no progress while it records). 0 otherwise, and again once a run ends.
@@ -139,10 +139,10 @@ pub enum SubReason {
 }
 
 /// How long to wait before asking once more for the subtitles a site refused. A site that
-/// answers "too many requests" wants a pause, not a quick retry. `MDM_SUBS_RETRY_SECS`
+/// answers "too many requests" wants a pause, not a quick retry. `LDM_SUBS_RETRY_SECS`
 /// shortens it for the tests (tests/fake_ytdlp.rs).
 fn subs_retry_delay() -> std::time::Duration {
-    let secs = std::env::var("MDM_SUBS_RETRY_SECS")
+    let secs = std::env::var("LDM_SUBS_RETRY_SECS")
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(20);
@@ -285,14 +285,14 @@ struct ExternalSubsRun {
     page: String,
     browser: proc::FromBrowser,
     subs: Subs,
-    external: Vec<mdm_ipc::ExternalSub>,
+    external: Vec<LDM_ipc::ExternalSub>,
     enabled: bool,
 }
 
 fn wanted_external_subs<'a>(
     subs: &Subs,
-    external: &'a [mdm_ipc::ExternalSub],
-) -> Vec<(usize, &'a mdm_ipc::ExternalSub)> {
+    external: &'a [LDM_ipc::ExternalSub],
+) -> Vec<(usize, &'a LDM_ipc::ExternalSub)> {
     if subs.langs.iter().any(|l| l == ALL_UPLOADERS) {
         return external.iter().enumerate().collect();
     }
@@ -322,7 +322,7 @@ fn normalized_sub_ext(raw: &str) -> &'static str {
     }
 }
 
-fn sanitize_sub_tag(sub: &mdm_ipc::ExternalSub, idx: usize) -> String {
+fn sanitize_sub_tag(sub: &LDM_ipc::ExternalSub, idx: usize) -> String {
     let raw = sub
         .lang
         .as_deref()
@@ -390,7 +390,7 @@ fn sub_cookie_header(url: &reqwest::Url, browser: &proc::FromBrowser) -> Option<
     (!pairs.is_empty()).then(|| pairs.join("; "))
 }
 
-/// Scratch subtitle file in MDM's temporary folder, removed on drop if not moved out.
+/// Scratch subtitle file in LDM's temporary folder, removed on drop if not moved out.
 struct SubScratch(PathBuf);
 
 impl SubScratch {
@@ -398,7 +398,7 @@ impl SubScratch {
         use std::sync::atomic::{AtomicU64, Ordering};
         static N: AtomicU64 = AtomicU64::new(0);
         Self(crate::workdir::temp_dir().join(format!(
-            "mdm-sub-{}-{}.{ext}",
+            "LDM-sub-{}-{}.{ext}",
             std::process::id(),
             N.fetch_add(1, Ordering::Relaxed)
         )))
@@ -449,14 +449,14 @@ fn sub_url_allowed(sub_url: &str, page: &str) -> Option<reqwest::Url> {
         return None;
     }
     let page_url = reqwest::Url::parse(page).ok();
-    mdm_ipc::capture::local_allowed(&url, page_url.as_ref()).then_some(url)
+    LDM_ipc::capture::local_allowed(&url, page_url.as_ref()).then_some(url)
 }
 
 async fn fetch_external_sub_bytes(
-    sub: &mdm_ipc::ExternalSub,
+    sub: &LDM_ipc::ExternalSub,
     page: &str,
     browser: &proc::FromBrowser,
-    opts: &mdm_engine::Options,
+    opts: &LDM_engine::Options,
 ) -> Option<Vec<u8>> {
     use reqwest::header::{COOKIE, ORIGIN, REFERER};
     let url = sub_url_allowed(&sub.url, page)?;
@@ -468,7 +468,7 @@ async fn fetch_external_sub_bytes(
     {
         o.user_agent = ua.to_owned();
     }
-    let client = mdm_engine::hop_client(&o, &url).ok()?;
+    let client = LDM_engine::hop_client(&o, &url).ok()?;
     let mut req = client.get(url.clone());
     if let Some(r) = sub
         .referer
@@ -752,7 +752,7 @@ pub fn set_cover(on: bool) {
 
 /// The video's thumbnail put into `f`, the sound alone saved (#1962): the picture the site gives
 /// for the video (`thumbs`, best first, from the run's look-up), brought in through the
-/// download's own network settings (`engine`), put in by MDM's `ffmpeg` without encoding the
+/// download's own network settings (`engine`), put in by LDM's `ffmpeg` without encoding the
 /// sound again ([`crate::cover`]). Whatever stands in the way, the file stays as it was saved,
 /// and the log says why.
 fn add_cover(
@@ -792,7 +792,7 @@ fn add_cover(
 }
 
 /// The chapters a video's page lists, put into the file (#827): `--embed-chapters` on yt-dlp's
-/// last run, the one that merges and fixes the file up (after MDM's engine too). Only with ffmpeg,
+/// last run, the one that merges and fixes the file up (after LDM's engine too). Only with ffmpeg,
 /// which writes them, and for a video or the sound as the site has it, not a conversion to MP3,
 /// Opus or FLAC. A video without chapters is left as it is.
 fn chapter_args(chapters: bool, ffmpeg: bool, converted: bool) -> Vec<String> {
@@ -841,7 +841,7 @@ fn chapter_title_room(folder: &Path, stem: &str) -> usize {
     const NUMBER: usize = 6;
     const EXTENSION: usize = 5;
     const MARGIN: usize = 12;
-    let limits = mdm_engine::naming::Limits::here();
+    let limits = LDM_engine::naming::Limits::here();
     let base = limits.len(stem) + NUMBER + EXTENSION + MARGIN;
     let path_room = limits
         .path
@@ -1117,7 +1117,7 @@ impl InfoSlot {
 }
 
 /// The browser's quality menu's look-up for the download chosen there (its first run only):
-/// the look-up, and the choice as the menu offered it (MDM's selector, its label, untranslated,
+/// the look-up, and the choice as the menu offered it (LDM's selector, its label, untranslated,
 /// and whether the menu's list had merged qualities). The page yt-dlp read must offer that very
 /// choice, or the run looks the page up itself.
 pub struct Preloaded {
@@ -1169,10 +1169,10 @@ const SUBTITLES: [&str; 10] = [
 /// Whether `rest`, a file name after `<stem>.` (lower case), is one yt-dlp writes for a download
 /// saved as `<stem>.%(ext)s`: an unfinished run's (`<ext>.part`, `<ext>.ytdl`,
 /// `<ext>.part-Frag<N>[.part]`, each also for one stream of a merged choice as `f<id>.<ext>…`,
-/// that stream once whole, `f<id>.<ext>`, and a merge's `temp.<ext>`; MDM's engine's part file
-/// and resume state for such a stream, `f<id>.<ext>.mdm.part` and `.mdm.json`, #769); with
+/// that stream once whole, `f<id>.<ext>`, and a merge's `temp.<ext>`; LDM's engine's part file
+/// and resume state for such a stream, `f<id>.<ext>.LDM.part` and `.LDM.json`, #769); with
 /// `outputs`, also the finished file (`<ext>`) and its subtitles (`<language>.<srt|vtt…>`).
-/// Nothing else: another download's files (MDM's own `.mdm.part`), a file merely named alike.
+/// Nothing else: another download's files (LDM's own `.LDM.part`), a file merely named alike.
 fn yt_dlp_leftover(rest: &str, outputs: bool) -> bool {
     let media = |s: &str| MEDIA.contains(&s);
     let word = |s: &str| {
@@ -1206,7 +1206,7 @@ fn yt_dlp_leftover(rest: &str, outputs: bool) -> bool {
     let working = match parts.as_slice() {
         ["temp", ext] => media(ext),
         [f, ext] if format(f) => media(ext),
-        [f, ext, "mdm", "part" | "json"] if format(f) => media(ext),
+        [f, ext, "LDM", "part" | "json"] if format(f) => media(ext),
         [f, tail @ ..] if format(f) => unfinished(tail),
         p => unfinished(p),
     };
@@ -1248,7 +1248,7 @@ pub struct VideoJob {
 }
 
 /// A live stream's recording, stopped and saved ([`VideoJob::save`]): yt-dlp is ended as a Stop
-/// ends it (it records with ffmpeg, which leaves the recording an MPEG-TS `.part`), then MDM's
+/// ends it (it records with ffmpeg, which leaves the recording an MPEG-TS `.part`), then LDM's
 /// ffmpeg makes that `.part` into the MP4 kept.
 struct Recorder {
     /// Set once by `save` (or as a recording yt-dlp finished itself is made an MP4,
@@ -1256,15 +1256,15 @@ struct Recorder {
     /// starts again, and a Stop changes nothing. Read and set with the progress locked, so it
     /// and the state change together.
     saving: std::sync::atomic::AtomicBool,
-    /// MDM's ffmpeg makes a file yt-dlp left as MPEG-TS an MP4 ([`remade`]): the job isn't over
+    /// LDM's ffmpeg makes a file yt-dlp left as MPEG-TS an MP4 ([`remade`]): the job isn't over
     /// until it is done, whatever a Stop said meanwhile ([`VideoJob::progress`]), so nothing
     /// starts on its files before then.
     finishing: std::sync::atomic::AtomicBool,
-    /// [`Recorder::finishing`] for a live stream's recording yt-dlp finished (from its `MDMF` to
-    /// the download done): shown as being saved ([`VideoJob::live_state`]), so MDM's own stops
+    /// [`Recorder::finishing`] for a live stream's recording yt-dlp finished (from its `LDMF` to
+    /// the download done): shown as being saved ([`VideoJob::live_state`]), so LDM's own stops
     /// spare it as they spare a save.
     live_finishing: std::sync::atomic::AtomicBool,
-    /// MDM's ffmpeg, which makes the recording an MP4; without it the recording is kept as the
+    /// LDM's ffmpeg, which makes the recording an MP4; without it the recording is kept as the
     /// MPEG-TS it is.
     ffmpeg: Option<PathBuf>,
 }
@@ -1326,7 +1326,7 @@ fn removed(path: &Path) -> std::io::Result<()> {
 
 /// What yt-dlp records a live stream into, in `dir` for `<stem>.%(ext)s`: its unfinished files
 /// (`<stem>.<ext>.part`, a stream's `<stem>.f<id>.<ext>.part`), not the fragments of a stream
-/// in pieces nor MDM's engine's own. In name order.
+/// in pieces nor LDM's engine's own. In name order.
 fn recordings(dir: &Path, stem: &str) -> Vec<PathBuf> {
     let mut parts: Vec<PathBuf> = own_files(dir, stem, false)
         .into_iter()
@@ -1335,7 +1335,7 @@ fn recordings(dir: &Path, stem: &str) -> Vec<PathBuf> {
                 .file_name()
                 .map(|n| n.to_string_lossy().to_lowercase())
                 .unwrap_or_default();
-            name.ends_with(".part") && !name.ends_with(".mdm.part") && !name.contains(".part-frag")
+            name.ends_with(".part") && !name.ends_with(".LDM.part") && !name.contains(".part-frag")
         })
         .collect();
     parts.sort();
@@ -1362,7 +1362,7 @@ fn is_ts(path: &Path) -> bool {
 }
 
 /// A name for a recording kept in `dir`: `<stem>.<ext>` (when `plain`) if free, else
-/// `<stem> (recording N).<ext>`, the first free. Never MDM's own numbering, `<stem> (N)`, which
+/// `<stem> (recording N).<ext>`, the first free. Never LDM's own numbering, `<stem> (N)`, which
 /// another download of the same name takes (and its files with it).
 fn recording_name(dir: &Path, stem: &str, ext: &str, plain: bool) -> std::io::Result<PathBuf> {
     let plain = plain.then(|| dir.join(format!("{stem}.{ext}")));
@@ -1532,7 +1532,7 @@ enum Saved {
 
 /// A live stream's recording stopped and saved ([`VideoJob::save`]), yt-dlp ended: its `.part`
 /// files (MPEG-TS; a stream's each, when yt-dlp recorded the picture and the sound apart) made
-/// into one `<stem>.mp4` by MDM's `ffmpeg` ([`remuxed`]), named `<stem> (recording N).mp4` when
+/// into one `<stem>.mp4` by LDM's `ffmpeg` ([`remuxed`]), named `<stem> (recording N).mp4` when
 /// the name is taken. A recording is removed only when the MP4 is known to hold all of it
 /// ([`whole`]); otherwise it is kept beside the MP4, a TS one as `<stem> (recording N).ts` (never
 /// `<stem>.ts`, which would be taken for the download's own file), and the log says so: a part
@@ -1541,7 +1541,7 @@ enum Saved {
 /// No usable MP4 (ffmpeg failed, made too little, or there is none): a recording of one part is
 /// kept as the MPEG-TS it is, `<stem>.ts`; never a file that isn't one: a `.part` that isn't
 /// MPEG-TS stays as it is, and the download fails saying where it is. Several parts are kept as
-/// they are, and the download fails naming them. `said`: the file yt-dlp said it saved (`MDMF`).
+/// they are, and the download fails naming them. `said`: the file yt-dlp said it saved (`LDMF`).
 fn finish_recording(
     ours: &[String],
     said: Option<PathBuf>,
@@ -1732,7 +1732,7 @@ fn remuxed(
     made
 }
 
-/// ffprobe beside `ffmpeg` (MDM's ffmpeg comes with it): its name with `ffprobe` for `ffmpeg`,
+/// ffprobe beside `ffmpeg` (LDM's ffmpeg comes with it): its name with `ffprobe` for `ffmpeg`,
 /// else `ffprobe` there. None when it isn't there.
 fn ffprobe_of(ffmpeg: &Path) -> Option<PathBuf> {
     let name = name_of(ffmpeg);
@@ -1855,7 +1855,7 @@ const NOT_WHOLE: &str = "The MP4 doesn't hold all of the recording (it plays sho
 
 /// Whether `f` is MPEG-TS under an MP4's name (`.mp4`, `.m4a`), a file of its own (never a
 /// link): what yt-dlp's ffmpeg records a live stream as, renamed so when the stream ends, and
-/// what MDM's engine joins an HLS stream's pieces into, for yt-dlp's fix-up.
+/// what LDM's engine joins an HLS stream's pieces into, for yt-dlp's fix-up.
 fn ts_in_mp4(f: &Path) -> bool {
     let ext = f
         .extension()
@@ -1870,7 +1870,7 @@ fn ts_in_mp4(f: &Path) -> bool {
 enum Remade {
     /// It couldn't be renamed out of the way (why): left as it was.
     Unmoved(String),
-    /// Made an MP4 by MDM's ffmpeg, under the file's own name; the MPEG-TS removed, or kept as
+    /// Made an MP4 by LDM's ffmpeg, under the file's own name; the MPEG-TS removed, or kept as
     /// `<stem> (recording N).ts` when the MP4 may not hold all of it ([`whole`]).
     Mp4(PathBuf, Option<PathBuf>),
     /// No usable MP4 (ffmpeg failed, or made too little): the MPEG-TS, as
@@ -1879,7 +1879,7 @@ enum Remade {
 }
 
 /// `f`, MPEG-TS under an MP4's name ([`ts_in_mp4`]), made an MP4 as a saved recording is, never
-/// in its place: first renamed out of the way to `<stem> (recording N).ts` (whatever ends MDM
+/// in its place: first renamed out of the way to `<stem> (recording N).ts` (whatever ends LDM
 /// from there leaves all of it under that name), then copied by `ffmpeg` into an MP4 under `f`'s
 /// own name, now free ([`remuxed`]); the MPEG-TS is removed only when the MP4 holds all of it
 /// ([`whole`]). Nothing is removed when anything fails, nor renamed over.
@@ -1968,7 +1968,7 @@ fn remade_after_run(f: &Path, made: Remade, progress: &Mutex<Progress>) -> PathB
     }
 }
 
-/// While MDM's ffmpeg makes a file an MP4 ([`Recorder::finishing`]); over when dropped.
+/// While LDM's ffmpeg makes a file an MP4 ([`Recorder::finishing`]); over when dropped.
 struct Finishing<'a>(&'a Recorder);
 
 impl Drop for Finishing<'_> {
@@ -1979,12 +1979,12 @@ impl Drop for Finishing<'_> {
 
 /// Before each run of a video: a file of ours left as MPEG-TS under an MP4's name
 /// (`<stem>.mp4`, `<stem>.m4a`: a live stream's recording yt-dlp finished while its run failed,
-/// or with no MDM to see it end; MDM's engine's HLS pieces, joined for yt-dlp's fix-up) would be
+/// or with no LDM to see it end; LDM's engine's HLS pieces, joined for yt-dlp's fix-up) would be
 /// taken as whole by the engine and fixed up in its place by yt-dlp (`--fixup force`), unchecked:
 /// [`remade`] first, the job shown as joining (`merging`) until then, a Stop said once it is
 /// over. All of it in the MP4: the MP4 is the file. Maybe not: the recording is kept as
 /// `<stem> (recording N).ts`, the MP4 made of it removed (a copy of what is kept), and the
-/// download starts over. No usable MP4, or no ffmpeg of MDM's (an ffmpeg yt-dlp finds would
+/// download starts over. No usable MP4, or no ffmpeg of LDM's (an ffmpeg yt-dlp finds would
 /// change it unchecked): the recording kept aside the same way. One that can't be kept aside:
 /// nothing starts, and the error names it.
 fn remade_before_run(
@@ -2085,7 +2085,7 @@ fn kept_before_run(
 }
 
 /// The options a live stream's run turns off, in case the person's own yt-dlp config asks them
-/// (MDM asks none of them then): each changes a finished file in its place, and `-k` keeps no
+/// (LDM asks none of them then): each changes a finished file in its place, and `-k` keeps no
 /// original of those. A post-processor that config adds by name (`--use-postprocessor`) isn't
 /// turned off.
 const LIVE_UNCHANGED: [&str; 7] = [
@@ -2106,7 +2106,7 @@ struct LiveRun {
 
 /// yt-dlp's arguments `ours` for a live stream's run, told to leave the recording as it is once
 /// the stream ends: its fix-up (`FixupM3u8`) would make the MPEG-TS an MP4 in place of the only
-/// copy, unchecked, and MDM does that itself as Stop and save does ([`finished_live`]). No fix-up
+/// copy, unchecked, and LDM does that itself as Stop and save does ([`finished_live`]). No fix-up
 /// (`--fixup never`, in place of the engine's `--fixup force`: the last one counts, and the
 /// person's config comes first), no subtitles nor chapters put into the file (subtitles asked
 /// into it are saved beside it, `--write-subs`), and `-k`: an original a post-processor would
@@ -2141,14 +2141,14 @@ fn live_args(ours: &[String]) -> (Vec<String>, bool) {
 }
 
 /// A live stream's recording yt-dlp finished itself (the stream ended while it recorded), told
-/// to change nothing in it ([`live_args`]): `f`, the file it said, made an MP4 by MDM ([`remade`],
-/// as Stop and save makes one) when it is the MPEG-TS recorded, under an MP4's name, and MDM has
+/// to change nothing in it ([`live_args`]): `f`, the file it said, made an MP4 by LDM ([`remade`],
+/// as Stop and save makes one) when it is the MPEG-TS recorded, under an MP4's name, and LDM has
 /// ffmpeg. All of it runs while the job says it is being saved (the caller set it so before
 /// yt-dlp was ended), and a Stop or a Save changes nothing, as during a save. What `-k` kept,
 /// which a post-processor would have removed: an original an audio extraction (`-x`) or the
 /// person's own config's conversion started from, MPEG-TS, kept aside as
 /// `<stem> (recording N).ts` (never a `.ts` of the download's, nor the file yt-dlp said); the
-/// streams a merge joined (`MDMQ`'s format ids, `quality`), removed only when the merged file
+/// streams a merge joined (`LDMQ`'s format ids, `quality`), removed only when the merged file
 /// holds all of them ([`whole`]); a subtitle's original once converted to SRT, when that SRT has
 /// something in it. The file the download is.
 fn finished_live(
@@ -2299,7 +2299,7 @@ fn info_file() -> PathBuf {
     use std::sync::atomic::{AtomicU64, Ordering};
     static N: AtomicU64 = AtomicU64::new(0);
     crate::workdir::temp_dir().join(format!(
-        "mdm-video-{}-{}.json",
+        "LDM-video-{}-{}.json",
         std::process::id(),
         N.fetch_add(1, Ordering::Relaxed)
     ))
@@ -2370,10 +2370,10 @@ enum Attempt {
         rerouted: bool,
     },
     /// Every stream came, and joining them failed: no other server or look-up mends that. With
-    /// the streams' format ids (`MDMQ`'s `1280+aud-English`).
+    /// the streams' format ids (`LDMQ`'s `1280+aud-English`).
     MergeFailed(String, Vec<String>),
     /// A live stream's recording stopped to be saved ([`VideoJob::save`]): never another run,
-    /// whatever ended this one. With the file yt-dlp said it saved (`MDMF`), if it did.
+    /// whatever ended this one. With the file yt-dlp said it saved (`LDMF`), if it did.
     Save(Option<PathBuf>),
     /// yt-dlp wasn't started: it would have recorded over an earlier recording that couldn't be
     /// kept aside ([`set_aside_recordings`]). No other try mends that.
@@ -2446,7 +2446,7 @@ fn supervise(
     retry: Option<&SubsRetry>,
     preloaded: Option<Preloaded>,
     engine: Option<&ByEngine>,
-    saved: Option<&mdm_engine::FileHook>,
+    saved: Option<&LDM_engine::FileHook>,
     recorder: &Recorder,
     part: Option<&PartRun>,
     cover: bool,
@@ -2472,7 +2472,7 @@ fn supervise(
     for _ in 0..5 {
         let page = preloaded.take();
         // Being saved: no run after it, another look-up neither. Before each run, a file of ours
-        // yt-dlp left as MPEG-TS is made an MP4 with a check first: neither MDM's engine nor
+        // yt-dlp left as MPEG-TS is made an MP4 with a check first: neither LDM's engine nor
         // yt-dlp's fix-up takes it as it is.
         let ended = if recorder.saving() {
             Attempt::Save(None)
@@ -2667,7 +2667,7 @@ fn supervise(
 /// for what it holds, its size and the subtitles beside it said, shown to `saved` first (#1103).
 fn done(
     progress: &Mutex<Progress>,
-    saved: Option<&mdm_engine::FileHook>,
+    saved: Option<&LDM_engine::FileHook>,
     f: PathBuf,
     problems: Vec<SubProblem>,
     chapter_files: Vec<PathBuf>,
@@ -2704,7 +2704,7 @@ fn done(
 /// stay what they are.
 pub const MAX_WHILE_RUNNING: f64 = 0.999;
 
-/// yt-dlp's progress lines (`MDMP <downloaded> <total> <estimate> <speed> <format id>`) made
+/// yt-dlp's progress lines (`LDMP <downloaded> <total> <estimate> <speed> <format id>`) made
 /// into one steady figure. Each stream of a merged download (video, then audio) reports from 0
 /// with its own total, and a fragmented stream's total (HLS, DASH) is an estimate that moves with
 /// every fragment: the streams are added up, and the fraction done goes back only when a stream's
@@ -2717,15 +2717,15 @@ pub const MAX_WHILE_RUNNING: f64 = 0.999;
 /// and that stream's, so the bar reaches the end. Which streams there are, yt-dlp says before it
 /// downloads ([`Meter::quality`]), and each line names the one it is for ([`Meter::named`]).
 ///
-/// A line named otherwise (no `MDMQ`, an id it didn't name, `NA`) is read as before: back near 0
-/// is the next stream, never counted as one of `MDMQ`'s, and the window's size holds the total.
+/// A line named otherwise (no `LDMQ`, an id it didn't name, `NA`) is read as before: back near 0
+/// is the next stream, never counted as one of `LDMQ`'s, and the window's size holds the total.
 /// Subtitle files come before the video with lines of their own, `NA` (#68): what they brought
 /// leaves the bar when the first stream's line comes.
 struct Meter {
     expected: Option<u64>,
-    /// `MDMQ`'s format id and resolution (`137+140 1920x1080`), once yt-dlp has said.
+    /// `LDMQ`'s format id and resolution (`137+140 1920x1080`), once yt-dlp has said.
     quality: Option<String>,
-    /// The stream the lines are for now (its format id), how many of `MDMQ`'s streams have
+    /// The stream the lines are for now (its format id), how many of `LDMQ`'s streams have
     /// started, and whether a line was for all of them at once (`137+140`).
     current: Option<String>,
     started: usize,
@@ -2756,21 +2756,21 @@ impl Meter {
         }
     }
 
-    /// yt-dlp's `MDMQ <format id> <resolution>` ([`QUALITY`]): a merged choice's id names each
+    /// yt-dlp's `LDMQ <format id> <resolution>` ([`QUALITY`]): a merged choice's id names each
     /// stream (`137+140`).
     fn quality(&mut self, rest: &str) {
         let rest = rest.trim();
         self.quality = (!rest.is_empty()).then(|| rest.to_owned());
     }
 
-    /// How many streams `MDMQ` named.
+    /// How many streams `LDMQ` named.
     fn streams(&self) -> Option<usize> {
         self.quality.as_ref().map(|q| q.split('+').count())
     }
 
-    /// Whether a line's format `id` is one of the streams `MDMQ` named (`137` of `137+140`;
+    /// Whether a line's format `id` is one of the streams `LDMQ` named (`137` of `137+140`;
     /// false), or all of them at once (`137+140`, as ffmpeg downloads and merges them; true).
-    /// None for any other: none named, `NA`, an id `MDMQ` didn't name, no `MDMQ`.
+    /// None for any other: none named, `NA`, an id `LDMQ` didn't name, no `LDMQ`.
     fn named<'a>(&self, id: Option<&'a str>) -> Option<(&'a str, bool)> {
         let (q, id) = (self.quality.as_deref()?, id.filter(|id| *id != "NA")?);
         // The id, then the resolution after the last one (one word, or two: `audio only`).
@@ -2905,11 +2905,11 @@ impl Meter {
 /// How one yt-dlp run on the looked-up page ended.
 struct Ran {
     status: std::io::Result<std::process::ExitStatus>,
-    /// Where it said it saved the file (`MDMF`).
+    /// Where it said it saved the file (`LDMF`).
     saved: Option<PathBuf>,
-    /// The chapter files yt-dlp wrote (`MDMC`), when split.
+    /// The chapter files yt-dlp wrote (`LDMC`), when split.
     chapters: Vec<PathBuf>,
-    /// The quality it chose (`MDMQ`).
+    /// The quality it chose (`LDMQ`).
     quality: Option<String>,
     warnings: Vec<String>,
     /// What it said when it failed.
@@ -2922,10 +2922,10 @@ struct Ran {
 /// `meter` (a live stream's, by its recording's size). None: stopped before or while it ran, or
 /// `recorder` was saving before it started.
 ///
-/// `live`: a live stream's run. From the moment yt-dlp says it finished the file (`MDMF`), or
+/// `live`: a live stream's run. From the moment yt-dlp says it finished the file (`LDMF`), or
 /// once it ended, the job isn't over until what comes after it is done
 /// ([`Recorder::finishing`]): a Stop from then on is said only then, so nothing starts on the
-/// recording while MDM makes its MP4 ([`finished_live`]); one after `MDMF` doesn't undo the
+/// recording while LDM makes its MP4 ([`finished_live`]); one after `LDMF` doesn't undo the
 /// file yt-dlp finished. `cut`: a part's (#1662).
 #[allow(clippy::too_many_arguments)]
 fn run(
@@ -2961,7 +2961,7 @@ fn run(
             return Ok(None);
         }
         let spawned = proc::ytdlp_info(exe, &[], ours, file, url).and_then(|mut cmd| {
-            // A part read through MDM's server (#1662): ffmpeg goes to 127.0.0.1 straight, never
+            // A part read through LDM's server (#1662): ffmpeg goes to 127.0.0.1 straight, never
             // through a proxy yt-dlp hands it (the network adapter's relay, Options' proxy).
             if cut.is_some_and(|c| c.server.is_some()) {
                 cmd.env("no_proxy", "127.0.0.1,localhost");
@@ -3001,20 +3001,20 @@ fn run(
         while let Some(buf) = output.next_line(|| proc::ended(child)) {
             let text = String::from_utf8_lossy(&buf);
             let line = text.trim_end_matches(['\r', '\n']);
-            if let Some(rest) = line.strip_prefix("MDMF ") {
+            if let Some(rest) = line.strip_prefix("LDMF ") {
                 saved = Some(PathBuf::from(rest.trim()));
                 // Merged and moved: done joining.
                 *merged.lock().unwrap() = None;
                 let mut p = progress.lock().unwrap();
                 p.merging = None;
-                // A live stream's recording finished by yt-dlp: whatever comes now, MDM goes on
+                // A live stream's recording finished by yt-dlp: whatever comes now, LDM goes on
                 // with it to the end (`finished_live`).
                 if live && p.state != State::Stopped {
                     recorder.set_live_finishing();
                 }
-            } else if let Some(rest) = line.strip_prefix("MDMC ") {
+            } else if let Some(rest) = line.strip_prefix("LDMC ") {
                 // Only a path in the download's folder, named `<stem> - ...`, is kept: a path
-                // MDM didn't make is never deleted with the download.
+                // LDM didn't make is never deleted with the download.
                 if let Ok(paths) = serde_json::from_str::<Vec<String>>(rest.trim())
                     && let Some((dir, stem)) = template_of(ours)
                 {
@@ -3031,20 +3031,20 @@ fn run(
                         }
                     }
                 }
-            } else if let Some(rest) = line.strip_prefix("MDMQ ") {
+            } else if let Some(rest) = line.strip_prefix("LDMQ ") {
                 if let Some(m) = meter.as_deref_mut() {
                     m.quality(rest);
                 }
                 quality = Some(rest.trim().to_owned());
-            } else if let Some(rest) = line.strip_prefix("MDMP ")
+            } else if let Some(rest) = line.strip_prefix("LDMP ")
                 && let Some(m) = meter.as_deref_mut()
             {
                 m.line(rest, &mut progress.lock().unwrap());
-            } else if let Some(rest) = line.strip_prefix("MDMM ")
+            } else if let Some(rest) = line.strip_prefix("LDMM ")
                 && quality.as_deref().is_some_and(several_streams)
             {
-                // Several streams: ffmpeg joins them now (#736). Told by this run's `MDMQ`, not
-                // by the meter: when MDM's engine downloaded the streams (#769) there is none,
+                // Several streams: ffmpeg joins them now (#736). Told by this run's `LDMQ`, not
+                // by the meter: when LDM's engine downloaded the streams (#769) there is none,
                 // and that is how most videos come down.
                 *merged.lock().unwrap() = Some(merge_file(Path::new(rest.trim())));
                 progress.lock().unwrap().merging = Some(None);
@@ -3184,7 +3184,7 @@ fn watch_recording(
     }
 }
 
-/// Whether `MDMQ`'s quality (`137+140 1920x1080`) is a choice of several streams, which
+/// Whether `LDMQ`'s quality (`137+140 1920x1080`) is a choice of several streams, which
 /// yt-dlp's ffmpeg merges.
 fn several_streams(quality: &str) -> bool {
     quality
@@ -3449,7 +3449,7 @@ fn attempt(
         return failed(format!("Cannot write the video information: {e}"), rerouted);
     }
     let _cleanup = Remove(file.clone());
-    // A part (#1662): yt-dlp's ffmpeg cuts it, reading through MDM's connections when the
+    // A part (#1662): yt-dlp's ffmpeg cuts it, reading through LDM's connections when the
     // engine runs (`partserve`).
     let mut cut = None;
     if let Some(pr) = part {
@@ -3470,7 +3470,7 @@ fn attempt(
         }
         None => ours,
     };
-    // MDM's engine downloads the streams (#769); yt-dlp then finds them in place.
+    // LDM's engine downloads the streams (#769); yt-dlp then finds them in place.
     let mut by_engine = false;
     // A live stream, as this run finds it (the page says so, or the engine), never as an
     // earlier run did: this run's yt-dlp records it.
@@ -3495,7 +3495,7 @@ fn attempt(
             Engined::Failed(error) => return failed(error, rerouted),
         }
     }
-    // A live stream's recording is left as it is by yt-dlp once the stream ends: MDM makes the
+    // A live stream's recording is left as it is by yt-dlp once the stream ends: LDM makes the
     // MP4 of it, with a check (`finished_live`).
     let live = live.then(|| {
         let (args, beside) = live_args(ours);
@@ -3546,7 +3546,7 @@ fn attempt(
         Ok(None) => return Attempt::Stopped,
         Err(e) => return failed(e, rerouted),
     };
-    // What MDM's connections met, in its words rather than ffmpeg's (an I/O error).
+    // What LDM's connections met, in its words rather than ffmpeg's (an I/O error).
     let mut ran = ran;
     if let Some(why) = cut.as_ref().and_then(|c| c.server.as_ref()?.failure())
         && !ran.status.as_ref().is_ok_and(|s| s.success())
@@ -3565,7 +3565,7 @@ fn attempt(
     let chapter_files = ran.chapters;
     let video = match (&ran.status, ran.saved) {
         // A live stream's recording yt-dlp said it finished (a Stop after that ended it, or it
-        // failed after the move): the file is there, whole, for MDM to make the MP4 of.
+        // failed after the move): the file is there, whole, for LDM to make the MP4 of.
         (_, Some(f)) if live.is_some() && f.is_file() => f,
         // `--ignore-errors` (subtitles asked) lets yt-dlp end well with no file: the file
         // itself is the proof.
@@ -3765,13 +3765,13 @@ fn choose(
     let out = proc::output(cmd, "yt-dlp", Duration::from_secs(90)).map_err(|e| e.to_string())?;
     String::from_utf8_lossy(&out)
         .lines()
-        .find_map(|l| l.strip_prefix("MDMJ "))
+        .find_map(|l| l.strip_prefix("LDMJ "))
         .and_then(|j| serde_json::from_str(j).ok())
         .ok_or_else(|| "yt-dlp gave no choice of formats".to_owned())
 }
 
-/// yt-dlp's choice as a line of JSON: `MDMJ {…}` (`filename` and the chosen formats in it).
-const CHOICE: &str = "MDMJ %()j";
+/// yt-dlp's choice as a line of JSON: `LDMJ {…}` (`filename` and the chosen formats in it).
+const CHOICE: &str = "LDMJ %()j";
 
 /// A part's download (#1662): the part, how yt-dlp chooses the formats (the download's `-f`,
 /// `-o`, merge and conversion, without downloading), and the ffmpeg its exact cut encodes with.
@@ -3782,7 +3782,7 @@ pub(crate) struct PartRun {
 }
 
 /// A run of a part as prepared: what it adds to yt-dlp's arguments (an exact cut's encoders),
-/// MDM's server its ffmpeg reads through (with MDM's engine), and its size as far as told.
+/// LDM's server its ffmpeg reads through (with LDM's engine), and its size as far as told.
 struct Cut {
     args: Vec<String>,
     server: Option<crate::partserve::PartServer>,
@@ -3792,7 +3792,7 @@ struct Cut {
 /// A run of a part on the page looked up into `file` (`info`, its servers as this run moved
 /// them): yt-dlp's choice of formats, the exact cut's encoders for what it makes, the part's
 /// size (`expected`, the window's estimate, else its share of the chosen formats'), and, with
-/// MDM's `engine`, the server each chosen stream is read through (a file over HTTP, an HLS
+/// LDM's `engine`, the server each chosen stream is read through (a file over HTTP, an HLS
 /// playlist; another kind ffmpeg reads itself), its address in the page in their place. `Err(None)`:
 /// stopped meanwhile.
 #[allow(clippy::too_many_arguments)]
@@ -3890,7 +3890,7 @@ fn prepare_part(
     if server.is_some() {
         note(
             progress,
-            "ffmpeg reads the part through MDM's connections".into(),
+            "ffmpeg reads the part through LDM's connections".into(),
         );
     }
     let mut p = progress.lock().unwrap();
@@ -3906,7 +3906,7 @@ fn prepare_part(
     })
 }
 
-/// MDM's server for a part's chosen `formats` (#1662, [`crate::partserve`]): each one over HTTP
+/// LDM's server for a part's chosen `formats` (#1662, [`crate::partserve`]): each one over HTTP
 /// (a file, an HLS playlist) is read through it, its address in the page looked up into `file`
 /// (`info`) made the server's. None when none can be. `page`: yt-dlp, the page's address and the
 /// browser's context, for an address that dies, asked again as the engine's streams are.
@@ -3993,7 +3993,7 @@ fn ends_near(size: Option<u64>, part: &crate::part::Part, duration: Option<f64>)
     Some((end + len / 10.0) as u64 + (1 << 20))
 }
 
-/// A part's progress while its ffmpeg runs (#1662): what MDM's server brought in, or (ffmpeg
+/// A part's progress while its ffmpeg runs (#1662): what LDM's server brought in, or (ffmpeg
 /// reading by itself) the size of the file it writes, against the part's size, every quarter
 /// second; held short of the whole while it runs. Ends when the reading does.
 fn watch_cut(
@@ -4038,7 +4038,7 @@ fn watch_cut(
     }
 }
 
-/// MDM's engine for a video's streams (#769): the engine itself, the arguments yt-dlp chooses
+/// LDM's engine for a video's streams (#769): the engine itself, the arguments yt-dlp chooses
 /// the formats with (`choose`), and the download's engine part under way.
 pub(crate) struct ByEngine {
     engine: crate::streams::Engine,
@@ -4146,7 +4146,7 @@ impl ByEngine {
         if let (crate::streams::Fetched::Done, Some(view)) = (&out, &mut p.engine) {
             view.connections
                 .iter_mut()
-                .for_each(mdm_engine::download::ConnView::finish);
+                .for_each(LDM_engine::download::ConnView::finish);
         }
         drop(p);
         match out {
@@ -4226,7 +4226,7 @@ pub fn too_long(error: &str) -> Option<PathBuf> {
     SAID.iter().find_map(|(said, always)| {
         let (_, rest) = error.split_once(said)?;
         let path = python_quoted(rest.split_once(": ")?.1)?;
-        (*always || !mdm_engine::naming::fits(&path)).then_some(path)
+        (*always || !LDM_engine::naming::fits(&path)).then_some(path)
     })
 }
 
@@ -4254,26 +4254,26 @@ fn template_text(s: &str) -> String {
     s.replace('%', "%%")
 }
 
-/// yt-dlp's speed when it downloads by itself (#708; MDM's engine downloads every other video,
+/// yt-dlp's speed when it downloads by itself (#708; LDM's engine downloads every other video,
 /// #769): at most `rate` bytes/s.
 pub fn limit_args(rate: Option<u64>) -> Vec<String> {
     rate.map(|r| vec!["--limit-rate".into(), r.to_string()])
         .unwrap_or_default()
 }
 
-/// Our progress line: `MDMP <downloaded> <total> <estimate> <speed> <format id>` (`NA` when
+/// Our progress line: `LDMP <downloaded> <total> <estimate> <speed> <format id>` (`NA` when
 /// unknown; the format id is the stream's, `NA` for a subtitle file).
-const PROGRESS: &str = "download:MDMP %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s %(progress.speed)s %(info.format_id)s";
-/// The final file: `MDMF <path>`.
-const FINAL: &str = "after_move:MDMF %(filepath)s";
-/// The chapter files yt-dlp wrote (`MDMC <json list of paths>`): empty list when not split.
-const CHAPTER_FILES: &str = "after_move:MDMC %(chapters.:.filepath)j";
-/// Every stream is in, the file they make is next (`MDMM <path>`): printed before yt-dlp's
+const PROGRESS: &str = "download:LDMP %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s %(progress.speed)s %(info.format_id)s";
+/// The final file: `LDMF <path>`.
+const FINAL: &str = "after_move:LDMF %(filepath)s";
+/// The chapter files yt-dlp wrote (`LDMC <json list of paths>`): empty list when not split.
+const CHAPTER_FILES: &str = "after_move:LDMC %(chapters.:.filepath)j";
+/// Every stream is in, the file they make is next (`LDMM <path>`): printed before yt-dlp's
 /// post-processing, its merge first (#736).
-const MERGE: &str = "post_process:MDMM %(filepath)s";
-/// The quality yt-dlp chose, before it downloads: `MDMQ <format id> <resolution>` (the log names
+const MERGE: &str = "post_process:LDMM %(filepath)s";
+/// The quality yt-dlp chose, before it downloads: `LDMQ <format id> <resolution>` (the log names
 /// it when it isn't the one asked for, #94).
-const QUALITY: &str = "video:MDMQ %(format_id)s %(resolution)s";
+const QUALITY: &str = "video:LDMQ %(format_id)s %(resolution)s";
 
 /// The longest line of yt-dlp's read as one ([`proc::Output`]); its lines are a path at most.
 const MAX_LINE: usize = 1024 * 1024;
@@ -4284,7 +4284,7 @@ impl VideoJob {
     /// choice was shown with (every stream), so the progress starts from the whole. `browser`:
     /// what the browser's request for the page carried (proc::FromBrowser). `subs`: the
     /// subtitles to save with it (#68; none for a sound alone, which has no picture to put them
-    /// on). `engine`: MDM's engine, which downloads the streams yt-dlp finds (#769; its options'
+    /// on). `engine`: LDM's engine, which downloads the streams yt-dlp finds (#769; its options'
     /// speed limit is the download's); without it, or for what it can't download, yt-dlp does.
     #[allow(clippy::too_many_arguments)]
     pub fn start(
@@ -4338,10 +4338,10 @@ impl VideoJob {
         expected: Option<u64>,
         browser: &proc::FromBrowser,
         subs: &Subs,
-        external_subs: Vec<mdm_ipc::ExternalSub>,
+        external_subs: Vec<LDM_ipc::ExternalSub>,
         preloaded: Option<Preloaded>,
         engine: Option<crate::streams::Engine>,
-        saved: Option<mdm_engine::FileHook>,
+        saved: Option<LDM_engine::FileHook>,
         part: Option<crate::part::Part>,
     ) -> Result<VideoJob, ProcError> {
         proc::safe(url)?;
@@ -4350,7 +4350,7 @@ impl VideoJob {
         let folder = crate::workdir::absolute(dir);
         // Every file of the video within the path limits (#1102), or the download says so now:
         // yt-dlp would only say `[Errno 2] No such file or directory` once it has the page.
-        if !mdm_engine::naming::stem_fits(&folder, stem) {
+        if !LDM_engine::naming::stem_fits(&folder, stem) {
             return Err(ProcError::PathTooLong(folder.join(stem)));
         }
         let output = folder.join(format!("{}.%(ext)s", template_text(stem)));
@@ -4544,7 +4544,7 @@ impl VideoJob {
             choose,
             current: current.clone(),
         });
-        // MDM's own yt-dlp, ffmpeg and JavaScript runtime, held for the whole download (#1544): none
+        // LDM's own yt-dlp, ffmpeg and JavaScript runtime, held for the whole download (#1544): none
         // is switched to a new version (nor its old Deno removed, #1570) between its runs.
         let runtime = crate::tools_dir()
             .as_deref()
@@ -4614,7 +4614,7 @@ impl VideoJob {
     }
 
     /// Its progress. Stopped only once the engine's download has saved where it stopped, and
-    /// MDM's ffmpeg has made the MP4 it was making ([`Recorder::finishing`]): a start again
+    /// LDM's ffmpeg has made the MP4 it was making ([`Recorder::finishing`]): a start again
     /// before then would find the stream still held, or its files being made.
     pub fn progress(&self) -> Progress {
         let mut p = self.progress.lock().unwrap().clone();
@@ -4627,7 +4627,7 @@ impl VideoJob {
 
     /// Stop (the partial file stays; starting again continues it). Nothing while a live
     /// stream's recording is being saved ([`VideoJob::save`], or once yt-dlp finished it,
-    /// [`finished_live`]): it ends saved. While MDM's ffmpeg makes an earlier recording an MP4
+    /// [`finished_live`]): it ends saved. While LDM's ffmpeg makes an earlier recording an MP4
     /// before a run ([`remade_before_run`]), the job stops once that is done.
     pub fn stop(&self) {
         {
@@ -4750,7 +4750,7 @@ mod tests {
 
     /// A video download's files that "overwrite" (a duplicate added again) removes: exactly what
     /// yt-dlp leaves for its stem, the finished file and subtitles only with `outputs`; never a
-    /// file merely named alike, another stem's, or MDM's own part files.
+    /// file merely named alike, another stem's, or LDM's own part files.
     #[test]
     fn a_videos_own_files_are_exactly_yt_dlps() {
         let dir = tempfile::tempdir().unwrap();
@@ -4770,9 +4770,9 @@ mod tests {
             "Clip.fdash-1.m4a.part",
             "Clip.fhttp-480p.mp4",
             "clip.temp.mp4",
-            "Clip.f137.mp4.mdm.part",
-            "Clip.f137.mp4.mdm.json",
-            "Clip.f251.webm.mdm.part",
+            "Clip.f137.mp4.LDM.part",
+            "Clip.f137.mp4.LDM.json",
+            "Clip.f251.webm.LDM.part",
         ];
         let finished = [
             "Clip.mp4",
@@ -4788,11 +4788,11 @@ mod tests {
             "Clip.f1.jpg",
             "Clip.fhls-video.mp4",
             "Clip.v2.mp4.part",
-            "Clip.pdf.mdm.part",
-            "Clip.v2.zip.mdm.part",
-            "Clip.mp4.mdm.part",
-            "Clip.f137.mp4.mdm.zip",
-            "Clip.f1.jpg.mdm.part",
+            "Clip.pdf.LDM.part",
+            "Clip.v2.zip.LDM.part",
+            "Clip.mp4.LDM.part",
+            "Clip.f137.mp4.LDM.zip",
+            "Clip.f1.jpg.LDM.part",
             "Clip.zip",
             "Clip.notes.txt",
             "Clip.final cut.mp4",
@@ -4844,7 +4844,7 @@ mod tests {
         assert_eq!(merge_step(None, 0.4), 0.4);
         assert_eq!(merge_step(Some(0.4), 0.0), 0.4);
         assert_eq!(merge_step(Some(0.4), 0.45), 0.45);
-        // A merge is a choice of several streams, as `MDMQ` names them.
+        // A merge is a choice of several streams, as `LDMQ` names them.
         assert!(several_streams("401+140 3840x2160"));
         assert!(!several_streams("18 640x360"));
         assert!(!several_streams("140 audio only"));
@@ -4896,25 +4896,25 @@ mod tests {
         assert_eq!(s(limit_args(Some(524_288))), "--limit-rate 524288");
     }
 
-    /// Live (network, yt-dlp): `MDM_LIVE_YTDLP=<yt-dlp.exe> MDM_LIVE_PAGE=<video page>
-    /// cargo test -p mdm-tools live_download -- --ignored --nocapture`. Downloads the smallest
+    /// Live (network, yt-dlp): `LDM_LIVE_YTDLP=<yt-dlp.exe> LDM_LIVE_PAGE=<video page>
+    /// cargo test -p LDM-tools live_download -- --ignored --nocapture`. Downloads the smallest
     /// audio and prints the log (a swapped server shows there).
     #[test]
     #[ignore]
     fn live_download() {
-        let exe = PathBuf::from(std::env::var("MDM_LIVE_YTDLP").expect("MDM_LIVE_YTDLP"));
-        let page = std::env::var("MDM_LIVE_PAGE").expect("MDM_LIVE_PAGE");
+        let exe = PathBuf::from(std::env::var("LDM_LIVE_YTDLP").expect("LDM_LIVE_YTDLP"));
+        let page = std::env::var("LDM_LIVE_PAGE").expect("LDM_LIVE_PAGE");
         let dir = tempfile::tempdir().unwrap();
-        let format = std::env::var("MDM_LIVE_FORMAT").unwrap_or_else(|_| "worstaudio".into());
-        let ffmpeg = std::env::var("MDM_LIVE_FFMPEG").ok().map(PathBuf::from);
-        // MDM's engine downloads the streams (#769), unless MDM_LIVE_YTDLP_ALONE is set.
+        let format = std::env::var("LDM_LIVE_FORMAT").unwrap_or_else(|_| "worstaudio".into());
+        let ffmpeg = std::env::var("LDM_LIVE_FFMPEG").ok().map(PathBuf::from);
+        // LDM's engine downloads the streams (#769), unless LDM_LIVE_YTDLP_ALONE is set.
         let rt = tokio::runtime::Runtime::new().unwrap();
         let engine =
-            std::env::var_os("MDM_LIVE_YTDLP_ALONE")
+            std::env::var_os("LDM_LIVE_YTDLP_ALONE")
                 .is_none()
                 .then(|| crate::streams::Engine {
                     handle: rt.handle().clone(),
-                    opts: mdm_engine::Options::default(),
+                    opts: LDM_engine::Options::default(),
                 });
         let job = VideoJob::start(
             &exe,
@@ -4963,15 +4963,15 @@ mod tests {
         );
     }
 
-    /// Live (#61): `MDM_LIVE_YTDLP=<yt-dlp.exe> MDM_LIVE_SLOW=<a slow file's address>
-    /// cargo test -p mdm-tools live_stop -- --ignored --nocapture` (the lab server:
+    /// Live (#61): `LDM_LIVE_YTDLP=<yt-dlp.exe> LDM_LIVE_SLOW=<a slow file's address>
+    /// cargo test -p LDM-tools live_stop -- --ignored --nocapture` (the lab server:
     /// `/gen/20M/clip.mp4?rate=50K`). Stopping a video download ends every yt-dlp process it
     /// started (Windows: the launcher and its child), and the part file stops growing.
     #[test]
     #[ignore]
     fn live_stop_ends_every_process() {
-        let exe = PathBuf::from(std::env::var("MDM_LIVE_YTDLP").expect("MDM_LIVE_YTDLP"));
-        let url = std::env::var("MDM_LIVE_SLOW").expect("MDM_LIVE_SLOW");
+        let exe = PathBuf::from(std::env::var("LDM_LIVE_YTDLP").expect("LDM_LIVE_YTDLP"));
+        let url = std::env::var("LDM_LIVE_SLOW").expect("LDM_LIVE_SLOW");
         let dir = tempfile::tempdir().unwrap();
         let job = VideoJob::start(
             &exe,
@@ -5048,10 +5048,10 @@ mod tests {
             recorded: 0,
             recording: false,
         };
-        // `MDMQ …` as yt-dlp prints it before it downloads; every other line is an `MDMP` one's.
+        // `LDMQ …` as yt-dlp prints it before it downloads; every other line is an `LDMP` one's.
         lines
             .iter()
-            .filter_map(|l| match l.strip_prefix("MDMQ ") {
+            .filter_map(|l| match l.strip_prefix("LDMQ ") {
                 Some(q) => {
                     m.quality(q);
                     None
@@ -5134,7 +5134,7 @@ mod tests {
     fn expected_size_holds_the_bar_back() {
         let v = run(Some(1000), &["400 400 NA 0"]);
         assert_eq!(v[0], (400, Some(1000)));
-        let v = run(Some(1000), &["MDMQ 137+140 1920x1080", "400 400 NA 0 137"]);
+        let v = run(Some(1000), &["LDMQ 137+140 1920x1080", "400 400 NA 0 137"]);
         assert_eq!(v[0], (400, Some(1000)));
     }
 
@@ -5189,7 +5189,7 @@ mod tests {
             .collect()
     }
 
-    /// The figures as before yt-dlp named its streams: the same lines without `MDMQ` and without
+    /// The figures as before yt-dlp named its streams: the same lines without `LDMQ` and without
     /// their format ids.
     fn as_before(expected: Option<u64>, streams: &[Vec<String>]) -> Vec<(u64, Option<u64>)> {
         let bare: Vec<Vec<String>> = streams
@@ -5209,7 +5209,7 @@ mod tests {
     #[test]
     fn an_estimate_above_the_size_still_ends_at_the_end() {
         let stream = [hls_stream("hls-6400", 10, 100)];
-        let v = run(Some(2000), &lines(Some("MDMQ hls-6400 1280x720"), &stream));
+        let v = run(Some(2000), &lines(Some("LDMQ hls-6400 1280x720"), &stream));
         assert_forward(&fractions(&v));
         assert_ends(&v);
         let f = fractions(&as_before(Some(2000), &stream));
@@ -5226,7 +5226,7 @@ mod tests {
         ];
         let v = run(
             Some(4000),
-            &lines(Some("MDMQ hls-7040+hls-aud-English 1280x720"), &streams),
+            &lines(Some("LDMQ hls-7040+hls-aud-English 1280x720"), &streams),
         );
         let f = fractions(&v);
         assert_forward(&f);
@@ -5241,7 +5241,7 @@ mod tests {
     /// own total its end.
     #[test]
     fn a_line_for_every_stream_at_once_is_the_whole_download() {
-        let q = "MDMQ 7040+aud-English 1280x720";
+        let q = "LDMQ 7040+aud-English 1280x720";
         let all = [hls_stream("7040+aud-English", 20, 100)];
         let v = run(Some(4000), &lines(Some(q), &all));
         assert_forward(&fractions(&v));
@@ -5250,10 +5250,10 @@ mod tests {
         assert_ends(&v);
     }
 
-    /// Lines whose format id `MDMQ` didn't name, or `NA` on every line (a yt-dlp that names no
+    /// Lines whose format id `LDMQ` didn't name, or `NA` on every line (a yt-dlp that names no
     /// stream): read exactly as before, never left out (the bar never stands still at 0).
     #[test]
-    fn lines_not_named_by_mdmq_are_read_as_before() {
+    fn lines_not_named_by_LDMq_are_read_as_before() {
         for (expected, ids) in [
             (Some(4000), ["999", "998"]),
             (Some(4000), ["NA", "NA"]),
@@ -5262,7 +5262,7 @@ mod tests {
             (None, ["999", "998"]),
         ] {
             let streams = [hls_stream(ids[0], 16, 100), hls_stream(ids[1], 4, 100)];
-            let v = run(expected, &lines(Some("MDMQ 137+140 1920x1080"), &streams));
+            let v = run(expected, &lines(Some("LDMQ 137+140 1920x1080"), &streams));
             assert_eq!(v, as_before(expected, &streams), "{expected:?} {ids:?}");
             assert_eq!(v[v.len() - 1].0, 2000);
             if expected != Some(4000) {
@@ -5284,7 +5284,7 @@ mod tests {
             hls_stream("137", 16, 100),
             hls_stream("140", 4, 100),
         ];
-        let v = run(Some(4000), &lines(Some("MDMQ 137+140 1920x1080"), &streams));
+        let v = run(Some(4000), &lines(Some("LDMQ 137+140 1920x1080"), &streams));
         let subs = streams[0].len() + streams[1].len();
         assert!(fractions(&v[..subs]).iter().all(|x| *x < 0.02), "{v:?}");
         assert_eq!(v[subs - 1].0, 60);
@@ -5308,7 +5308,7 @@ mod tests {
             ["300 NA 1600 5 137".to_owned(), "0 NA NA 0 137".to_owned()],
         );
         let streams = [video, hls_stream("140", 4, 100)];
-        let v = run(Some(4000), &lines(Some("MDMQ 137+140 1920x1080"), &streams));
+        let v = run(Some(4000), &lines(Some("LDMQ 137+140 1920x1080"), &streams));
         assert_eq!([v[8].0, v[9].0, v[10].0, v[11].0], [800, 800, 800, 900]);
         let f = fractions(&v);
         assert_forward(&f);
@@ -5324,7 +5324,7 @@ mod tests {
     #[test]
     fn noisy_estimates_never_pull_the_bar_back() {
         let mut l = vec![
-            "MDMQ hls-1 1280x720".to_owned(),
+            "LDMQ hls-1 1280x720".to_owned(),
             "0 NA NA 0 hls-1".to_owned(),
         ];
         for (got, estimate) in [
@@ -5352,16 +5352,16 @@ mod tests {
     #[test]
     fn an_estimate_below_the_size_is_as_before() {
         for (expected, streams, quality) in [
-            (1000, vec![hls_stream("22", 15, 100)], "MDMQ 22 1280x720"),
+            (1000, vec![hls_stream("22", 15, 100)], "LDMQ 22 1280x720"),
             (
                 1200,
                 vec![hls_stream("137", 16, 100), hls_stream("140", 4, 100)],
-                "MDMQ 137+140 1920x1080",
+                "LDMQ 137+140 1920x1080",
             ),
             (
                 1800,
                 vec![hls_stream("137", 16, 100), hls_stream("140", 4, 100)],
-                "MDMQ 137+140 1920x1080",
+                "LDMQ 137+140 1920x1080",
             ),
         ] {
             let with = run(Some(expected), &lines(Some(quality), &streams));
@@ -5370,7 +5370,7 @@ mod tests {
         }
     }
 
-    /// The streams `MDMQ` names, and which format ids are theirs: the resolution after the last
+    /// The streams `LDMQ` names, and which format ids are theirs: the resolution after the last
     /// one (two words for a sound) is not part of its id; the merged id is all of them at once;
     /// nothing is named before yt-dlp has said, nor `NA`.
     #[test]
@@ -5524,7 +5524,7 @@ mod tests {
         assert!(!raw_vtt.exists(), "raw .vtt replaced by converted .srt");
         assert!(converted.is_file());
         let logged = std::fs::read_to_string(&log).unwrap();
-        assert!(logged.contains("Talk.tr.vtt") && logged.contains("mdm-sub-"));
+        assert!(logged.contains("Talk.tr.vtt") && logged.contains("LDM-sub-"));
 
         // Failing ffmpeg leaves raw .vtt and existing .srt untouched.
         let missing_ff = d.join("missing-ffmpeg");
@@ -5703,7 +5703,7 @@ mod tests {
     /// number alone, never past the system's limits.
     #[test]
     fn a_deep_folder_names_chapters_by_their_number() {
-        let limits = mdm_engine::naming::Limits::here();
+        let limits = LDM_engine::naming::Limits::here();
         let deep = PathBuf::from(format!("/{}", "d".repeat(limits.path - 30)));
         assert_eq!(chapter_title_room(&deep, "Clip"), 0);
         let args = split_chapter_args(true, true, &deep, "Clip");
@@ -5945,7 +5945,7 @@ mod tests {
     #[test]
     fn a_first_estimate_as_big_as_what_came_is_no_end() {
         let lines = [
-            "MDMQ 1080p+aud192k-Track_1 1920x1080",
+            "LDMQ 1080p+aud192k-Track_1 1920x1080",
             "1024 NA 1024 491.2 1080p",
             "3072 NA 20480.0 491.2 1080p",
             "7168 NA 61440.0 491.2 1080p",
@@ -6075,7 +6075,7 @@ mod tests {
         p.events.iter().map(|(_, t)| t.clone()).collect()
     }
 
-    /// A recording saved without MDM's ffmpeg is kept as the MPEG-TS it is, named out of MDM's
+    /// A recording saved without LDM's ffmpeg is kept as the MPEG-TS it is, named out of LDM's
     /// numbering when its name is taken; one that isn't MPEG-TS stays where it is; nothing
     /// recorded is a Stop, and a file yt-dlp finished itself is the download's.
     #[test]
@@ -6147,7 +6147,7 @@ mod tests {
 
     /// Before a live stream is recorded again, an earlier recording is kept aside as
     /// `<stem> (recording N).ts` (the log says so); one that isn't MPEG-TS stops yt-dlp from
-    /// starting. Neither this download's files nor another's of a name MDM numbered.
+    /// starting. Neither this download's files nor another's of a name LDM numbered.
     #[test]
     fn an_earlier_recording_is_kept_aside() {
         let progress = Mutex::new(Progress::default());
@@ -6226,7 +6226,7 @@ mod tests {
 
     /// A live stream's earlier run left empty files (stopped before the recorder's first block):
     /// removed before it records again, none that holds anything, none with yt-dlp's resume state
-    /// beside it, none of MDM's own (`.mdm.part`) nor of another download's name.
+    /// beside it, none of LDM's own (`.LDM.part`) nor of another download's name.
     #[test]
     fn an_earlier_runs_empty_recording_is_removed_and_nothing_else() {
         let progress = Mutex::new(Progress::default());
@@ -6240,7 +6240,7 @@ mod tests {
         write("Talk.f2.m4a.part", b"");
         write("Talk.f2.m4a.part-Frag0", b"x");
         write("Talk.f3.m4a.part", &ts(500));
-        write("Talk.mp4.mdm.part", b"");
+        write("Talk.mp4.LDM.part", b"");
         write("Other.mp4.part", b"");
         assert_eq!(set_aside_recordings(&ours, &progress), Ok(()));
         // Only the empty `Talk.mp4.part` went; the one holding something was kept aside (the
@@ -6254,7 +6254,7 @@ mod tests {
                 "Talk.f1.mp4.ytdl",
                 "Talk.f2.m4a.part",
                 "Talk.f2.m4a.part-Frag0",
-                "Talk.mp4.mdm.part"
+                "Talk.mp4.LDM.part"
             ]
         );
         assert_eq!(
@@ -6288,7 +6288,7 @@ mod tests {
             ["The earlier recording was kept as Talk (recording 1).ts"]
         );
         // yt-dlp's resume state beside it (its own download in pieces, a stream's too), a DASH
-        // stream's part (MP4), MDM's engine's part, one not MPEG-TS, an empty one: all left
+        // stream's part (MP4), LDM's engine's part, one not MPEG-TS, an empty one: all left
         // alone.
         std::fs::write(&part, ts(1000)).unwrap();
         std::fs::write(d.join("Talk.mp4.ytdl"), b"{}").unwrap();
@@ -6297,7 +6297,7 @@ mod tests {
         std::fs::write(d.join("Talk.f137.mp4.part"), vec![1u8; 1000]).unwrap();
         std::fs::write(d.join("Talk.f1.mp4.part"), ts(1000)).unwrap();
         std::fs::write(d.join("Talk.f1.mp4.ytdl"), b"{}").unwrap();
-        std::fs::write(d.join("Talk.f140.m4a.mdm.part"), ts(1000)).unwrap();
+        std::fs::write(d.join("Talk.f140.m4a.LDM.part"), ts(1000)).unwrap();
         std::fs::write(d.join("Talk.mkv.part"), vec![1u8; 1000]).unwrap();
         std::fs::write(d.join("Talk.webm.part"), b"").unwrap();
         let before = listed(d);
@@ -6391,7 +6391,7 @@ mod tests {
 
     /// MPEG-TS under an MP4's name, by its content and its name only: never a `.ts`, nor
     /// another download's or a stream's file. Before a run it is kept aside (nothing lost, the
-    /// download starts over) without MDM's ffmpeg or with one that fails, an `.m4a` too; one that
+    /// download starts over) without LDM's ffmpeg or with one that fails, an `.m4a` too; one that
     /// can't be kept aside stops the run, as it is. Once yt-dlp finished a recording it is the
     /// download's `<stem>.ts`.
     #[test]
@@ -6656,8 +6656,8 @@ mod tests {
         );
     }
 
-    /// Real ffmpeg: `MDM_LIVE_FFMPEG=<ffmpeg> cargo test -p mdm-tools real_ -- --ignored
-    /// --nocapture` (ffprobe beside it, as MDM's ffmpeg has it). `args` for ffmpeg, which must end
+    /// Real ffmpeg: `LDM_LIVE_FFMPEG=<ffmpeg> cargo test -p LDM-tools real_ -- --ignored
+    /// --nocapture` (ffprobe beside it, as LDM's ffmpeg has it). `args` for ffmpeg, which must end
     /// well.
     fn ffmpeg_made(ffmpeg: &Path, args: &[&str], out: &Path) {
         let made = std::process::Command::new(ffmpeg)
@@ -6688,7 +6688,7 @@ mod tests {
     ];
 
     fn real_ffmpeg() -> (PathBuf, PathBuf) {
-        let ffmpeg = PathBuf::from(std::env::var("MDM_LIVE_FFMPEG").expect("MDM_LIVE_FFMPEG"));
+        let ffmpeg = PathBuf::from(std::env::var("LDM_LIVE_FFMPEG").expect("LDM_LIVE_FFMPEG"));
         let probe = ffprobe_of(&ffmpeg).expect("ffprobe beside ffmpeg");
         (ffmpeg, probe)
     }
@@ -6818,3 +6818,4 @@ mod tests {
         println!("whole by ffprobe's durations: (a) yes, (b) no, (c) yes, (d) no");
     }
 }
+

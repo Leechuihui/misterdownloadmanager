@@ -115,7 +115,7 @@
       "type": "object"
     },
     "DeviceInfo": {
-      "description": "One MDM of [`DevicesAnswer`].",
+      "description": "One LDM of [`DevicesAnswer`].",
       "properties": {
         "edition": {
           "description": "`full` or `play`.",
@@ -141,7 +141,7 @@
       "type": "object"
     },
     "DevicesAnswer": {
-      "description": "Send to device (#2141, `{\"send_to\": …}`): the paired MDMs and those found on the network.",
+      "description": "Send to device (#2141, `{\"send_to\": …}`): the paired LDMs and those found on the network.",
       "properties": {
         "found": {
           "description": "Found on the local network, not paired (discovery only lists them).",
@@ -540,7 +540,7 @@
         },
         "share": {
           "default": false,
-          "description": "MDM can open this system's share sheet for a file (Windows, macOS: Linux has none).",
+          "description": "LDM can open this system's share sheet for a file (Windows, macOS: Linux has none).",
           "type": "boolean"
         },
         "speed": {
@@ -649,7 +649,7 @@
           ]
         },
         "checksum": {
-          "description": "The checksum the finished file must have, as the command line takes it (`sha256:…`, a\nbare hex value, …): `mdm_engine::verify::Hash` reads it.",
+          "description": "The checksum the finished file must have, as the command line takes it (`sha256:…`, a\nbare hex value, …): `LDM_engine::verify::Hash` reads it.",
           "type": [
             "string",
             "null"
@@ -798,7 +798,7 @@
         },
         "pair": {
           "default": false,
-          "description": "The remote control (#157, `misterdownloadmanager-cli pair`): show a new pairing code;\nanswered with it, the page's addresses and a QR code to scan ([`api::PairAnswer`]).",
+          "description": "The remote control (#157, `libredownloadmanager-cli pair`): show a new pairing code;\nanswered with it, the page's addresses and a QR code to scan ([`api::PairAnswer`]).",
           "type": "boolean"
         },
         "panel_hide_site": {
@@ -912,7 +912,7 @@
               "type": "null"
             }
           ],
-          "description": "Send to device (#2141, `misterdownloadmanager-cli devices`, `pair-with`, `send`,\n`unpair`; automation API): the MDMs this one sends to, pairing with one, sending\ndownloads to one, unpairing ([`api::DevicesAnswer`])."
+          "description": "Send to device (#2141, `libredownloadmanager-cli devices`, `pair-with`, `send`,\n`unpair`; automation API): the LDMs this one sends to, pairing with one, sending\ndownloads to one, unpairing ([`api::DevicesAnswer`])."
         },
         "show": {
           "default": null,
@@ -952,7 +952,7 @@
         },
         "startup": {
           "default": false,
-          "description": "`/startup` (beyond IDM): started with the session (Options → General → Launch on\nstartup, or the installer's \"Start when Windows starts\", #226): MDM starts in the\nnotification area, its window hidden. Changes nothing in a running app.",
+          "description": "`/startup` (beyond IDM): started with the session (Options → General → Launch on\nstartup, or the installer's \"Start when Windows starts\", #226): LDM starts in the\nnotification area, its window hidden. Changes nothing in a running app.",
           "type": "boolean"
         },
         "token": {
@@ -1046,7 +1046,7 @@
       "description": "Send to device's commands (#2141), each answered with [`api::DevicesAnswer`].",
       "oneOf": [
         {
-          "description": "The paired MDMs, those found on the network, and the last pairing's outcome.",
+          "description": "The paired LDMs, those found on the network, and the last pairing's outcome.",
           "properties": {
             "do": {
               "const": "devices",
@@ -1059,7 +1059,7 @@
           "type": "object"
         },
         {
-          "description": "Pair with the MDM at `address` (`192.168.1.20`, `https://…:8463/`) with the code it\nshows; done in the background: `Devices` says how it went.",
+          "description": "Pair with the LDM at `address` (`192.168.1.20`, `https://…:8463/`) with the code it\nshows; done in the background: `Devices` says how it went.",
           "properties": {
             "address": {
               "type": "string"
@@ -1080,7 +1080,7 @@
           "type": "object"
         },
         {
-          "description": "Send the downloads `ids`, or the address `url`, to the paired MDM `device` (its id or\nname): in the background, as the list's Send to does.",
+          "description": "Send the downloads `ids`, or the address `url`, to the paired LDM `device` (its id or\nname): in the background, as the list's Send to does.",
           "properties": {
             "device": {
               "type": "string"
@@ -1206,11 +1206,11 @@
         },
         "label": {
           "default": "",
-          "description": "What the menu shows (\"720p mp4\"), in MDM's language.",
+          "description": "What the menu shows (\"720p mp4\"), in LDM's language.",
           "type": "string"
         },
         "language": {
-          "description": "The language of its sound, in MDM's words (#1961: \"Deutsch · German\", \"English,\noriginal\"), when the video's sound comes in several; none for one language, and from an\napp older than the field.",
+          "description": "The language of its sound, in LDM's words (#1961: \"Deutsch · German\", \"English,\noriginal\"), when the video's sound comes in several; none for one language, and from an\napp older than the field.",
           "type": [
             "string",
             "null"
@@ -1271,7 +1271,7 @@
       "description": "The browser's quality menu (`video_lookup`, `video_poll`, `video_pick`): where a look-up is,\nor what became of a choice. Answered whatever the automation API's switch (the browser's\nhost asks, not a program).",
       "properties": {
         "choices": {
-          "description": "`ready`: the qualities to choose from, labelled in MDM's language; `video_pick` takes a\nplace in this list.",
+          "description": "`ready`: the qualities to choose from, labelled in LDM's language; `video_pick` takes a\nplace in this list.",
           "items": {
             "$ref": "#/$defs/VideoChoice"
           },
@@ -1285,7 +1285,7 @@
           ]
         },
         "message": {
-          "description": "`failed` with [`lookup::ERROR`]: why, in MDM's words and language.",
+          "description": "`failed` with [`lookup::ERROR`]: why, in LDM's words and language.",
           "type": [
             "string",
             "null"
@@ -1339,7 +1339,7 @@
       "type": "object"
     },
     "VideoNotice": {
-      "description": "A word in the browser's quality menu on what the look-up lacked (#852), in MDM's language.",
+      "description": "A word in the browser's quality menu on what the look-up lacked (#852), in LDM's language.",
       "properties": {
         "link": {
           "default": "",
@@ -1353,7 +1353,7 @@
         },
         "url": {
           "default": "",
-          "description": "The help page it opens, on MDM's website.",
+          "description": "The help page it opens, on LDM's website.",
           "type": "string"
         }
       },
@@ -1420,9 +1420,10 @@
       "type": "object"
     }
   },
-  "$id": "https://misterdownloadmanager.com/automation-api.schema.json",
+  "$id": "https://libredownloadmanager.com/automation-api.schema.json",
   "$ref": "#/$defs/Request",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "One JSON line to the port in ipc.json (on 127.0.0.1), one line back. A request is `Request`. A command (an address to add, start_queue) is answered `ok`; a question is answered with the JSON object for it (`ListAnswer`, `ActAnswer`, `ApiAnswer`) or an `ErrorAnswer`. A wrong token is answered `denied`, an app that doesn't answer within 2 seconds `timeout`. The browser's quality menu (`video_lookup`, `video_poll`, `video_pick`, sent by its native host) is answered with a `VideoLookupAnswer`; the browser popup's list (`recent`, `recent_act`, sent by its native host too, #1496) with a `RecentAnswer` or a `RecentActAnswer`. Guide: https://misterdownloadmanager.com/help/command-line.html#the-automation-api",
-  "title": "Mister Download Manager automation API"
+  "description": "One JSON line to the port in ipc.json (on 127.0.0.1), one line back. A request is `Request`. A command (an address to add, start_queue) is answered `ok`; a question is answered with the JSON object for it (`ListAnswer`, `ActAnswer`, `ApiAnswer`) or an `ErrorAnswer`. A wrong token is answered `denied`, an app that doesn't answer within 2 seconds `timeout`. The browser's quality menu (`video_lookup`, `video_poll`, `video_pick`, sent by its native host) is answered with a `VideoLookupAnswer`; the browser popup's list (`recent`, `recent_act`, sent by its native host too, #1496) with a `RecentAnswer` or a `RecentActAnswer`. Guide: https://libredownloadmanager.com/help/command-line.html#the-automation-api",
+  "title": "自由高速下载器 automation API"
 }
+

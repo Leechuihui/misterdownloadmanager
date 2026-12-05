@@ -1,4 +1,4 @@
-// Mister Download Manager's own star ratings (misterdownloadmanager.com): what the Worker
+// 自由高速下载器's own star ratings (libredownloadmanager.com): what the Worker
 // (worker.js) does, over a D1 database. ../README.md says how it is set up and deployed.
 //
 //   GET    /api/ratings                        -> {average, count, distribution, mine}
@@ -273,3 +273,4 @@ function reply(body, status, cors, extra) {
     },
   });
 }
+

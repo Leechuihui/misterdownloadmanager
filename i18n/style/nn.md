@@ -1,4 +1,4 @@
-<!-- How Norwegian Nynorsk writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Norwegian Nynorsk writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Use the imperative for commands and action buttons. Menu items that perform an action use the same form; do not use infinitives as labels. (Opne; Lagre)
 - Phrase check boxes as concise statements describing what the setting does. Use sentence case and omit a final full stop. (Start nedlastingar automatisk)
 - Address the user as «du» and use a friendly, direct, neutral register. Avoid overly formal or ceremonious wording. (Du kan endre dette seinare.)
@@ -15,3 +15,4 @@
 - When the subject is understood from context, use a natural verb form for that subject; do not copy an English fragment if it produces awkward or incomplete Nynorsk. (Lastar ned …; Fila er klar.)
 - Use natural Nynorsk word order in full sentences, with the finite verb in the usual second position. Do not mirror English word order. (Når nedlastinga er ferdig, opnar fila seg.)
 - Prefer established Nynorsk words to English loanwords. Use a loanword only when it is established in the product domain or is part of a name, and use Nynorsk spelling and inflection. (lenkje; innstillingar)
+

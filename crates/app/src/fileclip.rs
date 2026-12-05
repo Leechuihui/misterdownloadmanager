@@ -6,15 +6,15 @@
 //!
 //! - Windows: the clipboard gets the file as Explorer's Copy puts it (`CF_HDROP`, and
 //!   `Preferred DropEffect` = copy); the share sheet is Windows' own (DataTransferManager),
-//!   for a window of MDM's at the pointer (win32.rs).
+//!   for a window of LDM's at the pointer (win32.rs).
 //! - macOS: the pasteboard gets the file's URL, as Finder's Copy does; the share sheet is
 //!   AppKit's picker (unix.rs).
 //! - Linux: the clipboard gets `text/uri-list` and `x-special/gnome-copied-files` (which GNOME's
-//!   and most other file managers paste), served by MDM over X11 (XWayland in a Wayland session)
+//!   and most other file managers paste), served by LDM over X11 (XWayland in a Wayland session)
 //!   while it owns the clipboard (unix.rs). There is no share sheet: no standard one exists
 //!   (xdg-desktop-portal has none; KDE's Purpose is KDE's alone), so Share isn't offered.
 //!
-//! An off-screen run (MDM_OFFSCREEN, the tests) touches neither: it logs what it would do.
+//! An off-screen run (LDM_OFFSCREEN, the tests) touches neither: it logs what it would do.
 
 use std::path::Path;
 
@@ -27,7 +27,7 @@ pub enum Refused {
     Failed(String),
 }
 
-/// MDM can open this system's share sheet ([`share`]).
+/// LDM can open this system's share sheet ([`share`]).
 pub const CAN_SHARE: bool = cfg!(any(windows, target_os = "macos"));
 
 /// Put the file at `path` on the clipboard, as the file manager's Copy does.
@@ -41,7 +41,7 @@ pub fn copy_file(path: &Path) -> Result<(), Refused> {
         return Ok(());
     }
     let Some(_lock) = crate::clipboard_lock() else {
-        return Err(Refused::Failed("the clipboard is in use in MDM".into()));
+        return Err(Refused::Failed("the clipboard is in use in LDM".into()));
     };
     #[cfg(windows)]
     let done = crate::win32::copy_files(&[&path]).map_err(Refused::Failed);
@@ -51,7 +51,7 @@ pub fn copy_file(path: &Path) -> Result<(), Refused> {
         .map_err(|e| Refused::Failed(e.to_string()));
     #[cfg(target_os = "linux")]
     let done = crate::unix::copy_files(&[&path]);
-    // Android: no file clipboard MDM can reach (the system's is Java's, for the app in front).
+    // Android: no file clipboard LDM can reach (the system's is Java's, for the app in front).
     #[cfg(target_os = "android")]
     let done: Result<(), Refused> = Err(Refused::Unsupported);
     if let Err(e) = &done {
@@ -86,3 +86,4 @@ pub fn share(path: &Path) -> Result<(), Refused> {
     }
     done
 }
+

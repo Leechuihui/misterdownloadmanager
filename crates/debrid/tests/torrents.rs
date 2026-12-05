@@ -1,5 +1,5 @@
 //! Torrents through each service (#44), end to end against the lab server's fakes: a magnet link
-//! sent to the account, its files downloaded over HTTP by MDM's engine into the torrent's folder,
+//! sent to the account, its files downloaded over HTTP by LDM's engine into the torrent's folder,
 //! byte for byte, and the torrent removed from the account's list afterwards. Nothing connects to
 //! a peer. Also: a torrent that dies at the service, and one whose file names climb out of the
 //! folder (refused, nothing written outside it).
@@ -8,11 +8,11 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use mdm_debrid::torrents::{Order, RemoteTorrent};
-use mdm_debrid::{Account, Credential, Debrid, Http, ServiceKind, Services};
-use mdm_engine::download::State;
-use mdm_engine::{Options, ServiceFault};
-use mdm_labserver::{Config, LabServer, content, debrid::seed};
+use LDM_debrid::torrents::{Order, RemoteTorrent};
+use LDM_debrid::{Account, Credential, Debrid, Http, ServiceKind, Services};
+use LDM_engine::download::State;
+use LDM_engine::{Options, ServiceFault};
+use LDM_labserver::{Config, LabServer, content, debrid::seed};
 use url::Url;
 
 async fn setup(service: ServiceKind) -> (LabServer, Debrid) {
@@ -34,7 +34,7 @@ async fn setup(service: ServiceKind) -> (LabServer, Debrid) {
     (lab, d)
 }
 
-async fn run(d: &Debrid, hash: &str, folder: &Path) -> (RemoteTorrent, mdm_engine::Snapshot) {
+async fn run(d: &Debrid, hash: &str, folder: &Path) -> (RemoteTorrent, LDM_engine::Snapshot) {
     run_with(d, hash, folder, None).await
 }
 
@@ -44,7 +44,7 @@ async fn run_with(
     hash: &str,
     folder: &Path,
     files: Option<Vec<String>>,
-) -> (RemoteTorrent, mdm_engine::Snapshot) {
+) -> (RemoteTorrent, LDM_engine::Snapshot) {
     let order = Order {
         account: d.torrent_account().expect("an account").0,
         magnet: format!("magnet:?xt=urn:btih:{hash}&dn=Lab%20Show")
@@ -447,3 +447,4 @@ async fn a_premiumize_list_at_one_lab_leaves_another_labs_transfers_as_they_were
     let t = listed(&first, &id).expect("listed at its own lab");
     assert_eq!(t["status"], "running", "the first poll: {first}");
 }
+

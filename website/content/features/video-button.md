@@ -3,8 +3,8 @@ name: The video button
 title: Download videos from the button over the video in your browser
 headline: Click the button over a video. Pick a quality. Done.
 line: A button beside any video names its best quality; click it, or open its menu and pick another, and the download starts.
-lede: With the MDM add-on, point at a video and a small button appears. Click it and the best quality downloads. Open its menu to pick another. MDM's main window stays out of your way: only a small progress window shows.
-description: The Download video button of the Mister Download Manager browser add-on: pick a video's quality on the page, in one click, in Chrome, Edge, Brave, Opera, Vivaldi and Firefox.
+lede: With the LDM add-on, point at a video and a small button appears. Click it and the best quality downloads. Open its menu to pick another. LDM's main window stays out of your way: only a small progress window shows.
+description: The Download video button of the 自由高速下载器 browser add-on: pick a video's quality on the page, in one click, in Chrome, Edge, Brave, Opera, Vivaldi and Firefox.
 group: downloading
 order: 25
 since: 0.6
@@ -40,9 +40,10 @@ When it can't tell which video you mean, it says so instead of guessing.
 
 ## The limits, plainly
 
-- It needs the MDM [browser add-on](/features/browser-extension.html), and MDM installed.
+- It needs the LDM [browser add-on](/features/browser-extension.html), and LDM installed.
 - Copy-protected videos (DRM) can't be saved, and the button says so.
 - If a site hides its video in a feed, the button asks you to open the post first.
 - Sites change often. A video that doesn't work today may work after a tool update.
 
 More on videos: [Video downloads](/features/video.html).
+

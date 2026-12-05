@@ -9,7 +9,7 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 
-use mdm_engine::{FreshCheck, FreshExpect, FreshMismatch, KeptAnswer};
+use LDM_engine::{FreshCheck, FreshExpect, FreshMismatch, KeptAnswer};
 use reqwest::header::HeaderMap;
 use tokio::task::AbortHandle;
 use url::Url;
@@ -21,7 +21,7 @@ const BASE_H: f32 = 176.0;
 
 /// Where a candidate fresh address came from.
 pub enum Source {
-    Browser(Box<mdm_ipc::Command>),
+    Browser(Box<LDM_ipc::Command>),
     Clipboard,
 }
 
@@ -143,7 +143,7 @@ impl RefreshDialog {
         url: Url,
         source: Source,
         headers: HeaderMap,
-        opts: mdm_engine::Options,
+        opts: LDM_engine::Options,
         state_file: Option<PathBuf>,
         expected_type: Option<String>,
     ) {
@@ -167,7 +167,7 @@ impl RefreshDialog {
             (slot.clone(), url.clone(), ctx.clone(), self.gone.clone());
         let handle = rt.spawn(async move {
             let outcome =
-                match mdm_engine::check_fresh_address(task_url.clone(), headers, &opts, expect)
+                match LDM_engine::check_fresh_address(task_url.clone(), headers, &opts, expect)
                     .await
                 {
                     Ok(FreshCheck::Match { kept, .. }) => CheckOutcome::Matched {
@@ -176,7 +176,7 @@ impl RefreshDialog {
                         source,
                     },
                     Ok(FreshCheck::Mismatch(m)) => CheckOutcome::Rejected(describe_mismatch(m)),
-                    Err(mdm_engine::Error::Cancelled) => return,
+                    Err(LDM_engine::Error::Cancelled) => return,
                     Err(e) => CheckOutcome::Rejected(crate::i18n::fmt(
                         // i18n: error in the Refresh download address window when checking a candidate link failed; {error} = the reason
                         crate::i18n::t("Could not check that address: {error}"),
@@ -471,7 +471,7 @@ pub fn parse_candidate_url(text: &str) -> Option<Url> {
         return None;
     }
     let (_, url) = crate::app::copied_address(text.to_owned())?;
-    mdm_engine::supported(&url).then_some(url)
+    LDM_engine::supported(&url).then_some(url)
 }
 
 fn describe_mismatch(m: FreshMismatch) -> String {
@@ -634,3 +634,4 @@ mod tests {
         assert!(matches!(action, Action::Cancelled));
     }
 }
+

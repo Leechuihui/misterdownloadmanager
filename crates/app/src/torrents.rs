@@ -10,9 +10,9 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex, OnceLock, mpsc};
 
-use mdm_engine::Snapshot;
-use mdm_engine::download::State;
-use mdm_torrent::{Config, Phase, Torrents};
+use LDM_engine::Snapshot;
+use LDM_engine::download::State;
+use LDM_torrent::{Config, Phase, Torrents};
 use serde::{Deserialize, Serialize};
 
 /// What a torrent download keeps in the list (downloads.json). `Eq` is not derived: its live
@@ -61,7 +61,7 @@ pub struct TorrentSpec {
     #[serde(default = "first_and_last_first")]
     pub ends_first: bool,
     /// The public tracker list it got last (#1776): that list's stamp
-    /// (`mdm_torrent::public_trackers::Cache::stamp`; 0: none yet). Another list (a newer fetch
+    /// (`LDM_torrent::public_trackers::Cache::stamp`; 0: none yet). Another list (a newer fetch
     /// that changed, another address) is added again, which adds only its new trackers; the same
     /// list never twice. A private torrent records it too: it was looked at, and gets nothing.
     #[serde(default)]
@@ -83,13 +83,13 @@ impl TorrentSpec {
     }
 
     /// The order its pieces are downloaded in (#39).
-    pub fn order(&self) -> mdm_torrent::PieceOrder {
+    pub fn order(&self) -> LDM_torrent::PieceOrder {
         if self.in_order {
-            mdm_torrent::PieceOrder::InOrder {
+            LDM_torrent::PieceOrder::InOrder {
                 first_and_last_first: self.ends_first,
             }
         } else {
-            mdm_torrent::PieceOrder::RarestFirst
+            LDM_torrent::PieceOrder::RarestFirst
         }
     }
 }
@@ -184,7 +184,7 @@ impl Accountant {
 
 /// Our torrent data: librqbit's resume data and DHT nodes, and a copy of each .torrent.
 pub fn state_dir() -> Option<PathBuf> {
-    mdm_ipc::data_dir().map(|d| d.join("torrents"))
+    LDM_ipc::data_dir().map(|d| d.join("torrents"))
 }
 
 pub fn torrent_file(hash: &str) -> Option<PathBuf> {
@@ -208,7 +208,7 @@ pub fn save_torrent(hash: &str, bytes: &[u8]) -> std::io::Result<()> {
 /// A change of a torrent's kept files, beside the window.
 type Change = Box<dyn FnOnce() + Send>;
 
-/// MDM's own files for the torrents of the list, in its data folder: the .torrent kept for each
+/// LDM's own files for the torrents of the list, in its data folder: the .torrent kept for each
 /// and the record of a single file's new name (#517). A torrent's Delete changes them beside the
 /// window, on a thread of their own, one change after the other (an antivirus or a busy disk
 /// could hold the window on them); a torrent added while changes are under way has its files
@@ -343,7 +343,7 @@ pub fn preview_file(spec: &TorrentSpec) -> Option<PathBuf> {
     let files = lists.entry(spec.hash.clone()).or_insert_with(|| {
         torrent_file(&spec.hash)
             .and_then(|f| std::fs::read(f).ok())
-            .and_then(|b| mdm_torrent::files_from_bytes(&b).ok())
+            .and_then(|b| LDM_torrent::files_from_bytes(&b).ok())
             .unwrap_or_default()
             .into_iter()
             .map(|f| (!f.padding).then_some((f.path, f.size)))
@@ -371,7 +371,7 @@ pub fn preview_file(spec: &TorrentSpec) -> Option<PathBuf> {
 /// A magnet link for a torrent in the list, with its trackers, from the .torrent kept for it.
 pub fn magnet_of(hash: &str) -> Option<String> {
     let bytes = std::fs::read(torrent_file(hash)?).ok()?;
-    mdm_torrent::magnet_link(&bytes)
+    LDM_torrent::magnet_link(&bytes)
 }
 
 /// Whether a web address is a .torrent file's (Add URL, the browser): its path ends in
@@ -396,24 +396,24 @@ pub struct Remote {
     pub parts: crate::app::RequestParts,
 }
 
-/// Fetch a .torrent from the web with MDM's own downloader, as `remote` says; at most
-/// `mdm_torrent::MAX_TORRENT_FILE` (a bigger file isn't a torrent, and is stopped there).
+/// Fetch a .torrent from the web with LDM's own downloader, as `remote` says; at most
+/// `LDM_torrent::MAX_TORRENT_FILE` (a bigger file isn't a torrent, and is stopped there).
 pub async fn fetch_torrent(remote: Remote) -> Result<Vec<u8>, String> {
-    let not = || crate::errors::torrent(&mdm_torrent::TorrentError::NotATorrent);
-    fetch_small(remote, mdm_torrent::MAX_TORRENT_FILE)
+    let not = || crate::errors::torrent(&LDM_torrent::TorrentError::NotATorrent);
+    fetch_small(remote, LDM_torrent::MAX_TORRENT_FILE)
         .await?
         .ok_or_else(not)
 }
 
-/// Fetch a small file from the web (a .torrent, an RSS feed) with MDM's own downloader, as
+/// Fetch a small file from the web (a .torrent, an RSS feed) with LDM's own downloader, as
 /// `remote` says, into memory: None when it is bigger than `max` bytes (stopped there). Its
 /// temporary file, resume state and part file are removed.
 pub async fn fetch_small(remote: Remote, max: u64) -> Result<Option<Vec<u8>>, String> {
-    use mdm_engine::download::{Destination, Download, Request};
+    use LDM_engine::download::{Destination, Download, Request};
     let dir = state_dir().ok_or(crate::i18n::t("no data folder"))?;
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let path = dir.join(format!(
-        "fetched-{}.part-of-mdm",
+        "fetched-{}.part-of-LDM",
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_nanos())
@@ -450,12 +450,12 @@ pub async fn fetch_small(remote: Remote, max: u64) -> Result<Option<Vec<u8>>, St
     };
     // The file, its resume state, and the part file a stopped one leaves.
     let _ = std::fs::remove_file(&path);
-    let _ = std::fs::remove_file(mdm_engine::state::state_path(&path));
-    let _ = std::fs::remove_file(mdm_engine::naming::part_path(&path));
+    let _ = std::fs::remove_file(LDM_engine::state::state_path(&path));
+    let _ = std::fs::remove_file(LDM_engine::naming::part_path(&path));
     bytes
 }
 
-/// The blocklist as MDM converted it (mdm_torrent::blocklist), in the torrent data folder.
+/// The blocklist as LDM converted it (LDM_torrent::blocklist), in the torrent data folder.
 pub const BLOCKLIST_FILE: &str = "blocklist.p2p";
 /// The address it was fetched from (another address: fetched again).
 const BLOCKLIST_SOURCE: &str = "blocklist.source";
@@ -478,7 +478,7 @@ pub fn blocklist_updated(url: &str) -> Option<std::time::SystemTime> {
 
 /// Fetch and convert the blocklist at `url` (#40) when it was never converted, comes from
 /// another address now, or is older than `BLOCKLIST_DAYS`; in the background, one at a time
-/// (`busy`), with MDM's own downloader (Proxy / Socks applies). A list that isn't one keeps the
+/// (`busy`), with LDM's own downloader (Proxy / Socks applies). A list that isn't one keeps the
 /// last good one. The torrent session reads it when it starts.
 pub fn refresh_blocklist(
     rt: &tokio::runtime::Handle,
@@ -502,12 +502,12 @@ pub fn refresh_blocklist(
         let _ = std::fs::create_dir_all(&dir);
         let download = dir.join("blocklist.download");
         let fetched =
-            mdm_engine::fetch(parsed, &download, crate::settings::own_net(), |_, _| {}).await;
+            LDM_engine::fetch(parsed, &download, crate::settings::own_net(), |_, _| {}).await;
         match fetched {
             Ok(_) => match std::fs::read(&download)
                 .ok()
                 .as_deref()
-                .and_then(mdm_torrent::blocklist::convert)
+                .and_then(LDM_torrent::blocklist::convert)
             {
                 Some(list) => {
                     let tmp = dir.join(format!("{BLOCKLIST_FILE}.tmp"));
@@ -522,24 +522,24 @@ pub fn refresh_blocklist(
                         );
                     }
                 }
-                None => tracing::warn!("blocklist: {url} is not a list MDM can read"),
+                None => tracing::warn!("blocklist: {url} is not a list LDM can read"),
             },
             Err(e) => tracing::warn!("blocklist: {e}"),
         }
         let _ = std::fs::remove_file(&download);
-        let _ = std::fs::remove_file(mdm_engine::state::state_path(&download));
+        let _ = std::fs::remove_file(LDM_engine::state::state_path(&download));
         busy.store(false, Ordering::SeqCst);
     });
 }
 
 /// The public tracker list (#1776): its last good copy, read from the torrent data folder on
-/// first use (`mdm_torrent::public_trackers::Cache`, the file the command line reads too), and
-/// fetched again with MDM's own downloader in the background: once a day, an hour after a fetch
+/// first use (`LDM_torrent::public_trackers::Cache`, the file the command line reads too), and
+/// fetched again with LDM's own downloader in the background: once a day, an hour after a fetch
 /// that failed. A torrent added meanwhile never waits for it: it takes the list as last fetched,
 /// or none yet, and gets the list once it comes (`App::public_list_to_torrents`).
 #[derive(Clone, Default)]
 pub struct PublicTrackers {
-    cache: Arc<Mutex<Option<mdm_torrent::public_trackers::Cache>>>,
+    cache: Arc<Mutex<Option<LDM_torrent::public_trackers::Cache>>>,
     busy: Arc<std::sync::atomic::AtomicBool>,
 }
 
@@ -553,14 +553,14 @@ fn with_added(
     torrent: &[u8],
     add: impl FnOnce(&[u8]) -> Option<Vec<u8>>,
 ) -> Option<(Vec<u8>, usize)> {
-    if mdm_torrent::trackers::private(torrent) {
+    if LDM_torrent::trackers::private(torrent) {
         return None;
     }
     Some(match add(torrent) {
         Some(with) => {
-            let added = mdm_torrent::trackers::listed(&with)
+            let added = LDM_torrent::trackers::listed(&with)
                 .len()
-                .saturating_sub(mdm_torrent::trackers::listed(torrent).len());
+                .saturating_sub(LDM_torrent::trackers::listed(torrent).len());
             (with, added)
         }
         None => (torrent.to_vec(), 0),
@@ -571,16 +571,16 @@ fn with_added(
 /// added and one already in the list. None when it is private (BEP 27): it never gets them.
 /// Otherwise the bytes (as they were when the list adds nothing) and how many trackers were new.
 /// Each tracker goes through `trackers::allowed` and is added by `trackers::add`
-/// (`mdm_torrent::public_trackers::add_to`): the info dictionary stays byte for byte.
+/// (`LDM_torrent::public_trackers::add_to`): the info dictionary stays byte for byte.
 pub fn with_public_list(torrent: &[u8], list: &[String]) -> Option<(Vec<u8>, usize)> {
-    with_added(torrent, |t| mdm_torrent::public_trackers::add_to(t, list))
+    with_added(torrent, |t| LDM_torrent::public_trackers::add_to(t, list))
 }
 
 /// A torrent's kept bytes with the user's own trackers added (#1959): new public torrents only.
 /// None when it is private (BEP 27): it never gets them. Otherwise the bytes (as they were when
 /// nothing was new) and how many trackers were added.
 pub fn with_extra_trackers(torrent: &[u8], list: &[String]) -> Option<(Vec<u8>, usize)> {
-    with_added(torrent, |t| mdm_torrent::trackers::add_if_public(t, list))
+    with_added(torrent, |t| LDM_torrent::trackers::add_if_public(t, list))
 }
 
 impl PublicTrackers {
@@ -588,11 +588,11 @@ impl PublicTrackers {
     /// without a data folder.
     fn with<R>(
         &self,
-        f: impl FnOnce(&mut mdm_torrent::public_trackers::Cache, &Path) -> R,
+        f: impl FnOnce(&mut LDM_torrent::public_trackers::Cache, &Path) -> R,
     ) -> Option<R> {
         let dir = state_dir()?;
         let mut cache = self.cache.lock().unwrap();
-        let cache = cache.get_or_insert_with(|| mdm_torrent::public_trackers::Cache::load(&dir));
+        let cache = cache.get_or_insert_with(|| LDM_torrent::public_trackers::Cache::load(&dir));
         Some(f(cache, &dir))
     }
 
@@ -606,7 +606,7 @@ impl PublicTrackers {
     /// Fetch the list at `url` when it is due (`Cache::due`: a day after a good fetch, an hour
     /// after one that failed; another address at once), one fetch at a time, through Options →
     /// Proxy / Socks, Connection → DNS and the chosen network adapter (`settings::own_net`). The
-    /// try is recorded before it starts, so MDM closed or crashing during it still waits the
+    /// try is recorded before it starts, so LDM closed or crashing during it still waits the
     /// hour, and the last good list stays. While the chosen adapter is disconnected (its kill
     /// switch), nothing is tried.
     pub fn refresh(&self, rt: &tokio::runtime::Handle, url: &str) {
@@ -616,7 +616,7 @@ impl PublicTrackers {
             return;
         };
         if !matches!(parsed.scheme(), "http" | "https")
-            || matches!(crate::settings::own_route(), mdm_engine::Route::Down { .. })
+            || matches!(crate::settings::own_route(), LDM_engine::Route::Down { .. })
             || self.busy.swap(true, Ordering::SeqCst)
         {
             return;
@@ -639,7 +639,7 @@ impl PublicTrackers {
         let this = self.clone();
         rt.spawn(async move {
             let fetched =
-                mdm_torrent::public_trackers::download(&url, &dir, crate::settings::own_net())
+                LDM_torrent::public_trackers::download(&url, &dir, crate::settings::own_net())
                     .await;
             match fetched {
                 Ok(body) => {
@@ -651,7 +651,7 @@ impl PublicTrackers {
                             tracing::info!("public trackers: {n} from {url}");
                         }
                         None => tracing::warn!(
-                            "public trackers: {url} sent no tracker MDM may contact; the last \
+                            "public trackers: {url} sent no tracker LDM may contact; the last \
                              list stays"
                         ),
                     });
@@ -665,8 +665,8 @@ impl PublicTrackers {
 
 /// How the torrent session is held to the network adapter as it is (#35, #143): None without
 /// one chosen; else why torrents can't start (it isn't connected).
-pub fn route_bind(route: &mdm_engine::Route) -> Result<Option<mdm_torrent::Bind>, String> {
-    mdm_torrent::Bind::for_route(route).map_err(|adapter| {
+pub fn route_bind(route: &LDM_engine::Route) -> Result<Option<LDM_torrent::Bind>, String> {
+    LDM_torrent::Bind::for_route(route).map_err(|adapter| {
         crate::i18n::fmt(
             // i18n: an error: the network adapter chosen in Options (a VPN's, usually) is off or gone; {adapter} its name
             crate::i18n::t("the network adapter {adapter} is not connected"),
@@ -750,7 +750,7 @@ pub enum Done {
 impl Host {
     /// A host whose first session takes `wanted`: Torrent settings as the list was read
     /// (`Settings::torrent_config`), never the engine's defaults. A magnet link Windows starts
-    /// MDM for is handled at the first frame, before the clock's first `set_config`: a session
+    /// LDM for is handled at the first frame, before the clock's first `set_config`: a session
     /// started then took the defaults, the DHT, local discovery, UPnP and incoming connections
     /// on whatever Torrent settings said, and kept them while it ran.
     pub fn new(wanted: Option<Config>) -> Self {
@@ -803,15 +803,15 @@ impl Host {
         protected: Vec<PathBuf>,
         act: Act,
     ) -> Result<Done, String> {
-        let err = |e: mdm_torrent::TorrentError| crate::errors::torrent(&e);
+        let err = |e: LDM_torrent::TorrentError| crate::errors::torrent(&e);
         let hash = spec.hash.as_str();
         match act {
             Act::AddTrackers(more) => {
                 let bytes = read_kept(hash).await?;
-                let with = mdm_torrent::trackers::add(&bytes, &more)
-                    .ok_or_else(|| err(mdm_torrent::TorrentError::NotATorrent))?;
-                let added = mdm_torrent::trackers::listed(&with).len()
-                    - mdm_torrent::trackers::listed(&bytes).len();
+                let with = LDM_torrent::trackers::add(&bytes, &more)
+                    .ok_or_else(|| err(LDM_torrent::TorrentError::NotATorrent))?;
+                let added = LDM_torrent::trackers::listed(&with).len()
+                    - LDM_torrent::trackers::listed(&bytes).len();
                 if with != bytes {
                     save_torrent(hash, &with).map_err(|e| e.to_string())?;
                     // The running session's copy too; a session isn't started for it (the
@@ -964,7 +964,7 @@ impl Host {
                         .map_err(|e| e.to_string())
                 });
             tx.send_replace(Some(result));
-            // Whoever waits has the answer; a failure doesn't stay until MDM is restarted.
+            // Whoever waits has the answer; a failure doesn't stay until LDM is restarted.
             initializing.lock().unwrap().remove(&token);
         });
     }
@@ -1001,11 +1001,11 @@ impl Host {
         spec: &TorrentSpec,
         from: PathBuf,
         initial_to: PathBuf,
-        hold: Option<mdm_engine::naming::Reservation>,
+        hold: Option<LDM_engine::naming::Reservation>,
         is_dir: bool,
         keep_sharing: bool,
         tx: std::sync::mpsc::Sender<(Result<PathBuf, String>, Option<String>)>,
-    ) -> Result<(), Option<mdm_engine::naming::Reservation>> {
+    ) -> Result<(), Option<LDM_engine::naming::Reservation>> {
         {
             let mut busy = self.busy.lock().unwrap();
             if busy.contains(&spec.hash) {
@@ -1070,7 +1070,7 @@ impl Host {
                 match read_kept(&spec.hash).await {
                     Ok(bytes) => {
                         // The engine opens the files again: at the new folder it may only
-                        // open what MDM checks there first (the old grant is for the old one).
+                        // open what LDM checks there first (the old grant is for the old one).
                         let mut at = spec.clone();
                         at.folder = folder.to_owned();
                         let single_at = match &final_res {
@@ -1209,7 +1209,7 @@ impl Host {
 
     /// Keep sharing (true) or stop sharing (false) finished torrents: `jobs` are the list's
     /// complete ones. Sharing starts the session if needed. A torrent the session did not
-    /// restore (the engine restores only what MDM has checked, so none at start) is checked and
+    /// restore (the engine restores only what LDM has checked, so none at start) is checked and
     /// added as at Start, asking nobody: one that needs a question is left for the person.
     pub fn set_sharing(
         &self,
@@ -1349,14 +1349,14 @@ impl Host {
             match result {
                 Ok(kept) => {
                     if let Some(dir) = rename_dir {
-                        mdm_torrent::rename_plugin::remove_renamed_file(&dir, &spec.hash);
+                        LDM_torrent::rename_plugin::remove_renamed_file(&dir, &spec.hash);
                     }
                     if !kept.is_empty() {
                         crate::dialogs::tell(
                             crate::i18n::mark("Delete"),
                             crate::i18n::fmt(
                                 // i18n: said after Delete with files when some files stayed on the disk; {file} is the download's name; the files' paths follow it
-                                crate::i18n::t("{file}: these files stayed on the disk, because MDM didn't create them or another download uses them:"),
+                                crate::i18n::t("{file}: these files stayed on the disk, because LDM didn't create them or another download uses them:"),
                                 &[("file", &crate::i18n::isolate(&name))],
                             ) + "\n\n"
                                 + &file_list(kept.iter().map(|p| p.as_path())),
@@ -1407,17 +1407,17 @@ async fn forget_torrent(
             let file = file.as_ref().ok_or_else(|| {
                 crate::i18n::t("the .torrent file kept for it is gone").to_owned()
             })?;
-            let bytes = mdm_torrent::read_file(file).map_err(|e| e.to_string())?;
+            let bytes = LDM_torrent::read_file(file).map_err(|e| e.to_string())?;
             let meta =
-                mdm_torrent::librqbit::torrent_from_bytes(&bytes).map_err(|e| e.to_string())?;
+                LDM_torrent::librqbit::torrent_from_bytes(&bytes).map_err(|e| e.to_string())?;
             if !meta.info_hash.as_string().eq_ignore_ascii_case(&spec.hash) {
                 return Err(
-                    // i18n: error when deleting a torrent: the .torrent file MDM kept is another torrent's
+                    // i18n: error when deleting a torrent: the .torrent file LDM kept is another torrent's
                     crate::i18n::t("The saved .torrent file does not match this download")
                         .to_owned(),
                 );
             }
-            let listed = mdm_torrent::files_from_bytes(&bytes).map_err(|e| e.to_string())?;
+            let listed = LDM_torrent::files_from_bytes(&bytes).map_err(|e| e.to_string())?;
             let single = listed.iter().filter(|f| !f.padding).count() == 1;
             match spec.ownership.as_ref() {
                 Some(owner) => {
@@ -1441,7 +1441,7 @@ async fn forget_torrent(
                     crate::torrent_ownership::delete_single_file(&spec.folder, &dest, &protected)
                         .map_err(|e| e.to_string())?;
                 }
-                // Added before ownership records, with the outer folder MDM made for it: its
+                // Added before ownership records, with the outer folder LDM made for it: its
                 // files go as they always did, except what another download claims.
                 None if spec.create_subfolder && spec.folder == dest => {
                     crate::torrent_ownership::delete_outer_folder(&bytes, &spec.folder, &protected)
@@ -1449,19 +1449,19 @@ async fn forget_torrent(
                 }
                 None => {
                     return Err(crate::i18n::t(
-                        // i18n: error when deleting a torrent added by an older MDM that saved no record of its files: they stay on the disk
+                        // i18n: error when deleting a torrent added by an older LDM that saved no record of its files: they stay on the disk
                         "The files were kept because this older download has no ownership record",
                     )
                     .to_owned());
                 }
             }
         }
-        // The parts of the pieces its unticked files shared: MDM's own, gone with it.
+        // The parts of the pieces its unticked files shared: LDM's own, gone with it.
         let session_dir = data.join("session");
-        if let Err(e) = mdm_torrent::authorized_storage::remove_parts(&session_dir, &spec.hash) {
+        if let Err(e) = LDM_torrent::authorized_storage::remove_parts(&session_dir, &spec.hash) {
             tracing::warn!("torrent {}: its parts files stayed: {e}", spec.hash);
         }
-        let map = mdm_torrent::piece_map_file(&session_dir, &spec.hash);
+        let map = LDM_torrent::piece_map_file(&session_dir, &spec.hash);
         if let Err(e) = std::fs::remove_file(&map)
             && e.kind() != std::io::ErrorKind::NotFound
         {
@@ -1483,8 +1483,8 @@ async fn forget_torrent(
     .map_err(|e| e.to_string())?
 }
 
-/// A torrent added before ownership records whose files MDM's own engine wrote: it has its
-/// outer folder (the one MDM made for it) or is one file. What is at its paths is taken as
+/// A torrent added before ownership records whose files LDM's own engine wrote: it has its
+/// outer folder (the one LDM made for it) or is one file. What is at its paths is taken as
 /// agreed to; a torrent saved straight in Save to (new in this version) never qualifies.
 fn owns_what_is_there(
     spec: &TorrentSpec,
@@ -1533,16 +1533,16 @@ fn chosen_with_parts(session: Option<&Path>, hash: &str, files: &[usize]) -> boo
     session.is_some_and(|s| {
         files
             .iter()
-            .any(|i| mdm_torrent::authorized_storage::has_parts(s, hash, *i))
+            .any(|i| LDM_torrent::authorized_storage::has_parts(s, hash, *i))
     })
 }
 
 /// The engine may not open a torrent's files on the grant it was given for another folder or
-/// another time: used when MDM itself moves, renames or deletes them.
+/// another time: used when LDM itself moves, renames or deletes them.
 pub fn revoke_grant(hash: &str) {
     held().lock().unwrap().remove(hash);
     if let Some(data) = state_dir() {
-        mdm_torrent::authorized_storage::forget(&data.join("session"), hash);
+        LDM_torrent::authorized_storage::forget(&data.join("session"), hash);
     }
 }
 
@@ -1581,7 +1581,7 @@ async fn prepare_storage_as(
     let data = state_dir().ok_or_else(|| crate::i18n::t("no data folder").to_owned())?;
     let path =
         torrent_file(&spec.hash).ok_or_else(|| crate::i18n::t("no data folder").to_owned())?;
-    let bytes = tokio::task::spawn_blocking(move || mdm_torrent::read_file(&path)).await
+    let bytes = tokio::task::spawn_blocking(move || LDM_torrent::read_file(&path)).await
         .map_err(|e| e.to_string())?.map_err(|_| crate::i18n::t(
             // i18n: starting an old torrent whose cached metadata was lost; re-adding can restore it without deleting data
             "The saved .torrent file is missing or unreadable. Add the torrent again to recover its metadata; keep its existing files.",
@@ -1613,8 +1613,8 @@ async fn prepare_storage_as(
         )
         .to_owned());
     }
-    // Added before ownership records, with the folder MDM made for it (or one file): what is
-    // there, MDM's own engine wrote, so resuming or sharing it after an update asks nothing.
+    // Added before ownership records, with the folder LDM made for it (or one file): what is
+    // there, LDM's own engine wrote, so resuming or sharing it after an update asks nothing.
     if owns_what_is_there(spec, &owner, dest) {
         let (owner3, data3, folder3, dest3) = (
             owner.clone(),
@@ -1660,7 +1660,7 @@ async fn prepare_storage_as(
                 // A file the engine closed to stay within its budget of open files (or was
                 // handed closed) is given again as at Start, and only if it is the very object
                 // it was handed (`held`).
-                let open_one: mdm_torrent::authorized_storage::OpenOne = {
+                let open_one: LDM_torrent::authorized_storage::OpenOne = {
                     let (owner, folder, dest, hash) = (
                         owner.clone(),
                         spec.folder.clone(),
@@ -1674,7 +1674,7 @@ async fn prepare_storage_as(
                         owner.open_one(&folder, &dest, index, want)
                     })
                 };
-                mdm_torrent::authorized_storage::authorize_lazily(
+                LDM_torrent::authorized_storage::authorize_lazily(
                     &data.join("session"),
                     &spec.hash,
                     &spec.folder,
@@ -1710,8 +1710,8 @@ async fn prepare_storage_as(
                     ).to_owned());
                 }
                 let mut text = crate::i18n::t(
-                    // i18n: question before starting/resuming a torrent that would modify files MDM did not create; Yes authorizes writes, No leaves files unchanged
-                    "MDM didn't create these files. Starting the torrent can resize them and replace their contents, including unticked files that share pieces. Use them for this torrent?",
+                    // i18n: question before starting/resuming a torrent that would modify files LDM did not create; Yes authorizes writes, No leaves files unchanged
+                    "LDM didn't create these files. Starting the torrent can resize them and replace their contents, including unticked files that share pieces. Use them for this torrent?",
                 ).to_owned();
                 text.push_str("\n\n");
                 text.push_str(&file_list(files.iter().map(|f| f.path.as_path())));
@@ -1739,14 +1739,14 @@ enum RunState {
     Failed(String),
 }
 
-/// Off-screen test runs only (MDM_OFFSCREEN): peers every torrent added tries first, from
-/// MDM_LAB_PEERS (`127.0.0.1:6881,…`), the local test swarm (`crates/torrent/examples/swarm.rs`):
+/// Off-screen test runs only (LDM_OFFSCREEN): peers every torrent added tries first, from
+/// LDM_LAB_PEERS (`127.0.0.1:6881,…`), the local test swarm (`crates/torrent/examples/swarm.rs`):
 /// with no DHT, no local discovery and no incoming connections, a test copy finds it so.
 fn lab_peers() -> Vec<std::net::SocketAddr> {
     if !crate::offscreen() {
         return Vec::new();
     }
-    std::env::var("MDM_LAB_PEERS")
+    std::env::var("LDM_LAB_PEERS")
         .unwrap_or_default()
         .split(',')
         .filter_map(|a| a.trim().parse().ok())
@@ -1773,7 +1773,7 @@ pub struct Run {
     limit: Arc<Mutex<(Option<u64>, Option<u64>)>>,
     /// The order its pieces are downloaded in (`TorrentSpec::order`): set once it is in the
     /// session, and again on each change.
-    order: Arc<Mutex<mdm_torrent::PieceOrder>>,
+    order: Arc<Mutex<LDM_torrent::PieceOrder>>,
     /// The torrents an action is busy with (`Host::act`): while this one is, it shows as
     /// checking, with the bytes last seen (`last`: done, total), not as gone or stopped.
     busy: Arc<Mutex<HashSet<String>>>,
@@ -1789,7 +1789,7 @@ const TORRENT_ORIGIN: &str = "about:internet";
 /// downloads are (Windows' zone, so SmartScreen and Office's Protected View check them; macOS'
 /// quarantine; Linux's origin attribute, which nothing enforces). Every file of the torrent,
 /// ticked or not: librqbit creates them all.
-fn mark_files(folder: &Path, files: &[mdm_torrent::FileEntry]) {
+fn mark_files(folder: &Path, files: &[LDM_torrent::FileEntry]) {
     for f in files.iter().filter(|f| !f.padding) {
         let path = folder.join(&f.path);
         if !path.is_file() {
@@ -1803,12 +1803,12 @@ fn mark_files(folder: &Path, files: &[mdm_torrent::FileEntry]) {
 pub struct Details {
     /// Each file (padding left out): its index in the torrent's list, its entry, chosen?,
     /// bytes there.
-    pub files: Vec<(usize, mdm_torrent::FileEntry, bool, u64)>,
+    pub files: Vec<(usize, LDM_torrent::FileEntry, bool, u64)>,
     pub piece_length: u32,
-    pub peers: Vec<mdm_torrent::Peer>,
+    pub peers: Vec<LDM_torrent::Peer>,
     pub trackers: Vec<String>,
     pub pieces: Vec<bool>,
-    pub stats: Option<mdm_torrent::Stats>,
+    pub stats: Option<LDM_torrent::Stats>,
 }
 
 impl Run {
@@ -2060,7 +2060,7 @@ impl Run {
 
     /// The order its pieces are downloaded in (#39): now if it is in the session, else once it
     /// is.
-    pub fn set_order(&self, order: mdm_torrent::PieceOrder) {
+    pub fn set_order(&self, order: LDM_torrent::PieceOrder) {
         let mut own = self.order.lock().unwrap();
         *own = order;
         if let Some(t) = self.session() {
@@ -2124,21 +2124,21 @@ pub fn details_of(t: &Torrents, hash: &str) -> Option<Details> {
     })
 }
 
-/// A finished torrent the session doesn't hold (its sharing stopped, or not started since MDM
+/// A finished torrent the session doesn't hold (its sharing stopped, or not started since LDM
 /// started): what its kept .torrent file says, its chosen files whole (#2477). No peers, pieces
 /// or live numbers: those are the session's. None when the file is gone or isn't this torrent.
 pub fn kept_details(spec: &TorrentSpec) -> Option<Details> {
-    let bytes = mdm_torrent::read_file(&torrent_file(&spec.hash)?).ok()?;
+    let bytes = LDM_torrent::read_file(&torrent_file(&spec.hash)?).ok()?;
     kept_details_from(spec, &bytes)
 }
 
 fn kept_details_from(spec: &TorrentSpec, bytes: &[u8]) -> Option<Details> {
-    let meta = mdm_torrent::librqbit::torrent_from_bytes(bytes).ok()?;
+    let meta = LDM_torrent::librqbit::torrent_from_bytes(bytes).ok()?;
     if !meta.info_hash.as_string().eq_ignore_ascii_case(&spec.hash) {
         return None;
     }
     let piece_length = meta.info.data.piece_length;
-    let entries = mdm_torrent::files_from_bytes(bytes).ok()?;
+    let entries = LDM_torrent::files_from_bytes(bytes).ok()?;
     Some(Details {
         files: entries
             .into_iter()
@@ -2152,7 +2152,7 @@ fn kept_details_from(spec: &TorrentSpec, bytes: &[u8]) -> Option<Details> {
             .collect(),
         piece_length,
         peers: Vec::new(),
-        trackers: mdm_torrent::trackers::listed(bytes),
+        trackers: LDM_torrent::trackers::listed(bytes),
         pieces: Vec::new(),
         stats: None,
     })
@@ -2165,11 +2165,11 @@ pub fn magnet_url(hash: &str, name: &str) -> url::Url {
     u
 }
 
-/// The query key that marks a row saved without an outer folder. An older MDM keeps a row's
+/// The query key that marks a row saved without an outer folder. An older LDM keeps a row's
 /// address as it is but drops the fields it does not know (`create_subfolder`, `ownership`),
 /// so this is what lets this one see, when it reads the row back, that its folder is the
 /// shared Save to folder and not a folder of the torrent's own.
-const DIRECT_MARK: &str = "x.mdm";
+const DIRECT_MARK: &str = "x.LDM";
 
 /// A magnet link for a torrent saved straight in Save to (see [`DIRECT_MARK`]).
 pub fn direct_magnet_url(hash: &str, name: &str) -> url::Url {
@@ -2194,13 +2194,13 @@ pub fn url_marks_direct(url: &url::Url) -> bool {
 
 /// The file the list row stands for: the torrent's folder, or its one file.
 pub fn dest_for(
-    meta: &mdm_torrent::Meta,
+    meta: &LDM_torrent::Meta,
     dir: &Path,
     files: Option<&[usize]>,
     create_subfolder: bool,
 ) -> PathBuf {
     let folder = meta.folder_in_with_subfolder(dir, create_subfolder);
-    let chosen: Vec<&mdm_torrent::FileEntry> = meta
+    let chosen: Vec<&LDM_torrent::FileEntry> = meta
         .files
         .iter()
         .enumerate()
@@ -2217,10 +2217,10 @@ pub fn dest_for(
 /// into `meta.files`), as the service is given them: their paths in the torrent, `/`-separated,
 /// padding files left out (None: all of them); and their total size.
 pub fn remote_choice(
-    meta: &mdm_torrent::Meta,
+    meta: &LDM_torrent::Meta,
     files: Option<&[usize]>,
 ) -> (Option<Vec<String>>, u64) {
-    let ticked: Vec<&mdm_torrent::FileEntry> = meta
+    let ticked: Vec<&LDM_torrent::FileEntry> = meta
         .files
         .iter()
         .enumerate()
@@ -2249,7 +2249,7 @@ mod tests {
     use super::*;
 
     /// A session started before the clock's first `set_config` (a magnet link Windows started
-    /// MDM for, handled at the first frame) takes Torrent settings, not the engine's defaults:
+    /// LDM for, handled at the first frame) takes Torrent settings, not the engine's defaults:
     /// the DHT switched off stays off, and so do local discovery, UPnP and incoming connections.
     #[test]
     fn the_first_session_takes_torrent_settings_not_the_engines_defaults() {
@@ -2277,12 +2277,12 @@ mod tests {
 
     #[test]
     fn a_debrid_torrent_is_given_the_ticked_files_paths_and_size() {
-        let file = |p: &str, size, padding| mdm_torrent::FileEntry {
+        let file = |p: &str, size, padding| LDM_torrent::FileEntry {
             path: p.split('/').collect(),
             size,
             padding,
         };
-        let meta = mdm_torrent::Meta {
+        let meta = LDM_torrent::Meta {
             name: "Lab Show".into(),
             info_hash: "h".into(),
             files: vec![
@@ -2335,7 +2335,7 @@ mod tests {
         .map(String::from)
         .to_vec();
         let hash = |t: &[u8]| {
-            mdm_torrent::librqbit::torrent_from_bytes(t)
+            LDM_torrent::librqbit::torrent_from_bytes(t)
                 .unwrap()
                 .info_hash
         };
@@ -2343,7 +2343,7 @@ mod tests {
         let (with, added) = with_public_list(&public, &list).unwrap();
         assert_eq!(added, 2);
         assert_eq!(
-            mdm_torrent::trackers::listed(&with),
+            LDM_torrent::trackers::listed(&with),
             [
                 "http://own.example/announce",
                 "udp://tracker.opentrackr.org:1337/announce",
@@ -2373,7 +2373,7 @@ mod tests {
         let (with_both, n_pub) = with_public_list(&with_own, &list).unwrap();
         assert_eq!(n_pub, 1);
         assert_eq!(
-            mdm_torrent::trackers::listed(&with_both),
+            LDM_torrent::trackers::listed(&with_both),
             [
                 "http://own.example/announce",
                 "https://own-extra.example/announce",
@@ -2417,7 +2417,7 @@ mod tests {
                     4:name3:set12:piece lengthi16384e6:pieces20:aaaaaaaaaaaaaaaaaaaae";
         let own = "http://own.example/announce";
         let bytes = format!("d8:announce{}:{own}4:info{info}e", own.len()).into_bytes();
-        let hash = mdm_torrent::librqbit::torrent_from_bytes(&bytes)
+        let hash = LDM_torrent::librqbit::torrent_from_bytes(&bytes)
             .unwrap()
             .info_hash
             .as_string();
@@ -2458,13 +2458,13 @@ mod tests {
                 .collect(),
         };
         let dest = PathBuf::from("f");
-        // Added before records, with the outer folder MDM made: its own engine wrote the files.
+        // Added before records, with the outer folder LDM made: its own engine wrote the files.
         assert!(owns_what_is_there(&a_spec(), &owner(3), &dest));
         // Added before records, one file.
         let mut other = a_spec();
         other.folder = "elsewhere".into();
         assert!(owns_what_is_there(&other, &owner(1), &dest));
-        // Saved straight in Save to: never a torrent of an older MDM.
+        // Saved straight in Save to: never a torrent of an older LDM.
         let mut direct = a_spec();
         direct.create_subfolder = false;
         assert!(!owns_what_is_there(&direct, &owner(3), &dest));
@@ -2483,7 +2483,7 @@ mod tests {
         let mut spec = a_spec();
         spec.folder = tmp.path().join("output");
         spec.ownership = Some(crate::torrent_ownership::Ownership {
-            token: mdm_ipc::random_token(),
+            token: LDM_ipc::random_token(),
             files: vec![crate::torrent_ownership::Claim {
                 index: 0,
                 path: "README.txt".into(),
@@ -2535,7 +2535,7 @@ mod tests {
         std::fs::write(&file, b"keep metadata").unwrap();
         let host = Host::new(state_dir().map(Config::new));
         let spec = a_spec();
-        let name = format!("delete-error-{}", mdm_ipc::random_token());
+        let name = format!("delete-error-{}", LDM_ipc::random_token());
         host.start_delete(
             &tokio::runtime::Handle::current(),
             DeleteRequest {
@@ -2611,7 +2611,7 @@ mod tests {
 
     #[tokio::test]
     async fn direct_deletion_survives_detached_and_stopped_sessions() {
-        use mdm_torrent::librqbit;
+        use LDM_torrent::librqbit;
         let tmp = tempfile::tempdir().unwrap();
         let source = tmp.path().join("source");
         std::fs::create_dir_all(source.join("nested")).unwrap();
@@ -2650,8 +2650,8 @@ mod tests {
                 std::fs::create_dir_all(&output).unwrap();
                 let data = tmp.path().join("ownership-state");
                 let owner = crate::torrent_ownership::Ownership {
-                    token: mdm_ipc::random_token(),
-                    files: mdm_torrent::files_from_bytes(&bytes)
+                    token: LDM_ipc::random_token(),
+                    files: LDM_torrent::files_from_bytes(&bytes)
                         .unwrap()
                         .into_iter()
                         .enumerate()
@@ -2715,7 +2715,7 @@ mod tests {
     }
 
     /// A file ticked on a torrent out of the session (finished, its session stopped while
-    /// idle, or after MDM starts again) whose bytes are in a parts file needs the session: its
+    /// idle, or after LDM starts again) whose bytes are in a parts file needs the session: its
     /// parts file on the disk says so.
     #[test]
     fn a_ticked_file_with_bytes_in_parts_needs_the_session() {
@@ -2738,7 +2738,7 @@ mod tests {
         let session_dir = data.join("session");
         std::fs::create_dir_all(&session_dir).unwrap();
         let hash = "ab".repeat(20);
-        let map = mdm_torrent::piece_map_file(&session_dir, &hash);
+        let map = LDM_torrent::piece_map_file(&session_dir, &hash);
         std::fs::write(&map, [0xff]).unwrap();
         let mut spec = a_spec();
         spec.hash = hash.clone();
@@ -2834,19 +2834,19 @@ mod tests {
         let old: TorrentSpec =
             serde_json::from_str(r#"{"hash":"h","files":null,"folder":"f"}"#).unwrap();
         assert_eq!((old.in_order, old.ends_first), (false, true));
-        assert_eq!(old.order(), mdm_torrent::PieceOrder::RarestFirst);
+        assert_eq!(old.order(), LDM_torrent::PieceOrder::RarestFirst);
         let mut spec = old.clone();
         spec.in_order = true;
         assert_eq!(
             spec.order(),
-            mdm_torrent::PieceOrder::InOrder {
+            LDM_torrent::PieceOrder::InOrder {
                 first_and_last_first: true
             }
         );
         spec.ends_first = false;
         assert_eq!(
             spec.order(),
-            mdm_torrent::PieceOrder::InOrder {
+            LDM_torrent::PieceOrder::InOrder {
                 first_and_last_first: false
             }
         );
@@ -2961,7 +2961,7 @@ mod tests {
         std::fs::create_dir_all(dir.path().join("sub")).unwrap();
         std::fs::write(dir.path().join("sub/a.exe"), b"x").unwrap();
         std::fs::write(dir.path().join(".pad0"), b"").unwrap();
-        let entry = |p: &str, padding| mdm_torrent::FileEntry {
+        let entry = |p: &str, padding| LDM_torrent::FileEntry {
             path: PathBuf::from(p),
             size: 1,
             padding,
@@ -3040,3 +3040,4 @@ mod kept_files_tests {
         assert!(!kept.changing());
     }
 }
+

@@ -1,4 +1,4 @@
-<!-- How Indonesian writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Indonesian writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Gunakan kata kerja imperatif yang ringkas untuk perintah, tombol, dan item menu. Hindari akhiran perintah yang tidak perlu seperti “-lah”. (Unduh; Jeda)
 - Tulis label kotak centang sebagai kondisi atau tindakan yang jelas, bukan sebagai perintah kepada pengguna. Jangan akhiri label dengan tanda titik. (Mulai saat Windows dimulai)
 - Gunakan sapaan “Anda” bila perlu menyebut pengguna; utamakan kalimat yang tidak memerlukan sapaan. Gunakan ragam baku dan netral, bukan bahasa percakapan seperti “kamu”. (Pilih folder untuk menyimpan file.; File Anda siap diunduh.)
@@ -14,3 +14,4 @@
 - Gunakan urutan kata yang alami dalam bahasa Indonesia, umumnya subjek lalu predikat lalu objek. Letakkan kata sifat setelah kata benda dan hindari meniru susunan bahasa Inggris. (Pilih folder tujuan.; Kecepatan unduhan maksimum)
 - Utamakan istilah Indonesia yang lazim di Windows. Pertahankan kata serapan yang sudah umum dalam konteks teknologi; jangan mengganti istilah hanya demi menghindari kata serapan. (folder; file)
 - Pertahankan placeholder, variabel, dan format teknis persis seperti sumbernya; terjemahkan hanya teks di sekelilingnya. (Mengunduh {n} file ke {folder})
+

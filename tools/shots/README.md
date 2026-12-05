@@ -9,7 +9,7 @@ command away.
 On Windows, from the repository's root:
 
 ```powershell
-cargo build --release -p mdm-app -p mdm-labserver
+cargo build --release -p LDM-app -p LDM-labserver
 python tools/shots/make.py
 python tools/shots/make.py check
 ```
@@ -17,10 +17,10 @@ python tools/shots/make.py check
 `make.py` (no step named: `shoot`, then `build`) runs `tools/lab/docs-shots.ps1` twice, light
 then dark, with every window the list needs:
 
-- its own MDM (its own data folder and download folder, `MDM_DATA_DIR`), off the screens
-  (`MDM_OFFSCREEN=1`: no window, taskbar button, tray icon or sound on the screen) and its own lab
+- its own LDM (its own data folder and download folder, `LDM_DATA_DIR`), off the screens
+  (`LDM_OFFSCREEN=1`: no window, taskbar button, tray icon or sound on the screen) and its own lab
   server, whose neutral files fill the list;
-- each window opened by MDM's own command line (`/show <window>`), never by a click or a key;
+- each window opened by LDM's own command line (`/show <window>`), never by a click or a key;
 - each window's controls read from its accessibility tree (`tools/lab/ui-rects.ps1`), so the
   list rings and numbers controls by name and a moved button needs no new coordinates.
 
@@ -109,3 +109,4 @@ Xvfb has no tray host and no desktop portal (`tools/lab/wsl/README.md`). The Lin
 real desktop in the lab's virtual machines instead: `tools/lab/linux-vm/docs-shots-host.ps1`
 (its header says how), GNOME for the whole list, KDE Plasma, Cinnamon and Xfce for their main
 window.
+

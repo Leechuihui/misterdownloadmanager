@@ -1117,7 +1117,7 @@ impl App {
                 tap = self.browser_rows(ui);
             }
             Section::Notifications => {
-                // i18n: the phone's Settings → Notifications: a row that opens Android's own settings of MDM's notifications
+                // i18n: the phone's Settings → Notifications: a row that opens Android's own settings of LDM's notifications
                 // Whether they show now, and what it means when they don't (N9).
                 #[cfg(target_os = "android")]
                 let state = crate::android::notifications();
@@ -1144,7 +1144,7 @@ impl App {
             Section::Appearance => {
                 tap = theme_cards(ui, &s).map_or(Tap::None, Tap::Theme);
             }
-            // MDM itself: the desktop's About window and Help menu's links, as one page.
+            // LDM itself: the desktop's About window and Help menu's links, as one page.
             Section::About => self.about_rows(ui),
             Section::Archives
             | Section::Grabber
@@ -1407,7 +1407,7 @@ fn switch_with(
     }
 }
 
-/// Android's settings of MDM's notifications (a phone only).
+/// Android's settings of LDM's notifications (a phone only).
 fn open_notification_settings() {
     #[cfg(target_os = "android")]
     if let Err(e) = crate::android::open_with_system("notifications", "") {
@@ -1560,3 +1560,4 @@ fn theme_cards(ui: &mut Ui, s: &Settings) -> Option<u8> {
     }
     picked
 }
+

@@ -1,4 +1,4 @@
-<!-- How Telugu writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Telugu writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Commands use a concise, respectful imperative. Do not add a word for “please.” (డౌన్‌లోడ్‌ను ప్రారంభించండి; లింక్‌ను కాపీ చేయండి)
 - Button labels use the same imperative for actions; retain established short labels where appropriate. (సేవ్ చేయండి; సరే)
 - Menu items use a short action phrase or noun phrase, consistent with what the item does. (ఫైల్‌ను తెరవండి; సెట్టింగ్‌లు)
@@ -19,3 +19,4 @@
 - Use natural Telugu word order, generally placing the verb at the end. Keep variables next to the words they modify. (ఫైల్‌ను ఫోల్డర్‌లో సేవ్ చేయండి; {n} ఫైల్‌లు డౌన్‌లోడ్ అవుతున్నాయి)
 - Use familiar Telugu-script loanwords for established software terms. Do not leave common terms in Latin script; preserve product names, file extensions, and technical identifiers. (ఫోల్డర్; బ్రౌజర్)
 - Preserve placeholders exactly, including braces and format tokens. Do not translate or reorder them if that would break the displayed value. ({n} డౌన్‌లోడ్‌లు; తెరవడం సాధ్యం కాలేదు: {error})
+

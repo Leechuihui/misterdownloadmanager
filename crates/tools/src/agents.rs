@@ -7,14 +7,14 @@
 //! first, then as yt-dlp's own ([`try_agents`]). The one that worked is remembered for the site
 //! (its registrable domain) and tried first the next time; it is forgotten when it stops working.
 //!
-//! The list is `data/user-agents.json` in MDM's repository, which a daily workflow rebuilds from
+//! The list is `data/user-agents.json` in LDM's repository, which a daily workflow rebuilds from
 //! Chrome's and Firefox's release feeds (`tools/useragents/update.py`). The app ships a copy
 //! ([`built_in`]) and, once a day at most and only when a video is looked up, fetches the current
 //! one ([`refresh_soon`]): no cookies, its ETag, a short wait. Every entry is checked
 //! ([`valid`]); a missing, unreachable or malformed file leaves the one kept before, else the
 //! built-in one.
 //!
-//! What is kept (the downloaded list, the sites' identities) lives in MDM's tools folder, once
+//! What is kept (the downloaded list, the sites' identities) lives in LDM's tools folder, once
 //! the app or the command line turned it on ([`use_tools_folder`]); without it (tests, other
 //! programs), look-ups still try the built-in list but nothing is fetched or remembered.
 
@@ -30,7 +30,7 @@ use crate::proc::{AgentPick, ProcError, is_mobile_agent};
 
 /// Where the current list is fetched from.
 pub const LIST_URL: &str =
-    "https://raw.githubusercontent.com/anefzaoui/misterdownloadmanager/main/data/user-agents.json";
+    "https://raw.githubusercontent.com/anefzaoui/libredownloadmanager/main/data/user-agents.json";
 /// The list the app ships, from the same file at its release.
 const BUILT_IN: &str = include_str!("../../../data/user-agents.json");
 /// The file's format this app reads.
@@ -111,7 +111,7 @@ pub fn built_in() -> List {
     parse(BUILT_IN).expect("data/user-agents.json is a valid list")
 }
 
-/// Where the list in use came from (said in MDM's log with each look-up that tries it).
+/// Where the list in use came from (said in LDM's log with each look-up that tries it).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Source {
     /// Fetched from [`LIST_URL`]; the day a browser in it last changed.
@@ -147,7 +147,7 @@ static REFRESHING: AtomicBool = AtomicBool::new(false);
 /// Reads and writes of the kept files, one at a time.
 static FILES: Mutex<()> = Mutex::new(());
 
-/// Keep the fetched list and the sites' identities in MDM's tools folder (the app and the
+/// Keep the fetched list and the sites' identities in LDM's tools folder (the app and the
 /// command line; cheap when already on).
 pub fn use_tools_folder() {
     let mut folder = FOLDER.lock().unwrap_or_else(|e| e.into_inner());
@@ -252,7 +252,7 @@ pub(crate) fn refresh_from(
     url: &str,
     dir: &Path,
     now: SystemTime,
-    net: &mdm_engine::Options,
+    net: &LDM_engine::Options,
 ) -> Refreshed {
     let kept = {
         let _files = FILES.lock().unwrap_or_else(|e| e.into_inner());
@@ -300,16 +300,16 @@ enum Fetch {
     Body(String, Option<String>),
 }
 
-/// GET `url` through MDM's own connection (the user's proxy, DNS and adapter), with no cookies
+/// GET `url` through LDM's own connection (the user's proxy, DNS and adapter), with no cookies
 /// (`hop_client`: no jar) and `etag` as If-None-Match, within [`FETCH_TIMEOUT`].
-fn fetch(url: &str, etag: Option<&str>, net: &mdm_engine::Options) -> Result<Fetch, String> {
+fn fetch(url: &str, etag: Option<&str>, net: &LDM_engine::Options) -> Result<Fetch, String> {
     let url = url::Url::parse(url).map_err(|e| e.to_string())?;
     let rt = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
         .map_err(|e| e.to_string())?;
     rt.block_on(async {
-        let client = mdm_engine::hop_client(net, &url).map_err(|e| e.to_string())?;
+        let client = LDM_engine::hop_client(net, &url).map_err(|e| e.to_string())?;
         let mut request = client.get(url).timeout(FETCH_TIMEOUT);
         if let Some(etag) = etag {
             request = request.header(reqwest::header::IF_NONE_MATCH, etag);
@@ -343,7 +343,7 @@ fn fetch(url: &str, etag: Option<&str>, net: &mdm_engine::Options) -> Result<Fet
 pub fn site_of(url: &str) -> Option<String> {
     let url = url::Url::parse(url).ok()?;
     let host = url.host_str()?.to_ascii_lowercase();
-    Some(mdm_engine::download::registrable_domain(&host).to_owned())
+    Some(LDM_engine::download::registrable_domain(&host).to_owned())
 }
 
 fn read_sites(dir: &Path) -> BTreeMap<String, String> {
@@ -826,8 +826,8 @@ mod tests {
         {"ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36"},
         {"ua": "Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36"}]}"#;
 
-    fn net() -> mdm_engine::Options {
-        crate::net(mdm_engine::Proxy::None)
+    fn net() -> LDM_engine::Options {
+        crate::net(LDM_engine::Proxy::None)
     }
 
     #[test]
@@ -907,3 +907,4 @@ mod tests {
         assert_eq!(current_in(d).1, Source::BuiltIn);
     }
 }
+

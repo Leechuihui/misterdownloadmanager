@@ -1,5 +1,5 @@
-// The live figures on misterdownloadmanager.com's home page (website/main.js, the tallies under
-// "Made possible by these amazing humans"): how many times MDM's files were downloaded from
+// The live figures on libredownloadmanager.com's home page (website/main.js, the tallies under
+// "Made possible by these amazing humans"): how many times LDM's files were downloaded from
 // GitHub, and how many people use the browser add-on. Read-only, nothing stored in D1.
 //
 //   GET /api/stats -> {downloads, chrome, firefox, stars, checked}
@@ -32,13 +32,13 @@ const BROWSER_S = 300;
 const TIMEOUT_MS = 8000;
 const MAX_PAGES = 10;
 
-export const REPO = "anefzaoui/misterdownloadmanager";
+export const REPO = "anefzaoui/libredownloadmanager";
 export const CWS_ID = "ejoleppdfgjdndddcjoehopknmlglojp";
 const RELEASES = `https://api.github.com/repos/${REPO}/releases?per_page=100&page=`;
 const REPO_API = `https://api.github.com/repos/${REPO}`;
 const AMO_API = "https://addons.mozilla.org/api/v5/addons/addon/mister-download-manager/";
 const CWS_PAGE = `https://chromewebstore.google.com/detail/mister-download-manager/${CWS_ID}?hl=en`;
-const UA = "misterdownloadmanager-stats";
+const UA = "libredownloadmanager-stats";
 const SOURCES = ["downloads", "chrome", "firefox", "stars"];
 
 // This isolate's copy of the figures (the Cache API's is per location and outlives it).
@@ -276,3 +276,4 @@ function reply(body, status, cors, extra, head) {
     },
   });
 }
+

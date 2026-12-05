@@ -1,7 +1,7 @@
 //! Safe deferred rename (`Item::rename_on_complete`) from a download's progress window.
 //!
 //! Typing a new name while a download runs never touches the live HTTP stream, signed URL,
-//! temporary `.mdm.part` state, or torrent session in flight. Instead, the chosen main name is
+//! temporary `.LDM.part` state, or torrent session in flight. Instead, the chosen main name is
 //! stored on the item and applied in place once the download reaches `Status::Complete`:
 //! - Single-file downloads replace only the finalized file's main stem, keeping its real
 //!   extension (including compound archive suffixes such as `.tar.gz`).
@@ -12,7 +12,7 @@ use std::ffi::OsStr;
 use std::path::{Component, Path, PathBuf};
 use std::time::Duration;
 
-use mdm_extract::{VolumeKind, volume_key};
+use LDM_extract::{VolumeKind, volume_key};
 
 use crate::model::Item;
 
@@ -52,11 +52,11 @@ pub fn validate_name(raw: &str) -> Result<Option<String>, RenameError> {
         return Err(RenameError::TooLong);
     }
     if trimmed.chars().any(|c| {
-        c.is_control() || mdm_engine::naming::is_format_char(c) || r#"<>:"/\|?*"#.contains(c)
+        c.is_control() || LDM_engine::naming::is_format_char(c) || r#"<>:"/\|?*"#.contains(c)
     }) {
         return Err(RenameError::InvalidChar);
     }
-    if mdm_engine::naming::is_windows_reserved(trimmed) {
+    if LDM_engine::naming::is_windows_reserved(trimmed) {
         return Err(RenameError::ReservedDevice);
     }
     if !is_plain_single_component(OsStr::new(trimmed)) {
@@ -201,9 +201,9 @@ pub fn too_long_for(item: &Item, desired: &str) -> bool {
     let name = build_renamed_file_name(&item.file_name, desired, false);
     if item.video.is_some() {
         let (stem, _) = split_stem_and_ext(&name);
-        !mdm_engine::naming::stem_fits(dir, stem)
+        !LDM_engine::naming::stem_fits(dir, stem)
     } else {
-        !mdm_engine::naming::path_fits(&dir.join(name))
+        !LDM_engine::naming::path_fits(&dir.join(name))
     }
 }
 
@@ -351,7 +351,7 @@ pub fn folder_has_untracked_files(dir: &Path, allowed_files: &[PathBuf]) -> bool
 }
 
 fn entry_taken(p: &Path) -> bool {
-    p.exists() || mdm_engine::naming::part_path(p).exists()
+    p.exists() || LDM_engine::naming::part_path(p).exists()
 }
 
 fn os_rename_no_replace(from: &Path, to: &Path) -> std::io::Result<()> {
@@ -368,7 +368,7 @@ pub fn reserve_target_path(
     current_dest: &Path,
     desired_stem: &str,
     is_dir: bool,
-) -> Option<(PathBuf, Option<mdm_engine::naming::Reservation>)> {
+) -> Option<(PathBuf, Option<LDM_engine::naming::Reservation>)> {
     let clean = validate_name(desired_stem).ok()??;
     let parent = current_dest.parent()?;
     if parent.as_os_str().is_empty() {
@@ -376,7 +376,7 @@ pub fn reserve_target_path(
     }
     let cur_name = current_dest.file_name()?.to_string_lossy();
     let raw_wanted = build_renamed_file_name(&cur_name, &clean, is_dir);
-    let wanted = mdm_engine::naming::fit_name(parent, &raw_wanted)
+    let wanted = LDM_engine::naming::fit_name(parent, &raw_wanted)
         .unwrap_or(raw_wanted)
         .trim_end_matches(['.', ' '])
         .to_owned();
@@ -391,7 +391,7 @@ pub fn reserve_target_path(
         return Some((first, None));
     }
     if !entry_taken(&first)
-        && let Some(res) = mdm_engine::naming::reserve(&first)
+        && let Some(res) = LDM_engine::naming::reserve(&first)
     {
         return Some((first, Some(res)));
     }
@@ -402,7 +402,7 @@ pub fn reserve_target_path(
     };
     for n in 1u32.. {
         let candidate = format!("{base} ({n}){ext}");
-        let fitted = mdm_engine::naming::fit_name(parent, &candidate).unwrap_or(candidate);
+        let fitted = LDM_engine::naming::fit_name(parent, &candidate).unwrap_or(candidate);
         if !is_plain_single_component(OsStr::new(&fitted)) {
             return None;
         }
@@ -411,7 +411,7 @@ pub fn reserve_target_path(
             return None;
         }
         if !entry_taken(&path)
-            && let Some(res) = mdm_engine::naming::reserve(&path)
+            && let Some(res) = LDM_engine::naming::reserve(&path)
         {
             return Some((path, Some(res)));
         }
@@ -463,7 +463,7 @@ pub fn rename_entry_io(from: &Path, to: &Path) -> std::io::Result<()> {
     }
     let stamp = std::process::id();
     for k in 0..16u32 {
-        let hop = parent.join(format!(".mdm-rename-{stamp}-{k}.tmp"));
+        let hop = parent.join(format!(".LDM-rename-{stamp}-{k}.tmp"));
         if !hop.exists() && os_rename_no_replace(from, &hop).is_ok() {
             return match os_rename_no_replace(&hop, to) {
                 Ok(()) => Ok(()),
@@ -502,7 +502,7 @@ pub fn rename_entry(from: &Path, to: &Path) -> Result<(), String> {
 pub fn rename_reserved_or_number(
     from: &Path,
     initial_to: PathBuf,
-    hold: Option<mdm_engine::naming::Reservation>,
+    hold: Option<LDM_engine::naming::Reservation>,
     is_dir: bool,
 ) -> std::io::Result<PathBuf> {
     match rename_entry_io(from, &initial_to) {
@@ -535,12 +535,12 @@ pub fn rename_reserved_or_number(
     };
     for n in 1u32..10_000 {
         let candidate = format!("{base} ({n}){ext}");
-        let fitted = mdm_engine::naming::fit_name(parent, &candidate).unwrap_or(candidate);
+        let fitted = LDM_engine::naming::fit_name(parent, &candidate).unwrap_or(candidate);
         let path = parent.join(&fitted);
         if entry_taken(&path) {
             continue;
         }
-        let Some(_res) = mdm_engine::naming::reserve(&path) else {
+        let Some(_res) = LDM_engine::naming::reserve(&path) else {
             continue;
         };
         match rename_entry_io(from, &path) {
@@ -587,12 +587,12 @@ pub fn rename_video_side_files(
                 return sf.clone();
             };
             let raw_target = format!("{new_stem}.{rest}");
-            let fitted = mdm_engine::naming::fit_name(dir, &raw_target).unwrap_or(raw_target);
+            let fitted = LDM_engine::naming::fit_name(dir, &raw_target).unwrap_or(raw_target);
             if !is_plain_single_component(OsStr::new(&fitted)) {
                 return sf.clone();
             }
             let target = dir.join(&fitted);
-            let hold = mdm_engine::naming::reserve(&target);
+            let hold = LDM_engine::naming::reserve(&target);
             rename_reserved_or_number(sf, target, hold, false).unwrap_or_else(|_| sf.clone())
         })
         .collect()
@@ -606,7 +606,7 @@ mod tests {
     /// counted; a video's counts the files yt-dlp writes beside it.
     #[test]
     fn a_rename_too_long_for_its_folder_is_caught_for_any_file() {
-        let dir = std::env::temp_dir().join("mdm-rename-long");
+        let dir = std::env::temp_dir().join("LDM-rename-long");
         let url = url::Url::parse("https://files.example/a").unwrap();
         for name in ["a.zip", "a.pdf", "a.exe", "a.tar.gz", "a.mkv"] {
             let item = Item::new(
@@ -622,7 +622,7 @@ mod tests {
         // the folder leaves a video, so the test holds wherever the system's temp folder is (a
         // fixed 200 was too long as a file too under a deep temp folder on Windows' 260 limit).
         let mut video = Item::new(1, url, dir.join("a.mp4"), crate::model::Category::Video);
-        let room = mdm_engine::naming::stem_room(&dir).expect("the temp folder leaves room");
+        let room = LDM_engine::naming::stem_room(&dir).expect("the temp folder leaves room");
         let name = "x".repeat(room + 1);
         assert!(!too_long_for(&video, &name));
         video.video = Some(crate::model::VideoSpec {
@@ -903,3 +903,4 @@ mod tests {
         );
     }
 }
+

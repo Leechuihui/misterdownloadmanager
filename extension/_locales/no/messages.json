@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Mister Download Manager"
+    "message": "自由高速下载器"
   },
   "description": {
-    "message": "Sender nedlastinger fra nettleseren til Mister Download Manager."
+    "message": "Sender nedlastinger fra nettleseren til 自由高速下载器."
   },
   "menu": {
-    "message": "Last ned med Mister Download Manager"
+    "message": "Last ned med 自由高速下载器"
   },
   "video_download": {
     "message": "Last ned video"
@@ -30,19 +30,19 @@
     "message": "Knappeinnstillinger ..."
   },
   "video_sent": {
-    "message": "Sendt til Mister Download Manager"
+    "message": "Sendt til 自由高速下载器"
   },
   "menu_selected": {
-    "message": "Last ned valgte koblinger med Mister Download Manager"
+    "message": "Last ned valgte koblinger med 自由高速下载器"
   },
   "menu_all": {
-    "message": "Last ned alle koblinger med Mister Download Manager"
+    "message": "Last ned alle koblinger med 自由高速下载器"
   },
   "status_connected": {
-    "message": "Tilkoblet Mister Download Manager"
+    "message": "Tilkoblet 自由高速下载器"
   },
   "status_connected_version": {
-    "message": "Tilkoblet Mister Download Manager $version$",
+    "message": "Tilkoblet 自由高速下载器 $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -54,22 +54,22 @@
     "message": "Pauset: nedlastingene blir i nettleseren"
   },
   "status_not_installed": {
-    "message": "Mister Download Manager er ikke installert, eller nettleserintegrasjonen er ikke konfigurert"
+    "message": "自由高速下载器 er ikke installert, eller nettleserintegrasjonen er ikke konfigurert"
   },
   "status_forbidden": {
-    "message": "Mister Download Manager godtar ikke denne kopien av utvidelsen"
+    "message": "自由高速下载器 godtar ikke denne kopien av utvidelsen"
   },
   "status_not_running": {
-    "message": "Mister Download Manager startet ikke i tide"
+    "message": "自由高速下载器 startet ikke i tide"
   },
   "status_host_failed": {
-    "message": "Tilkoblingen til Mister Download Manager mislyktes"
+    "message": "Tilkoblingen til 自由高速下载器 mislyktes"
   },
   "status_too_large": {
     "message": "Detaljene for denne nedlastingen var for store til å overføre"
   },
   "status_update_app": {
-    "message": "Oppdater Mister Download Manager for å bruke alt denne utvidelsen tilbyr"
+    "message": "Oppdater 自由高速下载器 for å bruke alt denne utvidelsen tilbyr"
   },
   "popup_take": {
     "message": "Ta nedlastinger fra denne nettleseren"
@@ -78,10 +78,10 @@
     "message": "Send nedlastinger via denne nettleserens proxy- eller VPN-utvidelse"
   },
   "popup_proxy_title": {
-    "message": "Mister Download Manager laster da ned via samme proxy som denne nettleseren. Nettleseren spør deg én gang om å tillate det; hvis du slår dette av, trekkes tillatelsen tilbake."
+    "message": "自由高速下载器 laster da ned via samme proxy som denne nettleseren. Nettleseren spør deg én gang om å tillate det; hvis du slår dette av, trekkes tillatelsen tilbake."
   },
   "popup_proxy_title_chromium": {
-    "message": "Mister Download Manager laster da ned via samme proxy som denne nettleseren. Når dette er slått av, leser ikke utvidelsen nettleserens proxy."
+    "message": "自由高速下载器 laster da ned via samme proxy som denne nettleseren. Når dette er slått av, leser ikke utvidelsen nettleserens proxy."
   },
   "popup_exclude_site": {
     "message": "Aldri ta nedlastinger fra $site$",
@@ -102,7 +102,7 @@
     }
   },
   "popup_open": {
-    "message": "Åpne Mister Download Manager"
+    "message": "Åpne 自由高速下载器"
   },
   "popup_options": {
     "message": "Alternativer..."
@@ -111,7 +111,7 @@
     "message": "Hjelp"
   },
   "popup_support": {
-    "message": "Støtt MDM"
+    "message": "Støtt LDM"
   },
   "popup_fix": {
     "message": "Hvordan fikse det"
@@ -159,7 +159,7 @@
     "message": "Bruk avansert nettleserintegrasjon er deaktivert i Alternativer → Generelt."
   },
   "declined_torrents": {
-    "message": "Det er en torrent, og «Åpne magnetkoblinger og .torrent-filer med Mister Download Manager» er slått av i torrentinnstillingene."
+    "message": "Det er en torrent, og «Åpne magnetkoblinger og .torrent-filer med 自由高速下载器» er slått av i torrentinnstillingene."
   },
   "declined_site_access": {
     "message": "Utvidelsen har ikke tillatelse til å lese dette nettstedet (nettleserens nettstedstilgang)."
@@ -204,16 +204,16 @@
     "message": "Ingen video å laste ned her"
   },
   "video_playlist": {
-    "message": "En liste med videoer: velg dem i Mister Download Manager"
+    "message": "En liste med videoer: velg dem i 自由高速下载器"
   },
   "video_no_ytdlp": {
-    "message": "Mister Download Manager trenger yt-dlp for denne videoen"
+    "message": "自由高速下载器 trenger yt-dlp for denne videoen"
   },
   "video_too_long": {
     "message": "Oppslaget tok for lang tid"
   },
   "video_busy": {
-    "message": "Mister Download Manager er opptatt med andre videoer"
+    "message": "自由高速下载器 er opptatt med andre videoer"
   },
   "video_queued": {
     "message": "Lagt til i køen"
@@ -237,7 +237,7 @@
     "message": "Denne datamaskinen"
   },
   "popup_send_remote": {
-    "message": "En annen Mister Download Manager (en server)"
+    "message": "En annen 自由高速下载器 (en server)"
   },
   "popup_remote_code": {
     "message": "Paringskode"
@@ -249,7 +249,7 @@
     "message": "Par"
   },
   "popup_remote_help": {
-    "message": "Åpne adressen én gang og godta sertifikatet, og skriv deretter inn en kode fra Alternativer, Ekstern, Par en enhet (eller misterdownloadmanager-cli pair)."
+    "message": "Åpne adressen én gang og godta sertifikatet, og skriv deretter inn en kode fra Alternativer, Ekstern, Par en enhet (eller libredownloadmanager-cli pair)."
   },
   "status_remote": {
     "message": "Nedlastinger går til $address$",
@@ -364,19 +364,19 @@
     "message": "Last ned den beste kvaliteten"
   },
   "video_sending": {
-    "message": "Sender til MDM..."
+    "message": "Sender til LDM..."
   },
   "video_added": {
-    "message": "Lagt til i MDM"
+    "message": "Lagt til i LDM"
   },
   "video_show": {
     "message": "Vis"
   },
   "video_no_answer": {
-    "message": "MDM svarte ikke"
+    "message": "LDM svarte ikke"
   },
-  "video_get_mdm": {
-    "message": "Skaff MDM"
+  "video_get_LDM": {
+    "message": "Skaff LDM"
   },
   "video_retry": {
     "message": "Prøv på nytt"
@@ -394,7 +394,7 @@
     "message": "Last ned en del herfra ..."
   },
   "video_failed": {
-    "message": "Mister Download Manager er ikke installert eller startet ikke"
+    "message": "自由高速下载器 er ikke installert eller startet ikke"
   },
   "video_download_best": {
     "message": "Last ned beste kvalitet"
@@ -418,7 +418,7 @@
     "message": "Glem"
   },
   "popup_gear": {
-    "message": "Alternativer i Mister Download Manager"
+    "message": "Alternativer i 自由高速下载器"
   },
   "popup_tabs": {
     "message": "Seksjoner i hurtigmenyen"
@@ -451,7 +451,7 @@
     "message": "Pauset"
   },
   "popup_conn_update": {
-    "message": "Oppdater Mister Download Manager"
+    "message": "Oppdater 自由高速下载器"
   },
   "popup_conn_remote": {
     "message": "Sender til $server$",
@@ -502,7 +502,7 @@
     }
   },
   "popup_dl_remote": {
-    "message": "Dette er nedlastingene til Mister Download Manager på $server$. Åpne filene der.",
+    "message": "Dette er nedlastingene til 自由高速下载器 på $server$. Åpne filene der.",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -511,7 +511,7 @@
     }
   },
   "popup_dl_more": {
-    "message": "De nyeste $shown$ av $total$. Mister Download Manager viser alle.",
+    "message": "De nyeste $shown$ av $total$. 自由高速下载器 viser alle.",
     "placeholders": {
       "shown": {
         "content": "$1",
@@ -582,7 +582,7 @@
     "message": "Ingen nedlastinger ennå"
   },
   "popup_dl_none_text": {
-    "message": "Det du laster ned med Mister Download Manager, vises her."
+    "message": "Det du laster ned med 自由高速下载器, vises her."
   },
   "popup_dl_no_match": {
     "message": "Ingen treff"
@@ -600,28 +600,28 @@
     "message": "Vis alle nedlastinger"
   },
   "popup_list_off": {
-    "message": "Mister Download Manager kjører ikke"
+    "message": "自由高速下载器 kjører ikke"
   },
   "popup_list_off_text": {
     "message": "Start den for å se nedlastingene dine her."
   },
   "popup_list_start": {
-    "message": "Start Mister Download Manager"
+    "message": "Start 自由高速下载器"
   },
   "popup_list_old": {
-    "message": "Oppdater Mister Download Manager"
+    "message": "Oppdater 自由高速下载器"
   },
   "popup_list_old_text": {
     "message": "Denne versjonen kan ikke vise nedlastingene sine her ennå."
   },
   "popup_list_busy": {
-    "message": "Mister Download Manager er opptatt. Prøver igjen..."
+    "message": "自由高速下载器 er opptatt. Prøver igjen..."
   },
   "popup_list_unreached": {
-    "message": "Kan ikke nå Mister Download Manager"
+    "message": "Kan ikke nå 自由高速下载器"
   },
   "popup_list_remote_unreachable": {
-    "message": "Kan ikke nå Mister Download Manager på $server$",
+    "message": "Kan ikke nå 自由高速下载器 på $server$",
     "placeholders": {
       "server": {
         "content": "$1",
@@ -804,10 +804,10 @@
     "message": "Dette systemet kan ikke gjøre det."
   },
   "popup_act_off": {
-    "message": "Mister Download Manager kjører ikke."
+    "message": "自由高速下载器 kjører ikke."
   },
   "popup_act_busy": {
-    "message": "Mister Download Manager svarte ikke i tide. Prøv igjen."
+    "message": "自由高速下载器 svarte ikke i tide. Prøv igjen."
   },
   "popup_act_failed": {
     "message": "Det fungerte ikke. Prøv igjen."
@@ -934,3 +934,4 @@
     "message": "Ingen"
   }
 }
+

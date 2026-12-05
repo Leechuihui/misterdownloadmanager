@@ -1,4 +1,4 @@
-<!-- How Italian writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in 071cdd90, 78422c2a, f4b4cdc4; a person checks every rule. -->
+<!-- How Italian writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in 071cdd90, 78422c2a, f4b4cdc4; a person checks every rule. -->
 - Write instructions, buttons, checkboxes, tooltips and error hints in the informal second-person imperative (tu). Never use the infinitive or the formal imperative. (Digitare il nome della categoria -> Digita il nome della categoria; il server è occupato ({status}); riprovare più tardi -> il server è occupato ({status}); riprova più tardi)
 - Address the user as 'tu'. Render 'Are you sure you want to…?' as 'Vuoi davvero …?', not a bare infinitive question. Short confirmation questions without 'Are you sure' may stay as an infinitive question. (Eliminare "{name}" dall'elenco… -> Vuoi davvero eliminare "{name}" dall'elenco…; Ripristinare {names} come in origine…? (kept infinitive))
 - Keep the definite article in labels, checkboxes, menu commands and titles. Do not use telegraphic style without articles. (Personalizza tasti per impedire… -> Personalizza i tasti per impedire…; Usa impostazioni di sistema -> Usa le impostazioni di sistema)
@@ -24,3 +24,4 @@
 - Lowercase fragments that are inserted after another message stay lowercase, even when they start with 'impossibile'. (Impossibile avviare i torrent: {error} -> impossibile avviare i torrent: {error})
 - Plural forms: when the number is in a placeholder, drop articles that would imply the singular, and make participles agree with the count. (Eliminare anche il file {n} dal disco -> Elimina anche {n} file dal disco; {listed} di {total} video elencati (singular form) -> {listed} di {total} video elencato)
 - Use abbreviated units and key names as Italian keyboards and UIs show them. Write 'byte' in lowercase. ({h} ora/e {m} min -> {h} h {m} min; ({bytes} Byte) -> ({bytes} byte))
+

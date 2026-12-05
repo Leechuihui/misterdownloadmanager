@@ -1,4 +1,4 @@
-<!-- How Chinese (Simplified) writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Chinese (Simplified) writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - 命令用简短的动宾结构，不加“请”或“您”；中文动词本身即可表达指令。 (添加下载; 选择保存位置)
 - 按钮文字描述点击后执行的操作，通常用动宾结构；避免句号。 (开始下载; 取消)
 - 菜单项使用简短的操作名称或名词短语；需要打开后续对话框时，可在末尾加省略号。 (文件 > 添加下载…; 视图 > 下载列表)
@@ -18,3 +18,4 @@
 - 引用界面文字或短语时使用中文弯引号；省略内容时统一使用省略号“…”。 (选择“开始下载”以继续。; 正在连接…)
 - 优先使用通行的中文技术术语，不为迁就英语而音译；产品名、网址、文件扩展名等专有内容按原样保留。 (浏览器; 下载链接)
 - 占位符及其格式必须保持不变；根据中文语序调整占位符位置，并确保数量、名称等信息明确。 (正在下载 {n} 个文件; 无法打开：{error})
+

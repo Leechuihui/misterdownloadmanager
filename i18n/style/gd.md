@@ -1,4 +1,4 @@
-<!-- How Scottish Gaelic writes Mister Download Manager: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
+<!-- How Scottish Gaelic writes 自由高速下载器: sent with every translation request in this language (lingo.style). Learned from reviews in the model's knowledge, not yet reviewed; a person checks every rule. -->
 - Cleachd an riochd àithneach airson gnìomhan a tha an neach-cleachdaidh a’ cur an gnìomh. Cùm na h-òrdughan goirid agus dìreach. (Fosgail am faidhle; Thoir air falbh)
 - Cleachd an aon riochd àithneach air putanan agus ann an clàran-bìdh nuair a nì an nì an aon rud. (Cuir stad air; Sguab às)
 - Sgrìobh bileagan nam bogsaichean-seic mar ghnìomhan no mar roghainnean soilleir; na cuir puing riutha. (Tòisich leis an Windows; Luchdaich a-nuas gu fèin-obrachail)
@@ -17,3 +17,4 @@
 - Cuir an t-eileamaid chudromach faisg air toiseach na h-abairt. Na lean òrdugh fhaclan na Beurla ma nì sin an Gàidhlig mì-nàdarrach. (Cha ghabh am faidhle seo fhosgladh.; Luchdaich a-nuas am faidhle a-nis)
 - Cleachd briathrachas Gàidhlig stèidhichte far a bheil e ann. Cùm ainmean bathair, ainmean phròtacail agus leudachain fhaidhlichean mar a tha iad; na cruthaich iasad-fhaclan gun fheum. (faidhle ZIP; ceangal)
 - Cùm an aon eadar-theangachadh airson an aon bhun-bheachd air feadh an aplacaid, a’ gabhail a-steach putanan, clàran-bìdh agus teachdaireachdan. (Cleachd “Cuir stad air” airson an aon ghnìomh anns gach àite.)
+

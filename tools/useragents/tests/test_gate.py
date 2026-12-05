@@ -347,7 +347,7 @@ class Publish(unittest.TestCase):
     def test_the_file_stays_readable_by_older_builds(self):
         self.gate(all_ok())
         data = json.loads(self.file.read_text(encoding="utf-8"))
-        # What MDM 0.6's parser needs (crates/tools/src/agents.rs, List and Agent); the rest
+        # What LDM 0.6's parser needs (crates/tools/src/agents.rs, List and Agent); the rest
         # are fields it ignores (agents::tests::a_list_with_fields_it_doesnt_know_is_read).
         self.assertEqual(data["version"], 1)
         for a in data["agents"]:
@@ -369,3 +369,4 @@ class TheVideos(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
