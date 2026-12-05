@@ -6,7 +6,7 @@
 
 LDM 是一款以 Rust 编写的跨平台下载管理器，图形界面使用 egui，支持 Windows、Linux 与 macOS，另有一条 Android 分支链路（`crates/android`、`crates/adblock`）。项目以 GPL-3.0-or-later 发布，采用 Cargo 工作区组织，当前 workspace 版本为 `0.6.0-pre.1`，`rust-version = 1.98`，`edition = 2024`。
 
-规模基线（本仓库统计）：20 个 crate、374 个 `.rs` 文件、约 33.9 万行 Rust、87 种界面语言、37 篇用户文档。
+规模基线（本仓库统计）：20 个 crate、375 个 `.rs` 文件、约 34.4 万行 Rust、87 种界面语言、37 篇用户文档。
 
 工程上最值得注意的不是功能罗列，而是它的几条硬约束：
 
@@ -63,7 +63,7 @@ Download
 - **顺序预览单独成模**：Preview 模式下每连接至少取 4 MiB 或自身 4 秒的吞吐（上限 64 MiB）后交给下一个空闲连接，保持连接贴近文件开头。
 - **无 Range 的服务器降级**：返回无长度、无范围时走单连接顺序写（`single_stream`），并标记为可能永不结束（网络电台、摄像头）；`Download::keep` 能在当前位置收尾（#1780）。
 - **损坏归档可自愈**：归档测试发现可定位的损坏后，把文件重新变回 part 文件（`repair.rs`），只保留受损区间重取，每段提前几个字节做重叠校验；服务器端文件变了则以 `FileChanged` 失败。
-- **链接到地址的站点模块**：`sites/` 下 Google Drive、MediaFire、Rapidgator、LuluStream、Gofile、Internet Archive 各自把链接变成文件地址、读取确认表单与错误页，并在地址过期时取新地址；解析函数不碰网络。
+- **链接到地址的站点模块**：`sites/` 下各站点模块（Google Drive、MediaFire、Rapidgator、LuluStream 等）把链接变成文件地址、读取确认表单与错误页，并在地址过期时取新地址；各站点知识留在自己的模块里，引擎保持通用，解析函数不碰网络。Gofile 只认浏览器给出的直链，Internet Archive 则把 302 重定向与 `archive.org` 域内 Cookie 一并带过去，让受限条目也能取到。
 - **FTP/FTPS 复用同一骨架**：分段 = `REST` + `RETR`（控制会话），`SIZE`/`MDTM` 代替响应头，会话按下载池化复用。
 - **内存与磁盘背压**：批量缓冲、`hold_cap`/`hold_budget`/`hold_ceiling` 限制在途字节，`slowdisk.rs` 模拟慢盘并据此调整冲刷节奏。
 
